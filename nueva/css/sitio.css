@@ -208,9 +208,9 @@ p{margin:0 0 1rem}
   .es-inicio .portada .contenedor>div:first-child{position:relative;z-index:2;margin:-46px 6px 0;background:rgba(255,255,255,.96);border-radius:28px;padding:24px 18px 20px;box-shadow:0 24px 50px rgba(168,47,104,.22),0 1px 0 #fff inset;border:1px solid #f6d6e6}
 }
 /* 3D suave en tarjetas, sellos y botones (todas las pantallas) */
-.rejilla{perspective:1200px}
-.tarjeta{transform:rotateX(3deg);transform-origin:center top;border-radius:24px;box-shadow:0 18px 34px rgba(168,47,104,.16),0 4px 10px rgba(0,0,0,.06)}
-.tarjeta:hover{transform:rotateX(0) translateY(-4px)}
+/* (1.0.4) sin inclinación 3D: Safari del iPhone no pintaba las fotos dentro de tarjetas inclinadas */
+.tarjeta{border-radius:24px;box-shadow:0 18px 34px rgba(168,47,104,.16),0 4px 10px rgba(0,0,0,.06)}
+.tarjeta:hover{transform:translateY(-4px)}
 .tarjeta picture{position:relative;display:block}
 .tarjeta picture::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.40),rgba(255,255,255,0) 40%,rgba(168,47,104,.08));pointer-events:none}
 .sello{box-shadow:0 10px 22px rgba(168,47,104,.14),inset 0 1px 0 #fff}
