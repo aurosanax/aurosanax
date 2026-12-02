@@ -47,6 +47,13 @@
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrarMenu(); });
   }
 
+  // 3b) Botón «Menú» de la barra inferior abre el mismo panel; «Agendar» lleva el servicio de la página
+  var abrirApp = document.getElementById('abrirMenuApp');
+  if(panel && abrirApp){ abrirApp.addEventListener('click', function(){ panel.classList.add('abierto'); panel.setAttribute('aria-hidden','false'); }); }
+  var principalAgendar = document.querySelector('.cabecera-esp .btn-principal[href^="formulariocita.html"]');
+  var agendarApp = document.querySelector('[data-agendar]');
+  if(principalAgendar && agendarApp) agendarApp.setAttribute('href', principalAgendar.getAttribute('href'));
+
   // 4) Filtros de especialidades
   var botones = document.querySelectorAll('.filtro');
   botones.forEach(function(b){
@@ -67,6 +74,12 @@
     new IntersectionObserver(function(ent){ flot.classList.toggle('escondido', ent[0].isIntersecting); }).observe(botonesPortada);
   }
 
-  // 6) Año del pie
+  // 6) Inicio: mostrar el logo pequeño de la barra solo cuando el banner ya no se ve
+  var banner = document.querySelector('.es-inicio .portada .foto');
+  if(banner && 'IntersectionObserver' in window){
+    new IntersectionObserver(function(ent){ document.body.classList.toggle('banner-fuera', !ent[0].isIntersecting); }).observe(banner);
+  } else { document.body.classList.add('banner-fuera'); }
+
+  // 7) Año del pie
   document.querySelectorAll('[data-anio]').forEach(function(el){ el.textContent = new Date().getFullYear(); });
 })();

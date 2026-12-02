@@ -180,3 +180,38 @@ p{margin:0 0 1rem}
 /* WhatsApp flotante: se esconde mientras se ven los botones de la portada (no se encima) */
 .wa-flotante{transition:opacity .25s,transform .25s}
 .wa-flotante.escondido{opacity:0;transform:scale(.6);pointer-events:none}
+
+/* Inicio: el logo pequeño de la barra se oculta mientras se ve el logo grande del banner */
+.encabezado .marca img{transition:opacity .25s,width .25s,margin .25s}
+.es-inicio:not(.banner-fuera) .encabezado .marca img{opacity:0;width:0;margin-right:-10px}
+
+/* ===== 1.0.3 · Celular: barra inferior tipo app + portada en capas (3D) ===== */
+.barra-app{display:none}
+@media (max-width:960px){
+  body{padding-bottom:88px}
+  .wa-flotante{display:none!important}
+  .boton-menu{display:none!important}
+  .es-inicio .encabezado{display:none}
+  .encabezado .contenedor{min-height:56px;justify-content:center}
+  .encabezado .marca img{height:38px}
+  .barra-app{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:1000;height:66px;background:rgba(255,255,255,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #f3d3e2;border-radius:24px;box-shadow:0 12px 34px rgba(125,31,76,.22);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center}
+  .barra-app a,.barra-app button{color:#7a5b69;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px 'Montserrat',Arial,sans-serif;background:none;border:0;padding:0;cursor:pointer}
+  .barra-app svg{width:22px;height:22px;stroke:#a82f68;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .barra-app .centro-app span{width:58px;height:58px;margin-top:-30px;border-radius:50%;background:linear-gradient(135deg,#a82f68,#e88ab1);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(200,61,130,.45);border:4px solid #fff}
+  .barra-app .centro-app svg{stroke:#fff;width:26px;height:26px}
+  .barra-app .wa svg{stroke:#1aa053}
+}
+@media (max-width:860px){
+  .es-inicio .portada{background:none}
+  .es-inicio .portada .contenedor{padding-top:0;gap:0}
+  .es-inicio .portada .foto{margin:0 -20px;border-radius:0 0 34px 34px;border:0;box-shadow:0 22px 40px rgba(168,47,104,.28)}
+  .es-inicio .portada .contenedor>div:first-child{position:relative;z-index:2;margin:-46px 6px 0;background:rgba(255,255,255,.96);border-radius:28px;padding:24px 18px 20px;box-shadow:0 24px 50px rgba(168,47,104,.22),0 1px 0 #fff inset;border:1px solid #f6d6e6}
+}
+/* 3D suave en tarjetas, sellos y botones (todas las pantallas) */
+.rejilla{perspective:1200px}
+.tarjeta{transform:rotateX(3deg);transform-origin:center top;border-radius:24px;box-shadow:0 18px 34px rgba(168,47,104,.16),0 4px 10px rgba(0,0,0,.06)}
+.tarjeta:hover{transform:rotateX(0) translateY(-4px)}
+.tarjeta picture{position:relative;display:block}
+.tarjeta picture::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.40),rgba(255,255,255,0) 40%,rgba(168,47,104,.08));pointer-events:none}
+.sello{box-shadow:0 10px 22px rgba(168,47,104,.14),inset 0 1px 0 #fff}
+.btn-principal{box-shadow:0 10px 22px rgba(200,61,130,.35),inset 0 1px 0 rgba(255,255,255,.35)}
