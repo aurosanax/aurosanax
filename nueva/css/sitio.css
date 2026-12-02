@@ -73,8 +73,8 @@ p{margin:0 0 1rem}
 /* Tarjeta de la médica */
 .medica{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center;background:linear-gradient(135deg,var(--rosado-2),#fff);border:1px solid var(--borde);border-radius:26px;padding:24px;box-shadow:var(--sombra)}
 .medica .foto-medica{width:100%;border-radius:20px;overflow:hidden;background:var(--rosado);border:1px solid var(--borde);display:flex;align-items:center;justify-content:center}
-.medica .foto-medica:has(.sin-foto){aspect-ratio:1/1;max-width:220px}
-.medica .sin-foto{color:var(--fucsia-oscuro);font-size:3.2rem}
+.medica .foto-medica:has(.sin-foto){background:#fff;border:0;max-width:160px;padding:6px}
+.medica .foto-medica .sin-foto{width:100%;height:auto}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{border:1px solid #e9d3a6;background:var(--dorado-claro);color:#7a5c1e;border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:600}
 @media (max-width:700px){.medica{grid-template-columns:1fr;text-align:center}.medica .chips{justify-content:center}.medica .foto-medica{max-width:240px;margin:0 auto}}
@@ -86,7 +86,8 @@ p{margin:0 0 1rem}
 .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
 .tarjeta{background:#fff;border:1px solid var(--borde);border-radius:var(--radio);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 18px rgba(0,0,0,.05);transition:transform .2s,box-shadow .2s}
 .tarjeta:hover{transform:translateY(-4px);box-shadow:var(--sombra-2)}
-.tarjeta .icono-grande{background:linear-gradient(135deg,var(--rosado),#fde4f0);display:flex;align-items:center;justify-content:center;font-size:3rem;aspect-ratio:16/9}
+.tarjeta .icono-grande{background:linear-gradient(135deg,var(--rosado),#fde4f0);display:flex;align-items:center;justify-content:center;aspect-ratio:16/9}
+.tarjeta .icono-grande svg{width:38%;height:auto}
 .tarjeta .cuerpo{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
 .tarjeta h3{margin-bottom:.35rem}
 .tarjeta p{font-size:.9rem;color:var(--suave);margin-bottom:.8rem}
@@ -145,7 +146,8 @@ p{margin:0 0 1rem}
 .pie h4{color:#fff;margin:0 0 10px;font-size:.95rem}
 .pie ul{list-style:none;padding:0;margin:0}.pie li{margin:6px 0}
 .pie .redes{display:flex;gap:10px;margin-top:12px}
-.pie .redes a{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);font-size:.8rem;font-weight:700}
+.pie .redes a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#fff}
+.pie .redes img{width:26px;height:26px}
 .pie .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:28px;padding-top:16px;font-size:.8rem;color:#bfaeb6}
 @media (max-width:760px){.pie .columnas{grid-template-columns:1fr}}
 
@@ -168,3 +170,12 @@ p{margin:0 0 1rem}
 .video-vertical video{width:100%}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Logo grande en la portada (como la página original) */
+.logo-portada{width:150px;height:auto;margin:0 0 14px;filter:drop-shadow(0 4px 10px rgba(168,47,104,.18))}
+@media (max-width:860px){.portada .contenedor>div:first-child{text-align:center}.logo-portada{width:130px;margin:6px auto 10px}.portada .botones{justify-content:center}}
+@media (max-width:700px){.medica .foto-medica:has(.sin-foto){max-width:140px}}
+
+/* WhatsApp flotante: se esconde mientras se ven los botones de la portada (no se encima) */
+.wa-flotante{transition:opacity .25s,transform .25s}
+.wa-flotante.escondido{opacity:0;transform:scale(.6);pointer-events:none}

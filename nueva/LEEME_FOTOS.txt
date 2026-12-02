@@ -1,0 +1,48 @@
+AUROSANAX · CÓMO CAMBIAR LAS FOTOS DE LA PÁGINA WEB
+====================================================
+
+Regla: las fotos NUNCA se recortan. Se ven completas, en su forma original.
+Formato recomendado: horizontal 16:9 (por ejemplo 1600 x 900), sin texto ni logotipos.
+
+LA FORMA MÁS FÁCIL
+  Mándale la foto a Claude en el chat y dile dónde va. Claude la convierte al formato liviano
+  (WebP), la pone en su lugar y te muestra la captura antes de subir.
+
+SI LO HACES TÚ EN GITHUB
+  Cada imagen tiene DOS archivos en la carpeta img/: uno grande y uno «-640» para celular.
+  Reemplaza los dos con el MISMO nombre exacto.
+
+  LUGAR EN LA PÁGINA                         ARCHIVOS (carpeta img/)
+  ------------------------------------------ -----------------------------------------------
+  Portada del inicio                         portada.webp            portada-640.webp
+  Ginecología y prevención                   ginecologia.webp        ginecologia-640.webp
+  Obstetricia y embarazo  (hoy: ilustración) obstetricia.webp        obstetricia-640.webp
+  Ginecología estética y funcional           intima.webp             intima-640.webp
+  Medicina regenerativa                      regenerativa.webp       regenerativa-640.webp
+  Ortomolecular y sueroterapia               sueroterapia.webp       sueroterapia-640.webp
+  Menopausia y salud hormonal                hormonal.webp           hormonal-640.webp
+  Vacunación VPH                             vacunacion-vph.webp     vacunacion-vph-640.webp
+  Nutrición, pediatría y bienestar           nutricion.webp          nutricion-640.webp
+     (segunda foto de esa página)            pediatria.webp          pediatria-640.webp
+  «Por qué elegirnos» (inicio)               complementarios.webp    complementarios-640.webp
+  Portada de «Nosotros»                      estetica-laser.webp     estetica-laser-640.webp
+  Al compartir el enlace por WhatsApp        compartir.jpg  (1200 x 675)
+
+FOTO Y DATOS DE LA DOCTORA
+  Archivo js/centro.js  (es el ÚNICO archivo de datos). Ejemplo:
+    doctora_nombre: 'Dra. Nombre Apellido',
+    registro_msp: '1234-5678-90',
+    anios_experiencia: '12',
+    foto_doctora: 'img/doctora.webp',
+    lugar_partos: 'Clínica …',
+    resenas_google: 'https://…',
+  Mientras un dato esté vacío (''), la página no lo muestra. Sin foto, se ve el logo.
+
+TEXTO SUGERIDO PARA GENERAR LA FOTO DE OBSTETRICIA (ChatGPT u otra herramienta)
+  Fotografía profesional, horizontal 16:9, estilo idéntico a una serie de imágenes de una clínica
+  de salud femenina: consultorio elegante y luminoso en tonos rosa pastel y blanco, cortinas
+  rosadas, flores rosadas en jarrón, plantas, luz natural suave de ventana. Una médica latina joven
+  con bata blanca y blusa rosada, sonriente, realiza un control prenatal a una mujer embarazada
+  latina con vestido rosa claro; la médica le muestra una ecografía en una tablet mientras la
+  paciente se toca el vientre con ternura. Ambiente cálido, de confianza y premium. Sin texto,
+  sin logotipos, sin marcas de agua. Calidad fotográfica realista.

@@ -60,6 +60,13 @@
     });
   });
 
-  // 5) Año del pie
+  // 5) WhatsApp flotante: escondido mientras los botones principales están a la vista
+  var flot = document.querySelector('.wa-flotante');
+  var botonesPortada = document.querySelector('.portada .botones, .cabecera-esp .botones');
+  if(flot && botonesPortada && 'IntersectionObserver' in window){
+    new IntersectionObserver(function(ent){ flot.classList.toggle('escondido', ent[0].isIntersecting); }).observe(botonesPortada);
+  }
+
+  // 6) Año del pie
   document.querySelectorAll('[data-anio]').forEach(function(el){ el.textContent = new Date().getFullYear(); });
 })();
