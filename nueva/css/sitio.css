@@ -171,9 +171,10 @@ p{margin:0 0 1rem}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
-/* Logo grande en la portada (como la página original) */
-.logo-portada{width:150px;height:auto;margin:0 0 14px;filter:drop-shadow(0 4px 10px rgba(168,47,104,.18))}
-@media (max-width:860px){.portada .contenedor>div:first-child{text-align:center}.logo-portada{width:130px;margin:6px auto 10px}.portada .botones{justify-content:center}}
+/* Logo grande en el centro del banner (como la página original) */
+.portada .foto{position:relative}
+.logo-portada{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:26%;max-width:170px;height:auto;filter:drop-shadow(0 4px 10px rgba(255,255,255,.9)) drop-shadow(0 4px 12px rgba(168,47,104,.18))}
+@media (max-width:860px){.portada .contenedor>div:first-child{text-align:center}.portada .botones{justify-content:center}.logo-portada{width:27%}}
 @media (max-width:700px){.medica .foto-medica:has(.sin-foto){max-width:140px}}
 
 /* WhatsApp flotante: se esconde mientras se ven los botones de la portada (no se encima) */
