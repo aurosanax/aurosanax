@@ -226,3 +226,8 @@ p{margin:0 0 1rem}
 .sello b{font-size:.95rem;font-weight:700;letter-spacing:.2px;white-space:nowrap}
 .sello span{font-size:.78rem;font-weight:500;color:var(--suave);letter-spacing:.3px;white-space:nowrap}
 @media (max-width:480px){.sello{min-height:74px;padding:10px 4px}.sello b{font-size:.86rem}.sello span{font-size:.76rem}}
+
+/* (1.0.7) fotos verticales: más angostas para que no ocupen toda la pantalla (sin recortar) */
+picture.vertical{display:block}
+.foto-redonda:has(> picture.vertical){max-width:420px;margin-left:auto;margin-right:auto}
+@media (max-width:640px){.foto-redonda:has(> picture.vertical){max-width:74%}}
