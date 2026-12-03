@@ -14,7 +14,7 @@ window.AUROSANAX_CENTRO = {
 
   whatsapp: '593984567660',
   direccion: 'Edificio Ágora 21, Guayaquil, Ecuador',
-  mapa_enlace: 'https://www.google.com/maps/search/?api=1&query=aurosanax',
+  mapa_enlace: 'https://www.google.com/maps/search/?api=1&query=-2.1562765,-79.8921168',
   instagram: 'https://www.instagram.com/aurosanax',
   facebook: 'https://www.facebook.com/share/18SbaC7tnS/?mibextid=wwXIfr',
   tiktok: 'https://www.tiktok.com/@aurosanax'
