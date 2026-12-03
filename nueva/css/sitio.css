@@ -22,7 +22,7 @@ p{margin:0 0 1rem}
 .contenedor{max-width:var(--ancho);margin:0 auto;padding:0 20px}
 .seccion{padding:56px 0}
 .seccion.suave{background:linear-gradient(180deg,var(--rosado-2),#fff)}
-.eyebrow{display:inline-block;color:var(--dorado);font-weight:800;font-size:.74rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:.5rem}
+.eyebrow{display:inline-block;color:var(--dorado);font-weight:800;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:.5rem}
 .lead{font-size:1.06rem;color:var(--suave);max-width:720px}
 .centro{text-align:center}.centro .lead{margin-left:auto;margin-right:auto}
 .oculto{display:none!important}
@@ -71,7 +71,7 @@ p{margin:0 0 1rem}
 @media (max-width:480px){.sellos{grid-template-columns:1fr 1fr 1fr;gap:6px}.sello{padding:9px 5px;font-size:.74rem}}
 
 /* Tarjeta de la médica */
-.medica{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center;background:linear-gradient(135deg,var(--rosado-2),#fff);border:1px solid var(--borde);border-radius:26px;padding:24px;box-shadow:var(--sombra)}
+.medica{display:grid;grid-template-columns:minmax(220px,380px) 1fr;gap:24px;align-items:center;background:linear-gradient(135deg,var(--rosado-2),#fff);border:1px solid var(--borde);border-radius:26px;padding:24px;box-shadow:var(--sombra)}
 .medica .foto-medica{width:100%;border-radius:20px;overflow:hidden;background:var(--rosado);border:1px solid var(--borde);display:flex;align-items:center;justify-content:center}
 .medica .foto-medica:has(.sin-foto){background:#fff;border:0;max-width:160px;padding:6px}
 .medica .foto-medica .sin-foto{width:100%;height:auto}
@@ -195,7 +195,7 @@ p{margin:0 0 1rem}
   .encabezado .contenedor{min-height:56px;justify-content:center}
   .encabezado .marca img{height:38px}
   .barra-app{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:1000;height:66px;background:rgba(255,255,255,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #f3d3e2;border-radius:24px;box-shadow:0 12px 34px rgba(125,31,76,.22);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center}
-  .barra-app a,.barra-app button{color:#7a5b69;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px 'Montserrat',Arial,sans-serif;background:none;border:0;padding:0;cursor:pointer}
+  .barra-app a,.barra-app button{color:#7a5b69;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px 'Montserrat',Arial,sans-serif;background:none;border:0;padding:0;cursor:pointer}
   .barra-app svg{width:22px;height:22px;stroke:#a82f68;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .barra-app .centro-app span{width:58px;height:58px;margin-top:-30px;border-radius:50%;background:linear-gradient(135deg,#a82f68,#e88ab1);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px rgba(200,61,130,.45);border:4px solid #fff}
   .barra-app .centro-app svg{stroke:#fff;width:26px;height:26px}
@@ -215,3 +215,14 @@ p{margin:0 0 1rem}
 .tarjeta picture::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.40),rgba(255,255,255,0) 40%,rgba(168,47,104,.08));pointer-events:none}
 .sello{box-shadow:0 10px 22px rgba(168,47,104,.14),inset 0 1px 0 #fff}
 .btn-principal{box-shadow:0 10px 22px rgba(200,61,130,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* Foto de la doctora (PNG sin fondo) sobre degradado rosa */
+.medica .foto-medica:not(:has(.sin-foto)){background:#fff;border:1px solid var(--borde);max-width:380px;padding:0;box-shadow:0 14px 30px rgba(168,47,104,.18)}
+.medica .foto-medica img{width:100%;height:auto}
+@media (max-width:700px){.medica .foto-medica:not(:has(.sin-foto)){max-width:100%}}
+
+/* (1.0.5) tarjetas pequeñas de la portada: mismas medidas y letras parejas */
+.sello{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:12px 6px;line-height:1.2}
+.sello b{font-size:.95rem;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.sello span{font-size:.78rem;font-weight:500;color:var(--suave);letter-spacing:.3px;white-space:nowrap}
+@media (max-width:480px){.sello{min-height:74px;padding:10px 4px}.sello b{font-size:.86rem}.sello span{font-size:.76rem}}
