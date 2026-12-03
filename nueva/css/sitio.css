@@ -231,3 +231,13 @@ p{margin:0 0 1rem}
 picture.vertical{display:block}
 .foto-redonda:has(> picture.vertical){max-width:420px;margin-left:auto;margin-right:auto}
 @media (max-width:640px){.foto-redonda:has(> picture.vertical){max-width:74%}}
+
+/* (1.1.1) ubicación y contacto */
+.como-llegar{margin:18px 0 8px;font-size:.92rem}
+.nota-mapa{margin:8px 2px 0;font-size:.85rem;color:var(--suave)}
+.pie address{font-style:normal;line-height:1.7;margin:0 0 12px}
+.pie address a{text-decoration:underline}
+.ubicacion-llamado{margin:16px 0 0;font-size:.88rem;opacity:.92}
+.ubicacion-llamado a{color:inherit;text-decoration:underline}
+@media (max-width:640px){.mapa iframe{height:280px}}
+@media print{.barra-app,.wa-flotante,.menu-movil,header .btn{display:none!important}body{padding-bottom:0!important}}
