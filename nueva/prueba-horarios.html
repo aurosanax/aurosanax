@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Prueba: horarios libres (solo lectura)</title>
+<style>body{font:15px/1.5 Montserrat,system-ui,sans-serif;margin:0;padding:18px;background:#fff7fb;color:#2f2a2d}h1{font-size:19px;color:#7d1f4c}.ok{color:#1d6b3e}.mal{color:#b3261e}.caja{background:#fff;border:1px solid #f2d4e3;border-radius:14px;padding:12px 14px;margin:10px 0}.dia b{display:block;margin-top:8px}.h{display:inline-block;margin:3px;padding:4px 9px;border-radius:999px;background:#e9f8ef;border:1px solid #bfe3cc}</style></head>
+<body><h1>🔎 Prueba de Aura: horarios libres</h1>
+<p>Esta página <b>solo lee</b> los horarios del ERP (la misma consulta que usa el formulario). No guarda ni cambia nada.</p>
+<div id="r" class="caja">⏳ Leyendo…</div>
+<script src="aura-horarios.js?v=8"></script>
+<script>
+var t0=Date.now();
+AuraHorarios.cargar().then(function(m){
+  var seg=((Date.now()-t0)/1000).toFixed(1), meds=Object.keys(m.medicos).length;
+  return AuraHorarios.proximos(5,8).then(function(d){
+    document.getElementById('r').innerHTML='<div class="ok">✅ Conectado en '+seg+' s</div>'+
+     '<div>Médicos activos: <b>'+meds+'</b> · Horarios libres vigentes: <b>'+m.libres.length+'</b></div>'+
+     (d.length? d.map(function(x){ return '<div class="dia"><b>'+x.dia+' ('+x.fecha+')</b>'+x.horas.map(function(h){return '<span class="h">'+h.hora+'</span>';}).join('')+'</div>'; }).join('') : '<p>No hay horarios libres cargados.</p>');
+  });
+}).catch(function(e){ document.getElementById('r').innerHTML='<div class="mal">❌ No se pudo leer: '+e.message+'</div>'; });
+</script></body></html>

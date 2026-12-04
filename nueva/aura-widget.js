@@ -1,10 +1,10 @@
-/* AUROSANAX · Aura · MUÑECA INTERACTIVA 1.2 (04/12/2026) · BORRADOR
+/* AUROSANAX · Aura · MUÑECA INTERACTIVA 1.3 (04/12/2026) · BORRADOR
    Modo burbuja: la muñeca escucha y responde con voz en un globito, sin abrir ventana.
    «Ver más» abre la ventana completa. Mensajes guía para aprender a usarla.
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='7';
+  var V='8';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -24,6 +24,7 @@
    +'#auraBurbuja .acc .w{color:#1d7a46;border-color:#bfe3cc}'
    +'#auraBurbuja .sug{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}#auraBurbuja .sug span{width:100%;font-size:12px;color:#6f6268}#auraBurbuja .sug button{font:500 12px Montserrat,system-ui,sans-serif;text-align:left;border:1px dashed #d9a8c1;background:#fff7fb;color:#7d1f4c;border-radius:12px;padding:6px 9px;cursor:pointer}'
    +'#auraBurbuja .esc{display:flex;gap:6px;margin-top:10px}#auraBurbuja .esc input{flex:1;min-width:0;font:14px Montserrat,system-ui,sans-serif;border:1px solid #f2d4e3;border-radius:999px;padding:8px 12px;outline:none}#auraBurbuja .esc input:focus{border-color:#a82f68}#auraBurbuja .esc button{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#a82f68;color:#fff;font-size:15px;cursor:pointer}'
+   +'#auraBurbuja .libres{background:#f4fbf6;border:1px solid #cfe9d8;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:13px;color:#1d4d33}#auraBurbuja .libres b{display:block;margin-bottom:4px}#auraBurbuja .libres .dia{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}#auraBurbuja .libres .dia span{min-width:100%;font-size:12px;font-weight:600;color:#2f2a2d}#auraBurbuja .libres a{font:600 12px Montserrat,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:5px 9px;background:#fff;border:1px solid #9fd5b3;color:#1d6b3e}#auraBurbuja .libres small{display:block;margin-top:4px;color:#5b6b61}'
    +'#auraBurbuja.urgente{border-color:#f3b3b3;background:#fff6f6}'
    +'#auraMic{position:fixed;right:24px;bottom:236px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;font-size:22px;cursor:pointer;color:#fff;background:radial-gradient(circle at 35% 30%,#c83d82,#7d1f4c);box-shadow:0 6px 16px rgba(168,47,104,.4),0 0 0 3px #fff,0 0 0 5px #c9a24f}'
    +'@media(min-width:961px){#auraMic{bottom:200px;right:32px}}'
@@ -115,7 +116,7 @@
   /* ---------- motor (se carga al primer toque) ---------- */
   var M=null, cargando=null;
   function cargar(src){ return new Promise(function(ok,mal){ var s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=mal; document.head.appendChild(s); }); }
-  function motor(){ if(M) return Promise.resolve(M); if(!cargando) cargando=cargar('aura-base.js?v='+V).then(function(){ return cargar('aura-motor.js?v='+V); }).then(function(){ M=window.AuraMotor(window.AURA_BASE,window.AURA_URGENCIA,window.AURA_SINONIMOS); return M; }); return cargando; }
+  function motor(){ if(M) return Promise.resolve(M); if(!cargando) cargando=cargar('aura-base.js?v='+V).then(function(){ return cargar('aura-motor.js?v='+V); }).then(function(){ return cargar('aura-horarios.js?v='+V).catch(function(){}); }).then(function(){ M=window.AuraMotor(window.AURA_BASE,window.AURA_URGENCIA,window.AURA_SINONIMOS); return M; }); return cargando; }
 
   /* ---------- voz ---------- */
   var synth=window.speechSynthesis, voz=null;
@@ -214,7 +215,20 @@
             : (r&&(r.id==='gracias'||r.id==='adios')) ? '' : botones(servicio,texto);
     var desp=r&&(r.id==='gracias'||r.id==='adios');
     mostrar(texto, ops, false, urg, (urg||desp)?'':sugerir(r));
+    if(r&&(r.id==='agendar'||r.id==='horario')) libresEnBurbuja(servicio);
     hablar(texto, function(){ if(conversando&&porVoz&&!urg) setTimeout(escuchar,400); else { conversando=false; pausa('⏸️ Toca 🎤 para otra pregunta'); } });
+  }
+  /* horarios libres reales (solo lectura del ERP) */
+  function libresEnBurbuja(servicio){
+    if(!window.AuraHorarios) return;
+    var caja=document.createElement('div'); caja.className='libres'; caja.innerHTML='⏳ Buscando horarios libres…';
+    var txt=burbuja.querySelector('.txt'); if(!txt) return; txt.parentNode.insertBefore(caja, txt.nextSibling);
+    window.AuraHorarios.proximos(3,4).then(function(dias){
+      if(!caja.isConnected) return;
+      if(!dias.length){ caja.innerHTML='🗓️ Por ahora no veo horarios libres en línea. Escríbenos por WhatsApp y te buscamos un turno.'; return; }
+      caja.innerHTML='<b>🗓️ Próximos horarios libres</b>'+dias.map(function(d){ return '<div class="dia"><span>'+esc(d.dia.charAt(0).toUpperCase()+d.dia.slice(1))+'</span>'+d.horas.map(function(h){
+        return '<a href="formulariocita.html?'+(servicio?'servicio='+encodeURIComponent(servicio)+'&':'')+'fecha='+h.fecha+'&hora='+h.hora+'">'+h.hora+'</a>'; }).join('')+'</div>'; }).join('')+'<small>Toca una hora para agendarla</small>';
+    }).catch(function(){ if(caja.isConnected) caja.innerHTML='🗓️ No pude ver los horarios en este momento. Toca «Agendar» para verlos en el calendario.'; });
   }
   function iniciar(){
     clearInterval(rotar); globo.style.display='none';
