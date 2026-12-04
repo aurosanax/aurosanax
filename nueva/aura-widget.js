@@ -1,4 +1,4 @@
-/* AUROSANAX · Aura · MUÑECA INTERACTIVA 1.0 (04/12/2026) · BORRADOR
+/* AUROSANAX · Aura · MUÑECA INTERACTIVA 1.1 (04/12/2026) · BORRADOR
    Modo burbuja: la muñeca escucha y responde con voz en un globito, sin abrir ventana.
    «Ver más» abre la ventana completa. Mensajes guía para aprender a usarla.
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
@@ -22,6 +22,8 @@
    +'#auraBurbuja .acc a,#auraBurbuja .acc button{font:600 12px Montserrat,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:6px 10px;cursor:pointer;border:1px solid #f2d4e3;background:#fff;color:#7d1f4c}'
    +'#auraBurbuja .acc .p{background:#a82f68;color:#fff;border-color:#a82f68}'
    +'#auraBurbuja .acc .w{color:#1d7a46;border-color:#bfe3cc}'
+   +'#auraBurbuja .sug{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}#auraBurbuja .sug span{width:100%;font-size:12px;color:#6f6268}#auraBurbuja .sug button{font:500 12px Montserrat,system-ui,sans-serif;text-align:left;border:1px dashed #d9a8c1;background:#fff7fb;color:#7d1f4c;border-radius:12px;padding:6px 9px;cursor:pointer}'
+   +'#auraBurbuja .esc{display:flex;gap:6px;margin-top:10px}#auraBurbuja .esc input{flex:1;min-width:0;font:14px Montserrat,system-ui,sans-serif;border:1px solid #f2d4e3;border-radius:999px;padding:8px 12px;outline:none}#auraBurbuja .esc input:focus{border-color:#a82f68}#auraBurbuja .esc button{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#a82f68;color:#fff;font-size:15px;cursor:pointer}'
    +'#auraBurbuja.urgente{border-color:#f3b3b3;background:#fff6f6}'
    +'#auraMic{position:fixed;right:24px;bottom:236px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;font-size:22px;cursor:pointer;color:#fff;background:radial-gradient(circle at 35% 30%,#c83d82,#7d1f4c);box-shadow:0 6px 16px rgba(168,47,104,.4),0 0 0 3px #fff,0 0 0 5px #c9a24f}'
    +'@media(min-width:961px){#auraMic{bottom:200px;right:32px}}'
@@ -129,16 +131,36 @@
   var WA='https://wa.me/593984567660?text=', MAPA='https://www.google.com/maps/search/?api=1&query=-2.1562765,-79.8921168';
   var ultima='';
   function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
-  function etiqueta(id){ var b=(window.AURA_BASE||[]).find(function(x){return x.id===id;}); var t=b?b.p[0]:id; return t.charAt(0).toUpperCase()+t.slice(1); }
-  function mostrar(texto, opciones, esGuia, urgente){
+  var TILDES={cesarea:'cesárea',ecografia:'ecografía',bebe:'bebé',estan:'están',atencion:'atención',numero:'número',telefono:'teléfono',linea:'línea',acompanada:'acompañada',planificacion:'planificación',despues:'después',ginecologico:'ginecológico',picazon:'picazón',infeccion:'infección',menstruacion:'menstruación',transmision:'transmisión',mamografia:'mamografía',laser:'láser',intimo:'íntimo',caida:'caída',nutricion:'nutrición',pediatria:'pediatría',quien:'quién',recuperacion:'recuperación',operacion:'operación',acido:'ácido',folico:'fólico',alimentacion:'alimentación',nauseas:'náuseas',vomitos:'vómitos',avion:'avión',raquidea:'raquídea',clinica:'clínica',depresion:'depresión',ovario:'ovario',vph:'VPH',diu:'DIU',prp:'PRP'};
+  var PREG={puedo:'puedo',es:'es',tengo:'tengo',estoy:'estoy',aceptan:'aceptan',mis:'mis',hay:'hay',que:'qué',como:'cómo',cuanto:'cuánto',cuanta:'cuánta',cuantas:'cuántas',cuantos:'cuántos',cuando:'cuándo',donde:'dónde',cual:'cuál'};
+  function bonito(t){ var w=String(t).split(' ').map(function(x,i){ return (i===0&&PREG[x])||TILDES[x]||x; }).join(' '); w=w.charAt(0).toUpperCase()+w.slice(1); return PREG[t.split(' ')[0]]?'¿'+w+'?':w; }
+  function etiqueta(id){ var b=(window.AURA_BASE||[]).find(function(x){return x.id===id;}); return bonito(b?b.p[0]:id); }
+  /* sugerencias: 2 temas relacionados que aún no preguntó */
+  var preguntados={}, BASICOS=['agendar','precio','ubicacion','horario','seguros','primera-consulta'];
+  function sugerir(r){
+    var B=window.AURA_BASE||[]; if(r&&r.id) preguntados[r.id]=1;
+    var lista=B.filter(function(b){ return r&&r.s&&r.s!=='-'&&b.s===r.s&&!preguntados[b.id]; });
+    for(var i=lista.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=lista[i]; lista[i]=lista[j]; lista[j]=t; }
+    lista=lista.slice(0,2);
+    BASICOS.forEach(function(id){ if(lista.length<2&&!preguntados[id]){ var b=B.find(function(x){return x.id===id;}); if(b&&lista.indexOf(b)<0) lista.push(b); } });
+    if(!lista.length) return '';
+    return '<div class="sug"><span>💡 También puedes preguntarme:</span>'+lista.map(function(b){ return '<button type="button" data-sug="'+esc(bonito(b.p[0]))+'">'+esc(bonito(b.p[0]))+'</button>'; }).join('')+'</div>';
+  }
+  function mostrar(texto, opciones, esGuia, urgente, extra, fin){
     burbuja.className='aura-caja abierta'+(urgente?' urgente':'');
     var h='<button class="x" type="button" aria-label="Terminar">✕</button><div class="est '+estAct[0]+'">'+esc(estAct[1]||'🎤 Aura')+'</div>';
     if(ultima && !esGuia) h+='<div class="yo">Tú: «'+esc(ultima)+'»</div>';
     h+='<div class="txt">'+esc(texto)+'</div>';
     if(opciones) h+='<div class="acc">'+opciones+'</div>';
-    if(!esGuia && !urgente) h+='<div class="guia">💡 Toca 🎤 para otra pregunta · «Ver más» abre todas las opciones · di «Gracias Aura, nada más» para terminar</div>';
+    if(extra) h+=extra;
+    if(!urgente && !fin) h+='<form class="esc"><input type="text" placeholder="✍️ O escríbeme aquí…" aria-label="Escribe tu pregunta" enterkeyhint="send"><button type="submit" aria-label="Enviar">➤</button></form>';
+    if(!esGuia && !urgente) h+='<div class="guia">💡 Toca 🎤 para hablar o escribe abajo · «Ver más» abre todas las opciones · di «Gracias Aura, nada más» para terminar</div>';
     burbuja.innerHTML=h; burbuja.scrollTop=0;
     burbuja.querySelector('.x').onclick=function(){ terminar(false); };
+    [].forEach.call(burbuja.querySelectorAll('[data-sug]'),function(b){ b.onclick=function(){ if(synth) synth.cancel(); preguntar(b.getAttribute('data-sug'),false); }; });
+    var f=burbuja.querySelector('form.esc'); if(f){ var inp=f.querySelector('input');
+      inp.onfocus=function(){ conversando=false; try{ if(oyendo) rec.stop(); }catch(_){} if(synth) synth.cancel(); estado('pausa','✍️ Escribe tu pregunta'); };
+      f.onsubmit=function(e){ e.preventDefault(); var q=inp.value.trim(); if(q){ inp.value=''; preguntar(q,false); } }; }
     var vm=burbuja.querySelector('[data-mas]'); if(vm) vm.onclick=function(){ abrirPanel(ultima); };
     [].forEach.call(burbuja.querySelectorAll('[data-op]'),function(b){ b.onclick=function(){ var i=+b.getAttribute('data-op'); var d=dudas&&dudas[i]; dudas=null; if(d){ ultima=etiqueta(d.id); responder(d,false); } }; });
   }
@@ -172,24 +194,26 @@
     if(r&&r.urgente){ urg=true; texto='Lo que me cuentas puede ser una urgencia. Por favor acude de inmediato al servicio de emergencias más cercano o llama al 911.'; }
     else if(r&&r.saludo){ texto='¡Hola! Qué gusto saludarte. Pregúntame sobre embarazo, cesárea, Papanicolaou, VPH, menopausia o nuestros servicios.'; }
     else if(r){ texto=r.r; servicio=r.s==='-'?'':r.s; }
-    else texto='Esa pregunta la vemos mejor en consulta, para darte una respuesta segura. ¿Te ayudo a agendar o prefieres escribirnos por WhatsApp?';
+    else texto='Esa pregunta la vemos mejor en consulta, para darte una respuesta segura. ¿Te ayudo a agendar o prefieres escribirnos por WhatsApp? También puedes preguntarme de otra forma.';
     var ops = urg ? '<a class="p" href="tel:911">📞 Llamar al 911</a><a class="w" target="_blank" rel="noopener" href="'+WA+encodeURIComponent('Hola, es una urgencia, vengo de Aura.')+'">💬 Avisar</a>'
             : (r&&(r.id==='gracias'||r.id==='adios')) ? '' : botones(servicio,texto);
-    mostrar(texto, ops, false, urg);
+    var desp=r&&(r.id==='gracias'||r.id==='adios');
+    mostrar(texto, ops, false, urg, (urg||desp)?'':sugerir(r));
     hablar(texto, function(){ if(conversando&&porVoz&&!urg) setTimeout(escuchar,400); else { conversando=false; pausa('⏸️ Toca 🎤 para otra pregunta'); } });
   }
   function iniciar(){
     clearInterval(rotar); globo.style.display='none';
     micB.classList.add('visible'); motor();
     if(!rec){ mostrar('Para hablar conmigo abre esta web en Chrome o Safari. Mientras tanto, toca «Ver más» y escríbeme tu pregunta.', '<button type="button" data-mas>➕ Ver más</button>', true); estado('pausa','Sin micrófono en este navegador'); return; }
-    mostrar('¡Hola! Soy Aura 🌸 Ya te estoy escuchando: hazme tu pregunta.\n\n🟢 Cuando el botón esté verde, habla.\n✕ Para terminar di «Gracias Aura, nada más».', '<button type="button" data-mas>⌨️ Prefiero escribir</button>', true);
+    var hola=function(){ mostrar('¡Hola! Soy Aura 🌸 Ya te estoy escuchando: hazme tu pregunta.\n\n🟢 Cuando el botón esté verde, habla.\n✕ Para terminar di «Gracias Aura, nada más».', null, true, false, sugerir(null)); };
+    hola(); motor().then(function(){ if(!ultima) hola(); });
     conversando=true; hablar('¡Hola! Soy Aura. Ya te estoy escuchando, hazme tu pregunta.', function(){ escuchar(); });
   }
   function terminar(conVoz){
     conversando=false; dudas=null; try{ rec&&rec.stop(); }catch(_){}
     var t='Se desactivará la conversación. ¡Cuídate mucho! 🌸';
-    mostrar(t+'\n\nCuando quieras volver a hablar, tócame otra vez.', null, true);
-    var cerrarTodo=function(){ setTimeout(function(){ burbuja.className='aura-caja'; micB.className=''; estadoB.className=''; hablando(false); btn.classList.remove('aura-oye'); avisoPausa=false; ultima=''; }, 1800); };
+    mostrar(t+'\n\nCuando quieras volver a hablar, tócame otra vez.', null, true, false, '', true);
+    var cerrarTodo=function(){ setTimeout(function(){ burbuja.className='aura-caja'; micB.className=''; estadoB.className=''; hablando(false); btn.classList.remove('aura-oye'); avisoPausa=false; ultima=''; preguntados={}; }, 1800); };
     if(conVoz) hablar(t, cerrarTodo); else { if(synth) synth.cancel(); cerrarTodo(); }
   }
   /* ventana completa (Ver más) */
