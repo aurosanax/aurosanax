@@ -2015,5 +2015,27 @@ async function apiGet(accion, params){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',marcar); else marcar();
 })();
 </script>
+<script>
+/* AURA DATOS DICTADOS · BORRADOR (04/12/2026) · bloque agregado al final: si la paciente le dictó sus datos a Aura
+   en esta misma pestaña, se llenan cédula, WhatsApp, nombres y apellidos. Los datos estaban solo en este celular
+   (sessionStorage) y se borran al usarlos. No cambia validaciones, revisión de identidad ni guardado. */
+(function(){
+  var d=null; try{ d=JSON.parse(sessionStorage.getItem('auraDatosCita')||'null'); sessionStorage.removeItem('auraDatosCita'); }catch(e){ d=null; }
+  if(!d || (Date.now()-Number(d.t||0))>30*60*1000) return;
+  function poner(id,v){ var el=document.getElementById(id); if(!el||!v||el.value) return; el.value=v; try{ el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} }
+  function llenar(){
+    poner('numero_documento', String(d.cedula||'').replace(/\D/g,'').slice(0,10));
+    poner('whatsapp', String(d.cel||'').replace(/\D/g,'').slice(0,10));
+    poner('nombres', d.nombres); poner('apellidos', d.apellidos);
+    var a=document.getElementById('auraAvisoMarcado');
+    var extra='<br>👤 También dejé llenos tus datos. <b>Revísalos</b> antes de tocar «Reservar cita».';
+    if(a){ if(a.innerHTML.indexOf('dejé llenos')<0) a.innerHTML+=extra; }
+    else { var x=document.createElement('div'); x.setAttribute('style','margin:12px 0;padding:12px 14px;border-radius:14px;background:#e9f8ef;border:1px solid #bfe3cc;color:#1d6b3e;font:600 14px/1.45 Montserrat,system-ui,sans-serif'); x.innerHTML='✅ Aura dejó llenos tus datos. <b>Revísalos</b> antes de tocar «Reservar cita».';
+      var c=document.getElementById('numero_documento'); var caja=c&&c.closest('.card, section, fieldset, .row'); if(caja&&caja.parentNode) caja.parentNode.insertBefore(x,caja); }
+  }
+  /* se llena después de que el formulario cargó y marcó el horario */
+  var n=0; (function esperar(){ var cargando=document.getElementById('loadingSlots'); if((cargando&&cargando.classList.contains('show'))||(typeof disponibilidad!=='undefined'&&!disponibilidad.length&&n<60)){ n++; return setTimeout(esperar,250); } setTimeout(llenar,900); })();
+})();
+</script>
 </body>
 </html>

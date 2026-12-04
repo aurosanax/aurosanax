@@ -4,12 +4,12 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='10';
+  var V='12';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
    +'#auraBtn svg{width:100%;height:100%}'
-   +'.aura-caja{position:fixed;right:92px;bottom:150px;z-index:9998;width:min(270px,calc(100vw - 110px));background:#fff;color:#2f2a2d;font:14px/1.45 Montserrat,system-ui,sans-serif;padding:12px 14px;border-radius:18px 18px 4px 18px;box-shadow:0 10px 28px rgba(125,31,76,.18);border:1px solid #f2d4e3}'
+   +'.aura-caja{position:fixed;right:92px;bottom:150px;z-index:9998;width:min(290px,calc(100vw - 100px));background:#fff;color:#2f2a2d;font:14px/1.45 Montserrat,system-ui,sans-serif;padding:12px 14px;border-radius:18px 18px 4px 18px;box-shadow:0 10px 28px rgba(125,31,76,.18);border:1px solid #f2d4e3}'
    +'@media(min-width:961px){.aura-caja{right:112px;bottom:120px}}'
    +'.aura-caja .x{position:absolute;top:4px;right:8px;border:0;background:none;color:#999;font-size:14px;cursor:pointer}'
    +'#auraGlobo{cursor:pointer}#auraGlobo b{display:block;color:#a82f68;margin-bottom:2px}#auraGlobo .aura-paso{display:block;font-size:12px;color:#6f6268;margin-top:6px}'
@@ -20,12 +20,20 @@
    +'#auraBurbuja .guia{font-size:12px;color:#6f6268;background:#fff7fb;border-radius:10px;padding:6px 8px;margin-top:8px}'
    +'#auraBurbuja .acc{display:flex;flex-wrap:wrap;gap:6px}'
    +'#auraBurbuja .acc a,#auraBurbuja .acc button{font:600 12px Montserrat,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:6px 10px;cursor:pointer;border:1px solid #f2d4e3;background:#fff;color:#7d1f4c}'
-   +'#auraBurbuja .acc .p{background:#a82f68;color:#fff;border-color:#a82f68}'
+   +'#auraBurbuja .acc button.p,#auraBurbuja .acc .p{background:#a82f68;color:#fff;border-color:#a82f68}'
    +'#auraBurbuja .acc .w{color:#1d7a46;border-color:#bfe3cc}'
    +'#auraBurbuja .sug{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}#auraBurbuja .sug span{width:100%;font-size:12px;color:#6f6268}#auraBurbuja .sug button{font:500 12px Montserrat,system-ui,sans-serif;text-align:left;border:1px dashed #d9a8c1;background:#fff7fb;color:#7d1f4c;border-radius:12px;padding:6px 9px;cursor:pointer}'
    +'#auraBurbuja .esc{display:flex;gap:6px;margin-top:10px}#auraBurbuja .esc input{flex:1;min-width:0;font:14px Montserrat,system-ui,sans-serif;border:1px solid #f2d4e3;border-radius:999px;padding:8px 12px;outline:none}#auraBurbuja .esc input:focus{border-color:#a82f68}#auraBurbuja .esc button{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#a82f68;color:#fff;font-size:15px;cursor:pointer}'
    +'#auraBurbuja .libres{background:#f4fbf6;border:1px solid #cfe9d8;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:13px;color:#1d4d33}#auraBurbuja .libres b{display:block;margin-bottom:4px}#auraBurbuja .libres .dia{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}#auraBurbuja .libres .dia span{min-width:100%;font-size:12px;font-weight:600;color:#2f2a2d}#auraBurbuja .libres button,#auraBurbuja .libres a{cursor:pointer;font:600 12px Montserrat,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:5px 9px;background:#fff;border:1px solid #9fd5b3;color:#1d6b3e}#auraBurbuja .libres small{display:block;margin-top:4px;color:#5b6b61}'
    +'#auraBurbuja .libres.mes{display:flex;flex-wrap:wrap;gap:6px}#auraBurbuja .libres.mes button{background:#fff;border:1px solid #9fd5b3;color:#1d6b3e;border-radius:12px;padding:6px 9px;font:600 12px Montserrat,system-ui,sans-serif}#auraBurbuja .libres.mes small{font-weight:500;color:#5b6b61}'
+   +'#auraBurbuja .hrs{margin:2px 0 8px}#auraBurbuja .hdia{background:linear-gradient(180deg,#fff,#fff7fb);border:1px solid #f2d4e3;border-radius:16px;padding:10px 10px 6px;margin-bottom:8px;box-shadow:0 4px 14px rgba(125,31,76,.07)}'
+   +'#auraBurbuja .htit{font:700 13px Montserrat,system-ui,sans-serif;color:#7d1f4c;margin-bottom:6px}#auraBurbuja .hfr{margin-bottom:6px}#auraBurbuja .hfr span{display:block;font:600 11px Montserrat,system-ui,sans-serif;color:#9a7b4f;letter-spacing:.3px;margin-bottom:4px}'
+   +'#auraBurbuja .hbt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#auraBurbuja .hbt button{min-height:38px;border-radius:12px;border:1px solid #e7c98f;background:linear-gradient(180deg,#fff,#fdf3f8);color:#7d1f4c;font:700 14px Montserrat,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(168,47,104,.10);transition:transform .12s}'
+   +'#auraBurbuja .hbt button:active,#auraBurbuja .hbt button:hover{background:linear-gradient(135deg,#a82f68,#c83d82);color:#fff;border-color:#a82f68;transform:translateY(-1px)}#auraBurbuja .hnota{display:block;text-align:center;color:#6f6268;font-size:11px;margin-top:2px}'
+   +'#auraBurbuja .cal{margin:2px 0 8px}#auraBurbuja .cmes{background:#fff;border:1px solid #f2d4e3;border-radius:16px;padding:10px;margin-bottom:8px;box-shadow:0 4px 14px rgba(125,31,76,.07)}#auraBurbuja .ctit{text-align:center;font:700 14px Montserrat,system-ui,sans-serif;color:#7d1f4c;margin-bottom:6px;letter-spacing:.5px}'
+   +'#auraBurbuja .cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#auraBurbuja .cgrid b{text-align:center;font:700 10px Montserrat,system-ui,sans-serif;color:#9a7b4f}#auraBurbuja .cgrid i{font-style:normal;text-align:center;font:500 12px/30px Montserrat,system-ui,sans-serif;color:#c9bcc2;height:30px}#auraBurbuja .cgrid i.pas{opacity:.45}'
+   +'#auraBurbuja .cgrid button{position:relative;height:30px;border-radius:10px;border:1px solid #a82f68;background:linear-gradient(135deg,#a82f68,#c83d82);color:#fff;font:700 12px Montserrat,system-ui,sans-serif;cursor:pointer;padding:0;box-shadow:0 3px 8px rgba(168,47,104,.25)}#auraBurbuja .cgrid button em{position:absolute;top:-5px;right:-4px;font:700 8px/13px Montserrat,system-ui,sans-serif;font-style:normal;min-width:13px;height:13px;border-radius:7px;background:#c9a24f;color:#fff;padding:0 2px}'
+   +'#auraBurbuja .cgrid .hoy{outline:2px solid #c9a24f;outline-offset:1px}#auraBurbuja .cley{font-size:10.5px;color:#6f6268;display:flex;align-items:center;gap:4px;flex-wrap:wrap}#auraBurbuja .cley span{display:inline-block;width:10px;height:10px;border-radius:3px}#auraBurbuja .cley .p1{background:#c83d82}#auraBurbuja .cley .p2{background:#eee;border:1px solid #ddd;margin-left:6px}'
    +'#auraBurbuja.urgente{border-color:#f3b3b3;background:#fff6f6}'
    +'#auraMic{position:fixed;right:24px;bottom:236px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;font-size:22px;cursor:pointer;color:#fff;background:radial-gradient(circle at 35% 30%,#c83d82,#7d1f4c);box-shadow:0 6px 16px rgba(168,47,104,.4),0 0 0 3px #fff,0 0 0 5px #c9a24f}'
    +'@media(min-width:961px){#auraMic{bottom:200px;right:32px}}'
@@ -125,7 +133,9 @@
   if(synth){ elegirVoz(); synth.onvoiceschanged=elegirVoz; }
   var vig=null;
   function hablando(si){ [document.getElementById('auraCara'),btn].forEach(function(c){ c&&c.classList.toggle('aura-habla',si); }); }
+  function callarMic(){ if(oyendo){ try{ rec.abort(); }catch(_){ try{ rec.stop(); }catch(__){} } oyendo=false; micB.classList.remove('oye'); btn.classList.remove('aura-oye'); } }
   function hablar(t,luego){
+    callarMic(); ultimaVoz=String(t||'');
     if(!synth){ if(luego) luego(); return; }
     try{ synth.cancel(); var u=new SpeechSynthesisUtterance(t.replace(/[🌸👋💡🤰✕🎤📅💬📍🟢⏸️🔊✅]/g,'')); u.lang=voz?voz.lang:'es-US'; if(voz) u.voice=voz; u.rate=1; u.pitch=1.05;
       var hecho=false; var fin=function(){ if(hecho) return; hecho=true; clearInterval(vig); hablando(false); if(luego) luego(); };
@@ -196,7 +206,8 @@
     motor().then(function(M){
       var n=M.norm(q);
       if(DESP.test(n)){ terminar(true); return; }
-      if(agenda&&agenda.paso){ if(agendaResponder(q,n,porVoz)) return; }
+      if(esEco(n)) return;
+      if(agenda&&agenda.paso){ if(agendaResponder(q,n,porVoz)) return; if(agenda&&agenda.paso==='listo'&&(QUIERE.test(n)||/(cita|turno|agend|reserv)/.test(n))&&!/(otra|nueva|otro) (cita|turno|hora|horario|dia)/.test(n)){ mostrar('Tu horario ya está elegido: '+agenda.resumen+' 👇 Ahora solo faltan tus datos.', '<button type="button" class="p" data-dictar>🎤 Dictarle mis datos a Aura</button><a href="'+agenda.url+'">✍️ Escribirlos yo en el formulario</a><button type="button" data-otro>🔄 Elegir otra hora</button>', true); return; } }
       if(dudas){ var k=/\b(1|uno|primera|primero)\b/.test(n)?0:/\b(2|dos|segunda|segundo)\b/.test(n)?1:/\b(3|tres|tercera|tercero)\b/.test(n)?2:-1; if(k>=0&&dudas[k]){ var d=dudas[k]; dudas=null; responder(d,porVoz); return; } dudas=null; }
       var r=M.buscar(q);
       if(!(r&&r.urgente) && esAgendar(n, r&&r.id?r:null)){ agenda=null; agendaInicio(n,porVoz,r&&r.id==='horario'); return; }
@@ -233,6 +244,10 @@
         return '<a href="formulariocita.html?'+(servicio?'servicio='+encodeURIComponent(servicio)+'&':'')+'fecha='+h.fecha+'&hora='+h.hora+'">'+h.hora+'</a>'; }).join('')+'</div>'; }).join('')+'<small>Toca una hora para agendarla</small>';
     }).catch(function(){ if(caja.isConnected) caja.innerHTML='🗓️ No pude ver los horarios en este momento. Toca «Agendar» para verlos en el calendario.'; });
   }
+  var ultimaVoz='';
+  function esEco(n){ /* si lo que «oyó» es casi lo mismo que Aura acaba de decir, se ignora */
+    if(!ultimaVoz||!M) return false; var a=M.norm(ultimaVoz).split(' '), b=n.split(' ').filter(function(w){return w.length>2;}); if(b.length<3) return false;
+    var dentro=b.filter(function(w){ return a.indexOf(w)>=0; }).length; return dentro/b.length>=0.8; }
   /* ---------- AGENDAR CONVERSANDO (paso 2) · solo lee horarios; no guarda nada ---------- */
   var SERVICIOS=[
     ['Control de embarazo','control prenatal',/(embara[sz]|prenatal|ecograf|cesarea|parto|obstetr|gestac|encinta)/],
@@ -246,7 +261,7 @@
   ];
   var SERV_CHIPS=[7,0,1,2,3,4,5,6];
   var agenda=null;
-  var QUIERE=/(quiero|quisiera|necesito|dame|deme|sacar|separar|pedir|apartar|hacer|tener|me das|me da|puedo).{0,25}(cita|turno|consulta|agendar|reserva)|agend|reserv|(hay|tienen|tiene) (espacio|cupo|turno|horario|disponib)|horarios? (libre|disponible)|turnos? libre|dias (libres|disponibles)|fechas (libres|disponibles)|que dias (hay|tienen|tiene)/;
+  var QUIERE=/(quiero|quisiera|necesito|dame|deme|sacar|separar|pedir|apartar|hacer|tener|me das|me da|puedo).{0,25}(cita|turno|consulta|agendar|reserva)|agend|reserv|(hay|tienen|tiene) (espacio|cupo|turno|horario|disponib)|horarios? (libre|disponible)|turnos? libre|dias (libres|disponibles)|fechas (libres|disponibles)|que dias (hay|tienen|tiene)|(ver|muestrame|muestra|mostrar|ensename|ensenar|dame) (todo|todos|todas|el calendario|los dias|las fechas|los horarios)|calendario (de citas|libre|disponible)/;
   var NO_AGENDA=['cambiar-cita','precio','primera-consulta','duracion-consulta','acompanante','pago','seguros','resultados'];
   function esAgendar(n,r){ if(r&&NO_AGENDA.indexOf(r.id)>=0) return false; if(/(cambiar|cancel|anular|mover|reprogram|no (voy|puedo) ir)/.test(n)) return false; return (r&&(r.id==='agendar'||r.id==='horario'))||QUIERE.test(n); }
   function servicioDe(n){ for(var i=0;i<SERVICIOS.length;i++) if(SERVICIOS[i][2].test(n)) return SERVICIOS[i]; return null; }
@@ -279,7 +294,21 @@
     if(o.dsem!==undefined) return f.getDay()===o.dsem; if(o.dmes) return f.getDate()===o.dmes; return true; }); }
   function bonitoDia(d){ return d.dia.charAt(0).toUpperCase()+d.dia.slice(1); }
   function horasHTML(lista){ var g={}, orden=[]; lista.forEach(function(d){ if(!g[d.fecha]){ g[d.fecha]=[]; orden.push(d.fecha); } g[d.fecha].push(d); });
-    return '<div class="libres">'+orden.map(function(f){ return '<div class="dia"><span>'+esc(bonitoDia(g[f][0]))+'</span>'+g[f].map(function(d){ return '<button type="button" data-slot="'+d.fecha+'|'+d.hora+'">'+d.hora+'</button>'; }).join('')+'</div>'; }).join('')+'<small>Toca una hora o dímela con tu voz</small></div>'; }
+    function franja(h){ var x=+h.slice(0,2); return x<12?0:(x<18?1:2); } var FR=['☀️ Mañana','🌤️ Tarde','🌙 Noche'];
+    return '<div class="hrs">'+orden.map(function(f){ var por=[[],[],[]]; g[f].forEach(function(d){ por[franja(d.hora)].push(d); });
+      return '<div class="hdia"><div class="htit">🗓️ '+esc(bonitoDia(g[f][0]))+'</div>'+por.map(function(L,k){ if(!L.length) return '';
+        return '<div class="hfr"><span>'+FR[k]+'</span><div class="hbt">'+L.map(function(d){ return '<button type="button" data-slot="'+d.fecha+'|'+d.hora+'">'+d.hora+'</button>'; }).join('')+'</div></div>'; }).join('')+'</div>'; }).join('')
+      +'<small class="hnota">Toca una hora o dímela con tu voz 🎤</small></div>'; }
+  function calendarioHTML(dias,cuenta){
+    var MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'], hoy=new Date(), hoyI=isoD(hoy), meses=[];
+    dias.forEach(function(d){ var k=d.fecha.slice(0,7); if(meses.indexOf(k)<0) meses.push(k); });
+    return '<div class="cal">'+meses.slice(0,3).map(function(k){ var y=+k.slice(0,4), m=+k.slice(5,7)-1, pri=new Date(y,m,1), total=new Date(y,m+1,0).getDate(), hueco=(pri.getDay()+6)%7, h='';
+      for(var x=0;x<hueco;x++) h+='<i></i>';
+      for(var dd=1; dd<=total; dd++){ var f=k+'-'+String(dd).padStart(2,'0'), c=cuenta[f];
+        h+= c ? '<button type="button" data-dia="'+f+'" class="si'+(f===hoyI?' hoy':'')+'" aria-label="'+dd+' de '+MESES[m]+', '+c+' horas libres">'+dd+'<em>'+c+'</em></button>'
+              : '<i class="'+(f<hoyI?'pas':'no')+(f===hoyI?' hoy':'')+'">'+dd+'</i>'; }
+      return '<div class="cmes"><div class="ctit">'+MESES[m]+' '+y+'</div><div class="cgrid"><b>L</b><b>M</b><b>M</b><b>J</b><b>V</b><b>S</b><b>D</b>'+h+'</div></div>'; }).join('')
+      +'<div class="cley"><span class="p1"></span> con horarios libres (el número = horas) <span class="p2"></span> sin horarios</div></div>'; }
   function seguirEscuchando(porVoz){ return function(){ if(conversando&&porVoz) setTimeout(escuchar,400); else pausa('⏸️ Toca 🎤 o elige una hora'); }; }
   function agendaInicio(n,porVoz,horario){
     var s=servicioDe(n); agenda={paso:'servicio', servicio:s, pedido:leerDiaHora(n)};
@@ -337,16 +366,16 @@
     var chips=dias.map(function(d){ var p=d.fecha.split('-'), f=new Date(+p[0],+p[1]-1,+p[2]);
       return '<button type="button" data-dia="'+d.fecha+'">'+CORTO[f.getDay()]+' '+f.getDate()+' '+MES[f.getMonth()]+' <small>· '+cuenta[d.fecha]+(cuenta[d.fecha]===1?' hora':' horas')+'</small></button>'; }).join('');
     var tit=(o&&o.semana===0)?'esta semana':(o&&o.semana===1)?'la próxima semana':(o&&o.mes>=0&&o.mes!==undefined)?'en '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][o.mes]:'';
-    mostrar(((o&&o.nota)||'')+'📅 Estos son '+(tit?'los días libres '+tit:'todos los días con horarios libres')+' ('+dias.length+'). Toca un día para ver sus horas, o dime cuál prefieres.', '<div class="libres mes">'+chips+'</div>', true);
+    mostrar(((o&&o.nota)||'')+'📅 Estos son '+(tit?'los días libres '+tit:'todos los días con horarios libres')+' ('+dias.length+'). Toca un día del calendario para ver sus horas, o dime cuál prefieres.', calendarioHTML(dias,cuenta), true);
     hablar(((o&&o.nota)?'En esas fechas todavía no hay horarios libres. ':'')+'Tengo '+dias.length+(dias.length===1?' día libre':' días libres')+(tit?' '+tit:'')+'. Los primeros son: '+dias.slice(0,4).map(function(d){return d.dia;}).join(', ')+'. ¿Qué día prefieres?', seguirEscuchando(porVoz));
   }
   function agendaListo(d,porVoz){
     var s=agenda.servicio; agenda=null;
     var url='formulariocita.html?servicio='+encodeURIComponent(s[1])+'&fecha='+d.fecha+'&hora='+d.hora;
-    mostrar('¡Perfecto! ✅\n📋 '+s[0]+'\n🗓️ '+bonitoDia(d)+' a las '+d.hora+'\n📍 Edificio Ágora 21, Guayaquil\n\nPara terminar tu reserva, toca «Continuar con mis datos». Solo te faltará poner tu cédula, nombre y celular.',
-      '<a class="p" href="'+url+'">✍️ Continuar con mis datos</a><button type="button" data-otro>🔄 Elegir otra hora</button>', true);
-    agenda={paso:'listo', servicio:s, url:url};
-    hablar('¡Perfecto! '+s[0]+', '+d.dia+' a las '+d.hora+'. Para terminar tu reserva toca: continuar con mis datos.', function(){ pausa('✍️ Toca «Continuar con mis datos»'); });
+    mostrar('¡Perfecto! ✅\n📋 '+s[0]+'\n🗓️ '+bonitoDia(d)+' a las '+d.hora+'\n📍 Edificio Ágora 21, Guayaquil\n\nAhora necesito tus datos. ¿Me los dices con tu voz o prefieres escribirlos en el formulario?',
+      '<button type="button" class="p" data-dictar>🎤 Dictarle mis datos a Aura</button><a href="'+url+'">✍️ Escribirlos yo en el formulario</a><button type="button" data-otro>🔄 Elegir otra hora</button>', true);
+    agenda={paso:'listo', servicio:s, url:url, resumen:s[0]+' · '+bonitoDia(d)+' a las '+d.hora};
+    hablar('¡Perfecto! '+s[0]+', '+d.dia+' a las '+d.hora+'. Ahora necesito tus datos. ¿Me los dictas, o prefieres escribirlos en el formulario?', seguirEscuchando(porVoz));
   }
   function agendaResponder(q,n,porVoz){
     if(agenda.paso==='servicio'){ var s=servicioDe(n); if(!s&&/(normal|general|ginecolog|revision|chequeo|control)/.test(n)) s=SERVICIOS[7];
@@ -357,19 +386,62 @@
       if(agenda.sugerido&&/^(si|sí|ok|dale|esa|esa esta bien|perfecto|me sirve|bueno|listo)( |$)/.test(n)){ agendaListo(agenda.sugerido,porVoz); return true; }
       if((o.todo||o.semana!==undefined||o.mes!==undefined)&&!o.hora&&!o.fecha&&o.dsem===undefined&&!o.dmes){ agendaMes(porVoz,o); return true; }
       return agendaElegir(o,porVoz); }
-    if(agenda.paso==='listo'){ if(/(otra hora|otro horario|cambiar)/.test(n)){ agenda.paso='hora'; agendaHoras(porVoz,{}); return true; } if(/^(si|continuar|listo|dale)/.test(n)){ location.href=agenda.url; return true; } }
+    if(agenda.paso==='datos'){ datosResponder(q,porVoz); return true; }
+    if(agenda.paso==='listo'){ if(/(otra hora|otro horario|cambiar la hora|cambiar hora)/.test(n)){ agenda.paso='hora'; agendaHoras(porVoz,{}); return true; }
+      if(agenda.datos&&agenda.datos.nombres){ if(/^(si|ir|reservar|listo|dale|continuar|correcto|esta bien)/.test(n)){ datosIr(); return true; } if(/(corregir|cambiar|mal|error)/.test(n)){ agenda.datos={}; datosPreguntar('cedula',porVoz); return true; } }
+      else { if(/(dict|te los digo|por voz|con mi voz|\b(si|dale|claro|ok|bueno)\b)/.test(n)&&!/(formulario|escrib)/.test(n)){ agenda.datos={}; datosPreguntar('cedula',porVoz); return true; } if(/(formulario|escrib|yo los pongo|yo mismo|yo misma)/.test(n)){ location.href=agenda.url; return true; } } }
     return false;
   }
   function agendaOtros(porVoz){ var L=(agenda&&agenda.libres)||[], dias=[]; L.forEach(function(d){ if(dias.indexOf(d.fecha)<0) dias.push(d.fecha); });
     var sig=dias.slice(3,7), v=[]; L.forEach(function(d){ if(sig.indexOf(d.fecha)>=0 && v.filter(function(x){return x.fecha===d.fecha;}).length<4) v.push(d); });
     if(!v.length){ mostrar('No tengo más días libres en línea por ahora. Escríbenos por WhatsApp y te ayudamos.', botones('',''), false); agenda=null; return; }
     agenda.paso='hora'; mostrar('Estos son otros días libres. ¿Cuál prefieres?', horasHTML(v), true); hablar('Te muestro otros días libres. ¿Cuál prefieres?', seguirEscuchando(porVoz)); }
-  function agendaClic(e){ var b=e.target.closest('[data-slot],[data-serv],[data-otro],[data-dia]'); if(!b||!burbuja.contains(b)) return; if(synth) synth.cancel();
+  function agendaClic(e){ var b=e.target.closest('[data-slot],[data-serv],[data-otro],[data-dia]'); if(!b||!burbuja.contains(b)) return; if(synth) synth.cancel(); conversando=false; callarMic();
     if(b.hasAttribute('data-serv')){ if(!agenda) agenda={}; agenda.servicio=SERVICIOS[+b.getAttribute('data-serv')]; ultima=agenda.servicio[0]; agendaHoras(false,{}); return; }
     if(b.hasAttribute('data-otro')){ if(!agenda||!agenda.libres){ agenda={servicio:(agenda&&agenda.servicio)||SERVICIOS[7]}; agendaHoras(false,{todo:true}); return; } agenda.paso='hora'; agendaMes(false,{}); return; }
     if(b.hasAttribute('data-dia')){ if(!agenda||!agenda.libres) return; agenda.paso='hora'; ultima=b.textContent; agendaElegir({fecha:b.getAttribute('data-dia')},false); return; }
     var p=b.getAttribute('data-slot').split('|'), d=((agenda&&agenda.libres)||[]).filter(function(x){ return x.fecha===p[0]&&x.hora===p[1]; })[0]; if(d&&agenda){ ultima=bonitoDia(d)+' '+d.hora; agendaListo(d,false); } }
   burbuja.addEventListener('click', agendaClic);
+  /* ---------- DICTAR MIS DATOS (fase 1.5) · quedan solo en este celular hasta que la paciente toca Reservar ---------- */
+  var U={cero:0,uno:1,una:1,un:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9};
+  var E10={diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
+  var DEC={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+  function aDigitos(txt){ /* «cero nueve ochenta y cuatro…» o «09 84 …» → «0984…» */
+    var w=String(txt||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean), out='';
+    for(var i=0;i<w.length;i++){ var x=w[i];
+      if(/^\d+$/.test(x)){ out+=x; continue; }
+      if(U[x]!==undefined){ out+=U[x]; continue; }
+      if(E10[x]!==undefined){ out+=E10[x]; continue; }
+      if(DEC[x]!==undefined){ var v=DEC[x]; if(w[i+1]==='y'&&U[w[i+2]]!==undefined){ v+=U[w[i+2]]; i+=2; } out+=v; continue; }
+    }
+    return out; }
+  function cedulaOk(c){ if(!/^\d{10}$/.test(c)) return false; var pr=+c.slice(0,2), t=+c[2]; if(!((pr>=1&&pr<=24)||pr===30)||t>6) return false;
+    var s=0; for(var i=0;i<9;i++){ var v=+c[i]; if(i%2===0){ v*=2; if(v>9) v-=9; } s+=v; } var ver=s%10===0?0:10-s%10; return ver===+c[9]; }
+  function separarNombre(t){ var w=String(t).trim().replace(/\s+/g,' ').replace(/^(me llamo|mi nombre es|soy)\s+/i,'').split(' ').filter(Boolean).map(function(x){ return x.charAt(0).toUpperCase()+x.slice(1).toLowerCase(); });
+    if(w.length>=4) return [w.slice(0,2).join(' '), w.slice(2).join(' ')]; if(w.length===3) return [w[0], w.slice(1).join(' ')]; if(w.length===2) return [w[0],w[1]]; return [w.join(' '),'']; }
+  var DATOS_PASOS={
+    cedula:{p:'🪪 Dime o escribe tu número de cédula (10 números).', v:'Dime tu número de cédula, número por número.'},
+    cel:{p:'📱 Ahora tu número de celular con WhatsApp (empieza con 09).', v:'Gracias. Ahora dime tu número de celular.'},
+    nombre:{p:'👤 Por último, tus nombres y apellidos completos.', v:'Perfecto. Por último, dime tus nombres y apellidos completos.'}
+  };
+  function datosPreguntar(paso,porVoz,err){ agenda.paso='datos'; agenda.dpaso=paso; var P=DATOS_PASOS[paso];
+    mostrar((err?err+'\n\n':'')+P.p+'\n\n🔒 Tus datos quedan solo en tu celular hasta que tú toques «Reservar».', '<button type="button" data-salir-datos>✍️ Prefiero escribirlos en el formulario</button>', true);
+    hablar(err?err.replace(/[⚠️]/g,'')+' '+P.v:P.v, seguirEscuchando(porVoz)); var i=burbuja.querySelector('form.esc input'); if(i){ i.setAttribute('inputmode', paso==='nombre'?'text':'numeric'); i.placeholder=paso==='nombre'?'✍️ Nombres y apellidos':'✍️ Escríbelo aquí'; } }
+  function datosResponder(q,porVoz){
+    var d=agenda.datos||(agenda.datos={});
+    if(agenda.dpaso==='cedula'){ var c=aDigitos(q); if(!cedulaOk(c)){ datosPreguntar('cedula',porVoz,'⚠️ Esa cédula no parece correcta'+(c.length>=5?' ('+c.length+' números)':'')+'. Revísala por favor.'); return; } d.cedula=c; datosPreguntar('cel',porVoz); return; }
+    if(agenda.dpaso==='cel'){ var t=aDigitos(q); if(!/^09\d{8}$/.test(t)){ datosPreguntar('cel',porVoz,'⚠️ El celular debe tener 10 números y empezar con 09.'); return; } d.cel=t; datosPreguntar('nombre',porVoz); return; }
+    if(agenda.dpaso==='nombre'){ var nm=separarNombre(q.replace(/[0-9]/g,'')); if(nm[0].length<2||!nm[1]){ datosPreguntar('nombre',porVoz,'⚠️ Necesito tu nombre y tu apellido.'); return; } d.nombres=nm[0]; d.apellidos=nm[1]; datosResumen(); }
+  }
+  function datosResumen(){ var d=agenda.datos; agenda.paso='listo';
+    mostrar('¡Listo! ✅ Revisa tus datos:\n🪪 '+d.cedula+'\n📱 '+d.cel+'\n👤 '+d.nombres+' '+d.apellidos+'\n🗓️ '+agenda.resumen+'\n\nToca «Ir a reservar»: el formulario se abrirá con todo lleno. Solo revisa y toca «Reservar cita».',
+      '<button type="button" class="p" data-ir-datos>✅ Ir a reservar</button><button type="button" data-dictar>🔄 Corregir mis datos</button>', true);
+    hablar('Listo. Revisa tus datos en pantalla y toca: ir a reservar.', function(){ pausa('✅ Toca «Ir a reservar»'); }); }
+  function datosIr(){ try{ sessionStorage.setItem('auraDatosCita', JSON.stringify({t:Date.now(), cedula:agenda.datos.cedula, cel:agenda.datos.cel, nombres:agenda.datos.nombres, apellidos:agenda.datos.apellidos})); }catch(e){} location.href=agenda.url; }
+  burbuja.addEventListener('click', function(e){ var b=e.target.closest('[data-dictar],[data-ir-datos],[data-salir-datos]'); if(!b||!agenda) return; if(synth) synth.cancel(); conversando=false; callarMic();
+    if(b.hasAttribute('data-dictar')){ agenda.datos={}; conversando=!!rec; datosPreguntar('cedula',!!rec); if(rec) setTimeout(function(){},0); return; }
+    if(b.hasAttribute('data-ir-datos')){ datosIr(); return; }
+    if(b.hasAttribute('data-salir-datos')){ location.href=agenda.url; } });
   function iniciar(){
     clearInterval(rotar); globo.style.display='none';
     micB.classList.add('visible'); motor();
@@ -404,5 +476,5 @@
 
   function poner(){ [globo,burbuja,estadoB,micB,btn,panel].forEach(function(x){ document.body.appendChild(x); }); }
   if(document.body) poner(); else document.addEventListener('DOMContentLoaded',poner);
-  window.__auraPrueba={preguntar:preguntar, iniciar:iniciar};
+  window.__auraPrueba={preguntar:preguntar, iniciar:iniciar, ultimaVoz:function(){ return ultimaVoz; }};
 })();
