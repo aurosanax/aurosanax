@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.7 (04/12/2026)
+/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.8 (04/12/2026)
    Respuestas aprobables por la doctora, sin IA externa, sin servidor, sin hoja. */
 :root{--rosa:#a82f68;--rosa2:#c83d82;--vino:#7d1f4c;--oro:#c9a24f;--fondo:#fff7fb;--tinta:#2f2a2d;--suave:#6f6268;--borde:#f2d4e3}
 *{box-sizing:border-box}
@@ -51,6 +51,23 @@ body.embebida header{display:none}body.embebida .hola h1{font-size:1.4rem}body.e
 .manos-libres{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--suave);cursor:pointer}.manos-libres input{width:18px;height:18px;accent-color:#a82f68}
 .guia{width:100%;text-align:center;font-size:.82rem;color:var(--suave);margin-bottom:2px}.chips .tema{font-weight:600;background:#fff7fb}.chips .volver{border-style:dashed;color:var(--suave)}
 #mic.pausa{opacity:.85;box-shadow:0 0 0 6px #fff,0 0 0 8px #d9c9cf}
+
+/* 0.8 barra fija abajo: micrófono siempre visible */
+main{padding-bottom:150px}
+.barra-voz{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--borde);box-shadow:0 -8px 24px rgba(125,31,76,.10);padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+.barra-voz .fila{display:flex;align-items:center;gap:8px;max-width:720px;margin:0 auto}
+.barra-voz #mic{width:58px;height:58px;font-size:1.6rem;flex:none;box-shadow:0 6px 16px rgba(168,47,104,.35),0 0 0 3px #fff,0 0 0 5px var(--oro)}
+.barra-voz #mic.escuchando{animation:pulso2 1.2s infinite}
+@keyframes pulso2{0%{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--oro),0 0 0 5px rgba(200,61,130,.5)}100%{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--oro),0 0 0 22px rgba(200,61,130,0)}}
+.barra-voz #mic.pausa{filter:grayscale(.6);opacity:.9}
+.barra-voz .escribir{flex:1;margin:0;min-width:0}
+.barra-voz .escribir input{padding:10px 12px}.barra-voz .escribir button{padding:0 12px;font-size:1.1rem}
+.barra-voz #estado{max-width:720px;margin:0 auto 6px;font-size:.8rem;line-height:1.3;padding:6px 10px;border-radius:14px;background:#fff7fb;border:1px solid var(--borde);display:block;text-align:center}
+.barra-voz #estado.activo{background:#e9f8ef;border-color:#bfe3cc;color:#1d6b3e}
+.barra-voz #estado.pausado{background:#fff4e5;border-color:#f3d19c;color:#7a4b00}
+.barra-voz #estado.hablando{background:#f6ecff;border-color:#e0c8f5;color:#5b2a86}
+.barra-voz .terminar{font:inherit;font-size:.72rem;font-weight:700;border:1px solid var(--borde);background:#fff;color:var(--vino);border-radius:12px;width:46px;height:46px;cursor:pointer;flex:none;line-height:1.1}
+.mic-zona{margin:0}
 </style>
 </head>
 <body>
@@ -63,7 +80,7 @@ body.embebida header{display:none}body.embebida .hola h1{font-size:1.4rem}body.e
   </section>
   <div class="mic-zona">
     <button id="mic" aria-label="Hablar con Aura">🎤</button>
-    <div id="estado">Toca el micrófono y conversa. Para terminar di: «Gracias Aura, nada más»</div>
+    <div id="estado">🎤 Toca el micrófono para hablar · para terminar di «Gracias Aura, nada más» o toca «✕ Fin»</div>
   </div>
   <form class="escribir" id="formTexto" autocomplete="off">
     <input id="texto" placeholder="…o escribe tu pregunta aquí" aria-label="Escribe tu pregunta">
@@ -105,7 +122,7 @@ function elegirVoz(){
 }
 if (synth){ elegirVoz(); synth.onvoiceschanged = elegirVoz; }
 let conversacion=false, vozLista=false, oyoAlgo=false, avisoDado=false;
-function avisoSilencio(){ estado.innerHTML='⏸️ <b>Micrófono en pausa.</b> Toca el micrófono 🎤 para seguir hablando'; mic.classList.add('pausa'); if(!avisoDado){ avisoDado=true; burbuja('aura','⏸️ Dejé de escucharte porque hubo un silencio. Cuando quieras seguir, toca el micrófono 🎤 de arriba.'); } }
+function avisoSilencio(){ ponerEstado('pausado','⏸️ <b>Micrófono en pausa</b> · toca 🎤 para seguir'); mic.classList.add('pausa'); if(!avisoDado){ avisoDado=true; burbuja('aura','⏸️ Dejé de escucharte porque hubo un silencio. Cuando quieras seguir, toca el micrófono 🎤 de arriba.'); } }
 const EMBEBIDA = /modo=widget/.test(location.search);
 function avisar(estado){ try{ if(window.parent!==window) window.parent.postMessage({aura:estado},'*'); }catch(e){} }
 function desbloquearVoz(){ if(vozLista||!synth) return; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; synth.speak(u); vozLista=true; }catch(e){} }
@@ -125,19 +142,19 @@ if (RS){
   rec.onend = () => { escuchando=false; mic.classList.remove('escuchando'); if(esperaNombre){ setTimeout(esperarNombre,250); return; }
   if (conversacion && !oyoAlgo && !(synth && synth.speaking)){ conversacion=false; avisoSilencio(); }
   oyoAlgo=false; if(/Escuchando/.test(estado.textContent)) estado.textContent='Toca el micrófono para hablar'; };
-  rec.onerror = e => { conversacion=false; estado.textContent = e.error==='not-allowed' ? 'Necesito permiso del micrófono. Revisa los permisos del navegador.' : 'No te escuché bien. Toca e intenta otra vez, o escribe tu pregunta.'; };
+  rec.onerror = e => { conversacion=false; mic.classList.add('pausa'); ponerEstado('pausado', e.error==='not-allowed' ? '🔒 <b>Necesito permiso del micrófono</b> · revisa los permisos del navegador' : (e.error==='no-speech' ? '⏸️ <b>No escuché nada</b> · toca 🎤 para intentar otra vez' : '⚠️ <b>No te escuché bien</b> · toca 🎤 o escribe tu pregunta')); };
 } else {
   estado.innerHTML='Este navegador no permite hablar aquí.<br><b>Abre este enlace en Chrome (Android) o Safari (iPhone)</b>, o escribe tu pregunta abajo.'; mic.style.opacity=.5;
   mic.addEventListener('click', ()=>{ desbloquearVoz(); estado.innerHTML='Para hablar con Aura abre este enlace en <b>Chrome</b> o <b>Safari</b>. Si lo abriste desde WhatsApp o Instagram, toca ⋮ y elige «Abrir en el navegador».'; });
 }
 function escuchar(){
   if(!rec || escuchando) return; mic.classList.remove('pausa');
-  try{ if(synth) synth.cancel(); rec.start(); escuchando=true; mic.classList.add('escuchando'); estado.textContent='🎙️ Escuchando… habla ahora'; }catch(e){}
+  try{ if(synth) synth.cancel(); rec.start(); escuchando=true; mic.classList.add('escuchando'); ponerEstado('activo','🟢 <b>Te estoy escuchando</b>… habla ahora'); }catch(e){}
 }
 mic.addEventListener('click', () => {
   desbloquearVoz();
   if(!rec) return;
-  if(escuchando || conversacion){ conversacion=false; try{rec.stop();}catch(e){} if(synth) synth.cancel(); estado.textContent='Conversación pausada. Toca el micrófono para seguir.'; return; }
+  if(escuchando || conversacion){ conversacion=false; try{rec.stop();}catch(e){} if(synth) synth.cancel(); mic.classList.add('pausa'); ponerEstado('pausado','⏸️ <b>Pausaste la conversación</b> · toca 🎤 para seguir'); return; }
   conversacion=true; escuchar();
 });
 
@@ -160,7 +177,7 @@ function preguntar(q, porVoz){
   if (DESPEDIDA.test(qn)){
     burbuja('yo', q); conversacion=false; try{ rec && rec.stop(); }catch(e){}
     const t='Se desactivará la conversación. Gracias por escribirme, ¡cuídate mucho! 🌸';
-    setTimeout(()=>{ burbuja('aura', t); estado.textContent='Conversación terminada. Toca el micrófono si quieres volver a hablar.'; hablar(t, ()=>{ const ml=document.getElementById('manosLibres'); if(ml && ml.checked){ setTimeout(esperarNombre,400); } else avisar('cerrar'); }); }, 300);
+    setTimeout(()=>{ burbuja('aura', t); mic.classList.add('pausa'); ponerEstado('pausado','✅ <b>Conversación terminada</b> · toca 🎤 si quieres volver a hablar'); hablar(t, ()=>{ const ml=document.getElementById('manosLibres'); if(ml && ml.checked){ setTimeout(esperarNombre,400); } else avisar('cerrar'); }); }, 300);
     return;
   }
   if (dudasActuales){
@@ -190,8 +207,8 @@ function responder(r, porVoz){
   setTimeout(()=>{ const d=burbuja(cls, texto);
     if (r && r.urgente){ const a=document.createElement('div'); a.className='acciones'; a.innerHTML='<a class="a-cita" href="tel:911">📞 Llamar al 911</a><a class="a-wa" target="_blank" rel="noopener" href="'+WA+encodeURIComponent('Hola, es una urgencia, vengo del asistente Aura.')+'">💬 Avisar por WhatsApp</a>'; d.appendChild(a); }
     else if(!(r && (r.id==='gracias'||r.id==='adios'))) acciones(d, servicio, texto);
-    estado.textContent='🔊 Aura está respondiendo… (toca el micrófono para pausar)';
-    hablar(texto, ()=>{ if(conversacion && porVoz && !/urgente/.test(cls)){ estado.textContent='Te escucho… haz otra pregunta'; setTimeout(escuchar, 400); } else { conversacion=false; estado.textContent='Toca el micrófono para otra pregunta'; } }); }, 350);
+    ponerEstado('hablando','🔊 <b>Aura está hablando</b>… toca 🎤 para interrumpir');
+    hablar(texto, ()=>{ if(conversacion && porVoz && !/urgente/.test(cls)){ setTimeout(escuchar, 400); } else { conversacion=false; mic.classList.add('pausa'); ponerEstado('pausado','⏸️ <b>Micrófono apagado</b> · toca 🎤 para hacer otra pregunta'); } }); }, 350);
 }
 document.getElementById('formTexto').addEventListener('submit', e => { e.preventDefault(); desbloquearVoz(); const i=document.getElementById('texto'); preguntar(i.value); i.value=''; });
 const chips=document.getElementById('chips');
@@ -206,6 +223,15 @@ function mostrarEjemplos(t){
 }
 mostrarTemas();
 window.__aura = {buscar};
+(function(){
+  const barra=document.createElement('div'); barra.className='barra-voz';
+  const est=document.getElementById('estado'); const fila=document.createElement('div'); fila.className='fila';
+  const form=document.getElementById('formTexto'); const fin=document.createElement('button'); fin.type='button'; fin.className='terminar'; fin.innerHTML='✕<br>Fin'; fin.title='Terminar la conversación';
+  fin.onclick=()=>preguntar('gracias aura nada mas');
+  form.querySelector('button').textContent='➤'; form.querySelector('button').setAttribute('aria-label','Enviar'); fila.append(mic, form, fin); barra.append(est, fila); document.body.appendChild(barra);
+  const ml=document.querySelector('.manos-libres'); if(ml) document.querySelector('.mic-zona').appendChild(ml);
+})();
+function ponerEstado(tipo, html){ estado.className=tipo||''; estado.innerHTML=html; }
 if (EMBEBIDA) document.body.classList.add('embebida');
 const AUTO = /auto=1/.test(location.search);
 if (AUTO){
