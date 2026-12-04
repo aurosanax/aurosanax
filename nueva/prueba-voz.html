@@ -12,13 +12,12 @@ button.v{background:#1d7a46}button.g{background:#6f6268}
 #oido{font-size:20px;font-weight:700;color:#7d1f4c;min-height:28px}
 </style></head><body>
 <h1>🔎 Prueba de voz de Aura</h1>
-<p><b>Prueba de 3 intentos:</b> toca <b>1</b>, di «quiero una cita», espera a que diga ✅ o ❌. Repite <b>3 veces</b> el botón 1. Después toca <b>3</b> (voz) y otra vez <b>1</b>. Al final <b>toma una captura</b>.</p><div class="caja" id="res" style="font-weight:700">Intentos: —</div>
+<p><b>Prueba nueva (receta iPhone):</b> toca <b>1</b>. Aura dice «te escucho» y <b>ahí</b> dices «quiero una cita». Espera ✅ o ❌. Repite <b>3 veces</b>. Al final <b>toma una captura</b>.</p><div class="caja" id="res" style="font-weight:700">Intentos: —</div>
 <div class="caja" id="info"></div>
 <div class="caja">
-  <button class="v" id="b1">1 · 🎤 Escuchar (es-MX)</button>
-  <button class="v" id="b2">2 · 🎤 Escuchar (es-ES)</button>
+  <button class="v" id="b1">1 · 🎤 Hablar (receta iPhone)</button>
+  <button class="g" id="b2">2 · 🎤 Escuchar directo (antiguo)</button>
   <button id="b3">3 · 🔊 Probar voz de Aura</button>
-  <button class="g" id="b4">Detener</button>
   <div style="margin-top:8px">Escuché: <span id="oido">—</span></div>
 </div>
 <div id="log"></div>
@@ -42,7 +41,6 @@ function marcar(ok,msg){ resumen.push('Intento '+n+': '+(ok?'✅ ':'❌ ')+msg);
 function escuchar(lang){
   if(!RS){ log('❌ Este navegador no tiene reconocimiento de voz.'); return; }
   if(activo){ log('(toque ignorado: ya está escuchando)'); return; } activo=true; n++; oyo=false;
-  try{ if(rec) rec.abort(); }catch(e){}
   rec=new RS(); rec.lang=lang; rec.interimResults=true; rec.maxAlternatives=3; rec.continuous=false;
   rec.onstart=function(){ log('▶️ start (micrófono abierto) idioma='+lang); };
   rec.onaudiostart=function(){ log('🎙️ audiostart (entra sonido)'); };
@@ -54,9 +52,15 @@ function escuchar(lang){
   rec.onend=function(){ log('⏹️ end (micrófono cerrado)'); activo=false; marcar(oyo, oyo?'me escuchó: «'+document.getElementById("oido").textContent+'»':'NO escuchó nada'); };
   try{ rec.start(); log('… pidiendo micrófono'); }catch(e){ log('❌ no arrancó: '+e.message); }
 }
-document.getElementById('b1').onclick=function(){ escuchar('es-MX'); };
-document.getElementById('b2').onclick=function(){ escuchar('es-ES'); };
-document.getElementById('b4').onclick=function(){ try{ rec&&rec.stop(); }catch(e){} log('Detener tocado'); };
+/* receta iPhone: decir «te escucho», esperar 0,4 s tras terminar y escuchar con un reconocedor nuevo; nunca stop()/abort() */
+document.getElementById('b1').onclick=function(){
+  if(activo){ log('(toque ignorado: ya está escuchando)'); return; }
+  if(!window.speechSynthesis){ escuchar('es-MX'); return; }
+  var hecho=false, ir=function(){ if(hecho) return; hecho=true; log('… 0,4 s y escucho'); setTimeout(function(){ escuchar('es-MX'); },400); };
+  var u=new SpeechSynthesisUtterance('Te escucho'); u.lang='es-MX'; u.onend=ir; u.onerror=ir;
+  speechSynthesis.cancel(); speechSynthesis.speak(u); log('🔊 «Te escucho»'); setTimeout(ir,2500);
+};
+document.getElementById('b2').onclick=function(){ escuchar('es-MX'); };
 document.getElementById('b3').onclick=function(){
   if(!window.speechSynthesis){ log('❌ sin voz'); return; }
   var vs=speechSynthesis.getVoices().filter(function(v){ return /^es/i.test(v.lang); });
