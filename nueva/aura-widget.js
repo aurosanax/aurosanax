@@ -4,7 +4,7 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='25';
+  var V='26';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -164,10 +164,12 @@
   /* modo diagnóstico: agrega ?depurar=1 a la dirección para ver qué hace el micrófono */
   var DEP=/depurar=1/.test(location.search), depBox=null;
   function dep(m){ if(!DEP) return; if(!depBox){ depBox=document.createElement('div'); depBox.setAttribute('style','position:fixed;left:6px;top:40px;z-index:100000;max-width:62vw;max-height:40vh;overflow:auto;background:rgba(20,16,18,.88);color:#c8f5d6;font:11px/1.35 ui-monospace,Menlo,monospace;padding:6px 8px;border-radius:10px;white-space:pre-wrap;pointer-events:none'); document.body.appendChild(depBox); } depBox.textContent+=(new Date().toTimeString().slice(3,8))+' '+m+'\n'; depBox.scrollTop=1e9; }
+  var abortPropio=false, iosFallos=0, tecladoIOS=false;
   var tFinIOS=null, yaFinal=false, vigIOS=null, ultParcial='', tCambio=0, tVoz=0, recLang=IOS?'es-MX':'es-EC';
   function armarRec(){ if(rec){ var viejo=rec; try{ viejo.onend=viejo.onresult=viejo.onerror=viejo.onstart=null; if(oyendo) viejo.abort(); }catch(_){} }
     var yo=rec=new RS(); rec.lang=recLang; rec.interimResults=true; rec.continuous=false;
-    rec.maxAlternatives=5; dep('micrófono nuevo ('+recLang+')');
+    rec.maxAlternatives=5; dep('micrófono nuevo ('+recLang+')'); abortPropio=false;
+    ['abort','stop'].forEach(function(m){ var orig=rec[m].bind(rec); rec[m]=function(){ abortPropio=true; var st=String((new Error()).stack||'').split('\n').slice(1,3).map(function(x){ return x.replace(/@.*|\s+at\s+|\(.*\)/g,'').trim(); }).join('<'); dep('⚠ '+m+' pedido por Aura: '+st); return orig(); }; });
     function cerrarFrase(t){ clearInterval(vigIOS); vigIOS=null; if(yaFinal||!t) return; yaFinal=true; try{ rec.abort(); }catch(_){ try{ rec.stop(); }catch(__){} } oyendo=false; preguntar(t,true); }
     rec.onstart=function(){ if(yo!==rec) return; dep('▶ escuchando'); yaFinal=false; ultParcial=''; tCambio=0; tVoz=0;
       /* iPhone: Safari a veces nunca marca la frase como «final» y repite el mismo texto sin parar.
@@ -185,7 +187,9 @@
       setTimeout(function(){ if(!oyendo && !(synth&&synth.speaking) && burbuja.classList.contains('abierta') && estAct[0]==='oye'){ var pe=pendiente(); estado('pausa', pe?'🎤 Micrófono apagado · toca «Hablar» y dime '+pe:'🎤 Micrófono apagado · toca «Hablar» para seguir'); micB.classList.add('pausa','llama'); } },700); };
     rec.onerror=function(e){ if(yo!==rec) return; dep('✖ error: '+e.error); clearTimeout(tFinIOS); clearInterval(vigIOS); oyendo=false; if(e.error==='language-not-supported'&&recLang!=='es-US'){ recLang=recLang==='es-EC'?'es-MX':'es-US'; } conversando=false;
       if(e.error==='no-speech'){ pausa(null,true); return; }
-      if(e.error==='aborted'){ if(IOS&&ultParcial&&!yaFinal){ cerrarFrase(ultParcial); } return; }  /* lo apagamos nosotros: no es un fallo */
+      if(e.error==='aborted'){ if(IOS&&ultParcial&&!yaFinal){ cerrarFrase(ultParcial); return; }
+        if(IOS&&!abortPropio&&!ultParcial){ iosFallos++; tecladoIOS=true; dep('el iPhone cerró el micrófono solo → dictado del teclado'); avisoTeclado(); }
+        return; }
       pausa(e.error==='not-allowed'||e.error==='service-not-allowed'?(IOS?'🔒 Permite el micrófono y activa Siri (Configuración › Siri), o escríbeme':'🔒 Necesito permiso del micrófono'):'⚠️ El micrófono falló ('+e.error+'). Toca «Hablar» otra vez o escríbeme'); };
   }
   if(RS) armarRec();
@@ -197,6 +201,13 @@
     if(!IOS&&synth&&synth.speaking){ synth.cancel(); hablando(false); }
     try{ arrancar(); dep('pidiendo micrófono'); }catch(e1){ dep('no arrancó: '+e1.message); try{ armarRec(); rec.start(); }catch(e2){ dep('tampoco: '+e2.message); oyendo=false; pausa('⚠️ No pude abrir el micrófono. Toca «Hablar» otra vez o escríbeme'); return; } }
     try{ oyendo=true; micB.classList.remove('llama'); var av=burbuja.querySelector('.pausaAv'); if(av) av.remove(); micB.classList.add('oye'); micB.classList.remove('pausa'); btn.classList.add('aura-oye'); estado('oye','🟢 Te escucho… habla'); }catch(e){} }
+  /* iPhone: dictado con el micrófono del teclado (el de Apple, que sí aguanta pausas) */
+  function campoEscribir(){ return burbuja.querySelector('#auraNum')||burbuja.querySelector('#auraMail')||[].filter.call(burbuja.querySelectorAll('.cajaD.nom input'),function(i){ return !i.value; })[0]||burbuja.querySelector('.cajaD.nom input')||burbuja.querySelector('form.esc input'); }
+  function avisoTeclado(){ micB.classList.remove('oye','llama'); estado('pausa','🎙️ Usa el micrófono del teclado');
+    var av=burbuja.querySelector('.pausaAv'); if(!av){ av=document.createElement('div'); av.className='pausaAv'; var f=burbuja.querySelector('form.esc')||burbuja.querySelector('.cajaD'); if(f&&f.parentNode) f.parentNode.insertBefore(av,f); else burbuja.appendChild(av); }
+    av.innerHTML='📱 En este iPhone el micrófono de la página no funciona bien. <b>Usa el dictado del teclado</b>, que sí aguanta pausas:<br>1️⃣ Toca el botón de abajo<br>2️⃣ En el teclado toca el <b>🎙️ micrófono</b> y habla<br>3️⃣ Toca <b>➤ enviar</b><button type="button" data-teclado-ios>⌨️🎙️ Dictar con el teclado</button>';
+    av.scrollIntoView({block:'nearest'}); }
+  burbuja.addEventListener('click',function(e){ if(e.target.closest('[data-teclado-ios]')){ var c=campoEscribir(); if(c){ c.focus(); try{ c.scrollIntoView({block:'center'}); }catch(_){} } } });
   function pendiente(){ if(typeof agenda==='undefined'||!agenda||!agenda.paso) return '';
     if(agenda.paso==='datos'){ var b=(agenda.datos&&agenda.datos.buf)||''; return agenda.dpaso==='correo'?'tu correo':agenda.dpaso==='cedula'?'tu cédula'+(b?' (llevas '+b.length+' de 10)':''):agenda.dpaso==='cel'?'tu celular'+(b?' (llevas '+b.length+' de 10)':''):'tu nombre completo'; }
     return agenda.paso==='servicio'?'el servicio':agenda.paso==='hora'?'el día y la hora':''; }
@@ -457,7 +468,7 @@
     if(b.hasAttribute('data-dia')){ if(!agenda||!agenda.libres) return; agenda.paso='hora'; ultima=b.textContent; agendaElegir({fecha:b.getAttribute('data-dia')},false); return; }
     var p=b.getAttribute('data-slot').split('|'), d=((agenda&&agenda.libres)||[]).filter(function(x){ return x.fecha===p[0]&&x.hora===p[1]; })[0]; if(d&&agenda){ ultima=bonitoDia(d)+' '+d.hora; agendaListo(d,false); } }
   burbuja.addEventListener('click', agendaClic);
-  burbuja.addEventListener('click', function(e){ if(e.target.closest('[data-continuar]')){ reintento=0; if(synth) synth.cancel(); conversando=true; escuchar(); } });
+  burbuja.addEventListener('click', function(e){ if(e.target.closest('[data-continuar]')){ if(IOS&&tecladoIOS){ var c=campoEscribir(); if(c) c.focus(); avisoTeclado(); return; } reintento=0; if(synth) synth.cancel(); conversando=true; escuchar(); } });
   /* ---------- DICTAR MIS DATOS (fase 1.5) · quedan solo en este celular hasta que la paciente toca Reservar ---------- */
   var U={cero:0,sero:0,zero:0,uno:1,una:1,un:1,dos:2,tres:3,tre:3,cuatro:4,cuatros:4,cinco:5,sinco:5,cinko:5,seis:6,seys:6,sies:6,sei:6,siete:7,siet:7,ocho:8,nueve:9,nuebe:9,nuev:9};
   var E10={diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
@@ -486,7 +497,7 @@
   function consejos(){ var dat=typeof agenda!=='undefined'&&agenda&&agenda.paso==='datos', voz=dat&&agenda.modo!=='teclado';
     if(dat&&voz) return ['🐢 Habla despacio y con pausas: yo te espero','⌨️ ¿Más rápido? Escríbelo en el cuadro de arriba','🔄 ¿Me equivoqué? Di «borra» y empezamos de nuevo','✅ Al final te muestro el número para que lo confirmes'];
     if(dat) return ['⌨️ Escribe con calma; nadie más ve tus datos','🔒 Tus datos quedan solo en tu celular','🎤 ¿Prefieres hablar? Toca el micrófono'];
-    if(IOS) return ['📱 En iPhone toca «Hablar» 🎤 cada vez que quieras hablarme','✍️ ¿Prefieres escribir? Usa el cuadro de abajo','🐢 Habla pausado para entenderte mejor','📅 Di «quiero una cita» y te muestro los horarios'];
+    if(IOS) return [tecladoIOS?'🎙️ Toca el cuadro y usa el micrófono del teclado para dictar':'📱 En iPhone toca «Hablar» 🎤 cada vez que quieras hablarme','🎙️ También puedes dictar con el micrófono del teclado','✍️ ¿Prefieres escribir? Usa el cuadro de abajo','🐢 Habla pausado para entenderte mejor','📅 Di «quiero una cita» y te muestro los horarios'];
     return ['✍️ ¿Prefieres escribir? Usa el cuadro de abajo','🎤 Toca el micrófono y háblame con calma','🐢 Habla pausado para entenderte mejor','📅 Di «quiero una cita» y te muestro los horarios','👋 Para terminar di «Gracias Aura, nada más»']; }
   function consejoActual(){ var L=consejos(); return L[tipN%L.length]; }
   function rotarConsejos(){ clearInterval(tipT); tipT=setInterval(function(){ var el=burbuja.querySelector('.tipI'); if(!el||!burbuja.classList.contains('abierta')) return; tipN++; el.classList.add('fuera'); setTimeout(function(){ el.textContent=consejoActual(); el.classList.remove('fuera'); },300); },5500); }
@@ -667,7 +678,7 @@
 
   /* toques */
   btn.onclick=function(){ if(burbuja.classList.contains('abierta')){ if(oyendo){ try{rec.stop();}catch(_){} conversando=false; } else { conversando=true; escuchar(); } } else iniciar(); };
-  micB.onclick=function(){ reintento=0; if(oyendo){ conversando=false; try{rec.stop();}catch(_){} pausa('⏸️ Pausaste · toca 🎤'); } else { if(synth) synth.cancel(); conversando=true; escuchar(); } };
+  micB.onclick=function(){ if(IOS&&tecladoIOS){ var c=campoEscribir(); if(c) c.focus(); avisoTeclado(); return; } reintento=0; if(oyendo){ conversando=false; try{rec.stop();}catch(_){} pausa('⏸️ Pausaste · toca 🎤'); } else { if(synth) synth.cancel(); conversando=true; escuchar(); } };
   globo.onclick=function(e){ if(e.target.classList.contains('x')){ clearInterval(rotar); globo.style.display='none'; return; } iniciar(); };
 
   function poner(){ [globo,burbuja,estadoB,micB,btn,panel].forEach(function(x){ document.body.appendChild(x); }); }
