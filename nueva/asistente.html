@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#a82f68">
+<title>Aura · Asistente de AUROSANAX (borrador)</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.1 (04/12/2026)
+   Respuestas aprobables por la doctora, sin IA externa, sin servidor, sin hoja. */
+:root{--rosa:#a82f68;--rosa2:#c83d82;--vino:#7d1f4c;--oro:#c9a24f;--fondo:#fff7fb;--tinta:#2f2a2d;--suave:#6f6268;--borde:#f2d4e3}
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,system-ui,sans-serif;background:linear-gradient(180deg,#fff,var(--fondo));color:var(--tinta);min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--borde);background:#fff}
+header img{height:38px}
+header b{font-family:"Playfair Display",serif;color:var(--vino);font-size:1.1rem}
+header a{margin-left:auto;color:var(--rosa);font-size:.85rem;text-decoration:none;font-weight:600}
+.borrador{background:#fff3cd;color:#6b5200;text-align:center;font-size:.78rem;padding:6px 10px}
+main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.hola{text-align:center;padding:10px 0 0}
+.hola h1{font-family:"Playfair Display",serif;color:var(--vino);font-size:clamp(1.6rem,6vw,2.2rem);margin:6px 0}
+.hola p{color:var(--suave);margin:0;font-size:.95rem}
+.mic-zona{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0}
+#mic{width:108px;height:108px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,var(--rosa2),var(--vino));color:#fff;font-size:2.6rem;box-shadow:0 12px 30px rgba(168,47,104,.35),0 0 0 6px #fff,0 0 0 8px var(--oro);transition:transform .15s}
+#mic:active{transform:scale(.96)}
+#mic.escuchando{animation:pulso 1.2s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 6px #fff,0 0 0 8px var(--oro),0 0 0 8px rgba(200,61,130,.5)}100%{box-shadow:0 0 0 6px #fff,0 0 0 8px var(--oro),0 0 0 30px rgba(200,61,130,0)}}
+#estado{font-size:.9rem;color:var(--suave);min-height:1.2em;text-align:center}
+.escribir{display:flex;gap:8px}
+.escribir input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--borde);background:#fff;min-width:0}
+.escribir button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:0 16px;background:var(--rosa);color:#fff;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{font:inherit;font-size:.82rem;border:1px solid var(--borde);background:#fff;color:var(--vino);border-radius:999px;padding:8px 12px;cursor:pointer}
+#chat{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:12px 14px;border-radius:18px;line-height:1.5;font-size:.95rem;white-space:pre-line}
+.yo{align-self:flex-end;background:var(--rosa);color:#fff;border-bottom-right-radius:6px}
+.aura{align-self:flex-start;background:#fff;border:1px solid var(--borde);border-bottom-left-radius:6px}
+.aura.urgente{background:#fff0f0;border-color:#f3b3b3}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acciones a,.acciones button{font:inherit;font-size:.82rem;font-weight:600;text-decoration:none;border-radius:999px;padding:8px 12px;cursor:pointer}
+.a-cita{background:var(--rosa);color:#fff;border:0}
+.a-wa{background:#fff;color:#1d7a46;border:1px solid #bfe3cc}
+.a-oir{background:#fff;color:var(--vino);border:1px solid var(--borde)}
+.nota{font-size:.75rem;color:var(--suave);text-align:center;margin:6px 0 18px}
+@media (prefers-reduced-motion:reduce){#mic.escuchando{animation:none}}
+</style>
+</head>
+<body>
+<header><img src="img/logo.webp" alt="AUROSANAX"><b>Aura · tu asistente</b><a href="index.html">← Volver a la web</a></header>
+<div class="borrador">BORRADOR DE PRUEBA · las respuestas deben ser revisadas y aprobadas por la doctora</div>
+<main>
+  <section class="hola">
+    <h1>Hola, soy Aura 🌸</h1>
+    <p>Toca el micrófono y pregúntame lo que quieras sobre tu salud, tu embarazo o nuestros servicios.</p>
+  </section>
+  <div class="mic-zona">
+    <button id="mic" aria-label="Hablar con Aura">🎤</button>
+    <div id="estado">Toca el micrófono para hablar</div>
+  </div>
+  <form class="escribir" id="formTexto" autocomplete="off">
+    <input id="texto" placeholder="…o escribe tu pregunta aquí" aria-label="Escribe tu pregunta">
+    <button type="submit">Enviar</button>
+  </form>
+  <div class="chips" id="chips"></div>
+  <div id="chat" aria-live="polite"></div>
+  <p class="nota">Aura da información general y no reemplaza una consulta médica. Ante una emergencia llama al 911.</p>
+</main>
+<script>
+{
+/* ---------- BASE DE RESPUESTAS (aprobables por la doctora) ---------- */
+const WA = 'https://wa.me/593984567660?text=';
+const BASE = [
+ {id:'cesarea-recuperacion', s:'Obstetricia', p:['recuperacion cesarea','cuanto dura recuperacion cesarea','cuanto tiempo me recupero cesarea','despues de la cesarea','reposo cesarea'],
+  r:'La recuperación de una cesárea suele tomar entre 4 y 6 semanas. Los primeros días se camina poco a poco, se cuida la herida y se evita cargar peso. Cada mamá es distinta, por eso en el control postparto revisamos tu herida y te decimos cuándo retomar tus actividades.'},
+ {id:'cesarea-miedo', s:'Obstetricia', p:['miedo cesarea','tengo miedo a la cesarea','me da miedo la operacion','es peligrosa la cesarea','duele la cesarea'],
+  r:'Es normal sentir miedo. La cesárea se hace con anestesia, así que durante la operación no sientes dolor, y después te damos medicación para estar cómoda. En los controles te explicamos cada paso para que llegues tranquila a conocer a tu bebé.'},
+ {id:'cesarea-o-parto', s:'Obstetricia', p:['cesarea o parto normal','puedo tener parto normal','quien decide cesarea','cuando se hace cesarea','parto natural'],
+  r:'Si es parto normal o cesárea se decide en los controles, según cómo estén tú y tu bebé. Hay razones médicas para una cesárea, como la posición del bebé o algunas condiciones de la mamá. Lo conversamos contigo con tiempo.'},
+ {id:'control-prenatal', s:'Obstetricia', p:['control prenatal','cada cuanto controles embarazo','primer control embarazo','estoy embarazada que hago','cuando ir al ginecologo embarazo'],
+  r:'Lo ideal es hacer tu primer control apenas sepas que estás embarazada. Luego los controles son más o menos una vez al mes y se vuelven más seguidos al final del embarazo. En cada control revisamos tu salud y el crecimiento de tu bebé.'},
+ {id:'ecografia', s:'Obstetricia', p:['ecografia embarazo','cuando hago ecografia','ver al bebe','latido del bebe','eco'],
+  r:'Durante el embarazo se hacen varias ecografías para ver el crecimiento y el bienestar de tu bebé. En tu control te indicamos cuáles te tocan según tus semanas.'},
+ {id:'papanicolaou', s:'Ginecología', p:['papanicolaou','cada cuanto papanicolaou','citologia','examen del cuello uterino','pap'],
+  r:'El Papanicolaou ayuda a detectar a tiempo cambios en el cuello del útero. Se recomienda de forma periódica desde que inicias tu vida sexual; la frecuencia depende de tu edad y tus resultados anteriores. Es rápido y lo hacemos en consulta.'},
+ {id:'colposcopia', s:'Ginecología', p:['colposcopia','que es colposcopia','papanicolaou salio alterado','resultado anormal'],
+  r:'La colposcopía es un examen en el que miramos el cuello del útero con un equipo de aumento. Se indica, por ejemplo, cuando el Papanicolaou sale alterado. No es una cirugía y se hace en el consultorio.'},
+ {id:'vph', s:'Vacuna VPH', p:['vph','virus del papiloma','vacuna vph','vacuna papiloma','a que edad vacuna vph'],
+  r:'El VPH es un virus muy común y algunos tipos pueden causar cambios en el cuello del útero. La vacuna ayuda a prevenirlo y es más efectiva si se aplica antes del inicio de la vida sexual, aunque también hay beneficios después. En consulta te decimos si te corresponde.'},
+ {id:'menopausia', s:'Menopausia', p:['menopausia','calores','bochornos','sintomas menopausia','terapia hormonal'],
+  r:'En la menopausia pueden aparecer calores, cambios de sueño, sequedad íntima o cambios de ánimo. Hay opciones para sentirte mejor, con y sin hormonas. En consulta evaluamos tu caso y elegimos juntas lo más seguro para ti.'},
+ {id:'estetica-intima', s:'Ginecología estética', p:['estetica intima','laser intimo','rejuvenecimiento vaginal','tensado vaginal','incontinencia leve','laser co2'],
+  r:'La ginecología estética y funcional ayuda con molestias como sequedad, laxitud o escapes leves de orina, con tratamientos como el láser. Primero hacemos una valoración para saber si es adecuado para ti.'},
+ {id:'regenerativa', s:'Medicina regenerativa', p:['medicina regenerativa','prp','plasma rico en plaquetas','regenerativa'],
+  r:'La medicina regenerativa usa recursos de tu propio cuerpo, como el plasma rico en plaquetas, para apoyar la recuperación de tejidos. Te explicamos en consulta en qué casos puede ayudarte.'},
+ {id:'sueroterapia', s:'Ortomolecular', p:['sueroterapia','sueros','vitaminas intravenosas','ortomolecular','cansancio'],
+  r:'La medicina ortomolecular y la sueroterapia buscan apoyar tu bienestar con nutrientes. Antes de cualquier suero hacemos una valoración para elegir lo adecuado para ti.'},
+ {id:'ubicacion', s:'', p:['donde estan','direccion','ubicacion','como llego','donde queda','donde quedan','ubicados','como llegar','mapa'],
+  r:'Estamos en el Edificio Ágora 21, en Guayaquil. Atendemos con cita previa. Te dejo los botones para abrir la ruta y agendar.'},
+ {id:'agendar', s:'', p:['agendar cita','sacar cita','quiero una cita','reservar','turno'],
+  r:'¡Claro! Puedes agendar en línea, eligiendo el día y la hora que te queden mejor, o escribirnos por WhatsApp y te ayudamos.'},
+ {id:'precio', s:'', p:['cuanto cuesta','precio','valor de la consulta','costos','paquetes'],
+  r:'Los valores dependen del servicio o paquete. Escríbenos por WhatsApp y te enviamos la información actualizada al momento.'}
+];
+const URGENCIA = ['sangrado abundante','sangro mucho','hemorragia','dolor muy fuerte','no siento al bebe','no se mueve el bebe','rompi fuente','se me rompio la fuente','convulsion','desmayo','fiebre alta','vision borrosa','dolor de cabeza fuerte'];
+const RESP_URG = 'Lo que me cuentas puede ser una urgencia. Por favor acude de inmediato al servicio de emergencias más cercano o llama al 911. Si eres paciente nuestra, escríbenos también por WhatsApp para avisarnos.';
+const NO_SE = 'Esa pregunta la vemos mejor en consulta, para darte una respuesta segura y pensada para ti. ¿Te ayudo a agendar o prefieres escribirnos por WhatsApp?';
+const SUGERIDAS = ['¿Cuánto dura la recuperación de una cesárea?','¿Cada cuánto me hago el Papanicolaou?','¿A qué edad es la vacuna del VPH?','¿Dónde están ubicados?'];
+
+/* ---------- ENTENDER LA PREGUNTA ---------- */
+const VACIAS = new Set('el la los las un una unos unas de del al a y o que en mi me te se es son por para con como cual cuales cuanto cuanta cuando donde quiero tengo hay le lo su sus yo tu mas muy pero si no ya hola buenas buenos dias tardes noches aura favor puedo debo hago ustedes usted esta estan'.split(' '));
+const norm = t => String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
+const raiz = w => w.length>5 ? w.replace(/(es|s)$/,'') : w;
+const palabras = t => norm(t).split(' ').filter(w=>w && !VACIAS.has(w)).map(raiz);
+const INDICE = BASE.map(b => ({b, frases:b.p.map(palabras)}));
+function buscar(q){
+  const n = norm(q);
+  if (URGENCIA.some(u => n.includes(norm(u)))) return {urgente:true};
+  if (/\bno\b.*\b(muev|movi|patea)/.test(n) && /bebe/.test(n)) return {urgente:true};
+  if (/(sangr|hemorrag)/.test(n) && /(mucho|abundante|embaraz|fuerte)/.test(n)) return {urgente:true};
+  if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey)\b/.test(n) && n.split(' ').length<=3) return {saludo:true};
+  const w = palabras(q); if(!w.length) return null;
+  let mejor=null, pts=0;
+  for (const it of INDICE){
+    for (const f of it.frases){
+      const comun = f.filter(x => w.includes(x)).length;
+      if (!comun) continue;
+      const ratio = comun / Math.max(f.length, 1);
+      if (ratio < 0.6 && comun < 2) continue;
+      const s = ratio + comun*0.15;
+      if (s > pts){ pts = s; mejor = it.b; }
+    }
+  }
+  return pts >= 0.6 ? mejor : null;
+}
+
+/* ---------- VOZ ---------- */
+const synth = window.speechSynthesis; let vozES=null;
+function elegirVoz(){
+  const vs = synth ? synth.getVoices() : [];
+  vozES = vs.find(v=>/es[-_](EC|US|MX|419|CO)/i.test(v.lang) && /female|mujer|paulina|helena|sabina|monica|google español de estados/i.test(v.name))
+       || vs.find(v=>/es[-_](EC|US|MX|419|CO)/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang)) || null;
+}
+if (synth){ elegirVoz(); synth.onvoiceschanged = elegirVoz; }
+function hablar(t){
+  if(!synth) return; try{ synth.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang = vozES ? vozES.lang : 'es-US'; if(vozES) u.voice=vozES; u.rate=1; u.pitch=1.05; synth.speak(u);}catch(e){}
+}
+const RS = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = document.getElementById('mic'), estado = document.getElementById('estado');
+let rec=null, escuchando=false;
+if (RS){
+  rec = new RS(); rec.lang='es-EC'; rec.interimResults=true; rec.maxAlternatives=1;
+  rec.onresult = e => { const r=e.results[e.results.length-1]; estado.textContent='«'+r[0].transcript+'»'; if(r.isFinal){ preguntar(r[0].transcript); } };
+  rec.onend = () => { escuchando=false; mic.classList.remove('escuchando'); if(/Escuchando/.test(estado.textContent)) estado.textContent='Toca el micrófono para hablar'; };
+  rec.onerror = e => { estado.textContent = e.error==='not-allowed' ? 'Necesito permiso del micrófono. Revisa los permisos del navegador.' : 'No te escuché bien. Toca e intenta otra vez, o escribe tu pregunta.'; };
+} else {
+  estado.textContent='Tu navegador no permite hablar aquí. Escribe tu pregunta abajo.'; mic.disabled=true; mic.style.opacity=.5;
+}
+mic.addEventListener('click', () => {
+  if(!rec) return;
+  if(escuchando){ rec.stop(); return; }
+  try{ if(synth) synth.cancel(); rec.start(); escuchando=true; mic.classList.add('escuchando'); estado.textContent='Escuchando… habla ahora'; }catch(e){}
+});
+
+/* ---------- CHAT ---------- */
+const chat = document.getElementById('chat');
+function burbuja(cls, texto){ const d=document.createElement('div'); d.className='msg '+cls; d.textContent=texto; chat.appendChild(d); d.scrollIntoView({behavior:'smooth',block:'end'}); return d; }
+function acciones(div, servicio, texto){
+  const a=document.createElement('div'); a.className='acciones';
+  const cita=document.createElement('a'); cita.className='a-cita'; cita.href='formulariocita.html'+(servicio?'?servicio='+encodeURIComponent(servicio):''); cita.textContent='📅 Agendar cita';
+  const wa=document.createElement('a'); wa.className='a-wa'; wa.target='_blank'; wa.rel='noopener'; wa.href=WA+encodeURIComponent('Hola, vengo del asistente Aura de la web'+(servicio?' y quiero información de '+servicio:'')+'.'); wa.textContent='💬 WhatsApp';
+  const oir=document.createElement('button'); oir.className='a-oir'; oir.type='button'; oir.textContent='🔊 Escuchar'; oir.onclick=()=>hablar(texto);
+  a.append(cita, wa, oir);
+  if(servicio===''&&/Ágora/.test(texto)){ const m=document.createElement('a'); m.className='a-wa'; m.target='_blank'; m.rel='noopener'; m.href='https://www.google.com/maps/search/?api=1&query=-2.1562765,-79.8921168'; m.textContent='📍 Cómo llegar'; a.insertBefore(m, oir); }
+  div.appendChild(a);
+}
+function preguntar(q){
+  q = String(q||'').trim(); if(!q) return;
+  burbuja('yo', q);
+  const r = buscar(q);
+  let texto, servicio='', cls='aura';
+  if (r && r.urgente){ texto=RESP_URG; cls='aura urgente'; }
+  else if (r && r.saludo){ texto='¡Hola! Qué gusto saludarte. Puedes preguntarme sobre embarazo, cesárea, Papanicolaou, VPH, menopausia o nuestros servicios. ¿En qué te ayudo?'; }
+  else if (r){ texto=r.r; servicio=r.s; }
+  else { texto=NO_SE; }
+  setTimeout(()=>{ const d=burbuja(cls, texto); acciones(d, servicio, texto); hablar(texto); estado.textContent='Toca el micrófono para otra pregunta'; }, 350);
+}
+document.getElementById('formTexto').addEventListener('submit', e => { e.preventDefault(); const i=document.getElementById('texto'); preguntar(i.value); i.value=''; });
+const chips=document.getElementById('chips');
+SUGERIDAS.forEach(s=>{ const b=document.createElement('button'); b.type='button'; b.textContent=s; b.onclick=()=>preguntar(s); chips.appendChild(b); });
+window.__aura = {buscar};
+}
+</script>
+</body>
+</html>
