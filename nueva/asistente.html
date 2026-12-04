@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.1 (04/12/2026)
+/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.2 (04/12/2026)
    Respuestas aprobables por la doctora, sin IA externa, sin servidor, sin hoja. */
 :root{--rosa:#a82f68;--rosa2:#c83d82;--vino:#7d1f4c;--oro:#c9a24f;--fondo:#fff7fb;--tinta:#2f2a2d;--suave:#6f6268;--borde:#f2d4e3}
 *{box-sizing:border-box}
@@ -59,7 +59,7 @@ main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:16px;display:flex;f
   </section>
   <div class="mic-zona">
     <button id="mic" aria-label="Hablar con Aura">🎤</button>
-    <div id="estado">Toca el micrófono para hablar</div>
+    <div id="estado">Toca el micrófono una vez y conversa: Aura te escucha, te responde con voz y vuelve a escucharte</div>
   </div>
   <form class="escribir" id="formTexto" autocomplete="off">
     <input id="texto" placeholder="…o escribe tu pregunta aquí" aria-label="Escribe tu pregunta">
@@ -111,7 +111,7 @@ const NO_SE = 'Esa pregunta la vemos mejor en consulta, para darte una respuesta
 const SUGERIDAS = ['¿Cuánto dura la recuperación de una cesárea?','¿Cada cuánto me hago el Papanicolaou?','¿A qué edad es la vacuna del VPH?','¿Dónde están ubicados?'];
 
 /* ---------- ENTENDER LA PREGUNTA ---------- */
-const VACIAS = new Set('el la los las un una unos unas de del al a y o que en mi me te se es son por para con como cual cuales cuanto cuanta cuando donde quiero tengo hay le lo su sus yo tu mas muy pero si no ya hola buenas buenos dias tardes noches aura favor puedo debo hago ustedes usted esta estan'.split(' '));
+const VACIAS = new Set('el la los las un una unos unas de del al a y o que en mi me te se es son por para con como cual cuales cuanto cuanta cuando donde quiero tengo hay le lo su sus yo tu mas muy pero si no ya hola buenas buenos dias tardes noches aura favor puedo debo hago ustedes usted'.split(' '));
 const norm = t => String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
 const raiz = w => w.length>5 ? w.replace(/(es|s)$/,'') : w;
 const palabras = t => norm(t).split(' ').filter(w=>w && !VACIAS.has(w)).map(raiz);
@@ -145,24 +145,34 @@ function elegirVoz(){
        || vs.find(v=>/es[-_](EC|US|MX|419|CO)/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang)) || null;
 }
 if (synth){ elegirVoz(); synth.onvoiceschanged = elegirVoz; }
-function hablar(t){
-  if(!synth) return; try{ synth.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang = vozES ? vozES.lang : 'es-US'; if(vozES) u.voice=vozES; u.rate=1; u.pitch=1.05; synth.speak(u);}catch(e){}
+let conversacion=false, vozLista=false;
+function desbloquearVoz(){ if(vozLista||!synth) return; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; synth.speak(u); vozLista=true; }catch(e){} }
+function hablar(t, luego){
+  if(!synth){ if(luego) luego(); return; }
+  try{ synth.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang = vozES ? vozES.lang : 'es-US'; if(vozES) u.voice=vozES; u.rate=1; u.pitch=1.05;
+    u.onend=()=>{ if(luego) luego(); }; synth.speak(u);}catch(e){ if(luego) luego(); }
 }
 const RS = window.SpeechRecognition || window.webkitSpeechRecognition;
 const mic = document.getElementById('mic'), estado = document.getElementById('estado');
 let rec=null, escuchando=false;
 if (RS){
   rec = new RS(); rec.lang='es-EC'; rec.interimResults=true; rec.maxAlternatives=1;
-  rec.onresult = e => { const r=e.results[e.results.length-1]; estado.textContent='«'+r[0].transcript+'»'; if(r.isFinal){ preguntar(r[0].transcript); } };
+  rec.onresult = e => { const r=e.results[e.results.length-1]; estado.textContent='«'+r[0].transcript+'»'; if(r.isFinal){ preguntar(r[0].transcript, true); } };
   rec.onend = () => { escuchando=false; mic.classList.remove('escuchando'); if(/Escuchando/.test(estado.textContent)) estado.textContent='Toca el micrófono para hablar'; };
-  rec.onerror = e => { estado.textContent = e.error==='not-allowed' ? 'Necesito permiso del micrófono. Revisa los permisos del navegador.' : 'No te escuché bien. Toca e intenta otra vez, o escribe tu pregunta.'; };
+  rec.onerror = e => { conversacion=false; estado.textContent = e.error==='not-allowed' ? 'Necesito permiso del micrófono. Revisa los permisos del navegador.' : 'No te escuché bien. Toca e intenta otra vez, o escribe tu pregunta.'; };
 } else {
-  estado.textContent='Tu navegador no permite hablar aquí. Escribe tu pregunta abajo.'; mic.disabled=true; mic.style.opacity=.5;
+  estado.innerHTML='Este navegador no permite hablar aquí.<br><b>Abre este enlace en Chrome (Android) o Safari (iPhone)</b>, o escribe tu pregunta abajo.'; mic.style.opacity=.5;
+  mic.addEventListener('click', ()=>{ desbloquearVoz(); estado.innerHTML='Para hablar con Aura abre este enlace en <b>Chrome</b> o <b>Safari</b>. Si lo abriste desde WhatsApp o Instagram, toca ⋮ y elige «Abrir en el navegador».'; });
+}
+function escuchar(){
+  if(!rec || escuchando) return;
+  try{ if(synth) synth.cancel(); rec.start(); escuchando=true; mic.classList.add('escuchando'); estado.textContent='🎙️ Escuchando… habla ahora'; }catch(e){}
 }
 mic.addEventListener('click', () => {
+  desbloquearVoz();
   if(!rec) return;
-  if(escuchando){ rec.stop(); return; }
-  try{ if(synth) synth.cancel(); rec.start(); escuchando=true; mic.classList.add('escuchando'); estado.textContent='Escuchando… habla ahora'; }catch(e){}
+  if(escuchando || conversacion){ conversacion=false; try{rec.stop();}catch(e){} if(synth) synth.cancel(); estado.textContent='Conversación pausada. Toca el micrófono para seguir.'; return; }
+  conversacion=true; escuchar();
 });
 
 /* ---------- CHAT ---------- */
@@ -177,7 +187,7 @@ function acciones(div, servicio, texto){
   if(servicio===''&&/Ágora/.test(texto)){ const m=document.createElement('a'); m.className='a-wa'; m.target='_blank'; m.rel='noopener'; m.href='https://www.google.com/maps/search/?api=1&query=-2.1562765,-79.8921168'; m.textContent='📍 Cómo llegar'; a.insertBefore(m, oir); }
   div.appendChild(a);
 }
-function preguntar(q){
+function preguntar(q, porVoz){
   q = String(q||'').trim(); if(!q) return;
   burbuja('yo', q);
   const r = buscar(q);
@@ -186,11 +196,13 @@ function preguntar(q){
   else if (r && r.saludo){ texto='¡Hola! Qué gusto saludarte. Puedes preguntarme sobre embarazo, cesárea, Papanicolaou, VPH, menopausia o nuestros servicios. ¿En qué te ayudo?'; }
   else if (r){ texto=r.r; servicio=r.s; }
   else { texto=NO_SE; }
-  setTimeout(()=>{ const d=burbuja(cls, texto); acciones(d, servicio, texto); hablar(texto); estado.textContent='Toca el micrófono para otra pregunta'; }, 350);
+  setTimeout(()=>{ const d=burbuja(cls, texto); acciones(d, servicio, texto);
+    estado.textContent='🔊 Aura está respondiendo… (toca el micrófono para pausar)';
+    hablar(texto, ()=>{ if(conversacion && porVoz && !/urgente/.test(cls)){ estado.textContent='Te escucho… haz otra pregunta'; setTimeout(escuchar, 400); } else { conversacion=false; estado.textContent='Toca el micrófono para otra pregunta'; } }); }, 350);
 }
-document.getElementById('formTexto').addEventListener('submit', e => { e.preventDefault(); const i=document.getElementById('texto'); preguntar(i.value); i.value=''; });
+document.getElementById('formTexto').addEventListener('submit', e => { e.preventDefault(); desbloquearVoz(); const i=document.getElementById('texto'); preguntar(i.value); i.value=''; });
 const chips=document.getElementById('chips');
-SUGERIDAS.forEach(s=>{ const b=document.createElement('button'); b.type='button'; b.textContent=s; b.onclick=()=>preguntar(s); chips.appendChild(b); });
+SUGERIDAS.forEach(s=>{ const b=document.createElement('button'); b.type='button'; b.textContent=s; b.onclick=()=>{ desbloquearVoz(); preguntar(s); }; chips.appendChild(b); });
 window.__aura = {buscar};
 }
 </script>
