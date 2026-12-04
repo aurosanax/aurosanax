@@ -4,7 +4,7 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='19';
+  var V='20';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -479,7 +479,10 @@
     nombre:{m:'👤 Escribe tus nombres y apellidos.', t:'👤 Ahora escribe tus nombres y apellidos (así quedan bien escritos). En Ecuador normalmente son 2 nombres y 2 apellidos.', p:'👤 Dime tus 2 nombres y tus 2 apellidos, con calma y con pausas. Los voy poniendo en los cuadros. Cuando termines di «listo».', v:'Por último, dime tus dos nombres y tus dos apellidos, con calma. Cuando termines, di listo.'}
   };
   function datosD(){ return agenda.datos||(agenda.datos={}); }
-  function leerNombreCampos(){ var d=datosD(); ['n1','n2','a1','a2'].forEach(function(k){ var i=burbuja.querySelector('#aura_'+k); if(i) d[k]=i.value.replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map(capi).join(' ').replace(/^(de|del|la|las|los) /,function(m){ return m.charAt(0).toUpperCase()+m.slice(1); }); }); }
+  function leerNombreCampos(){ var d=datosD(); ['n1','n2','a1','a2'].forEach(function(k){ var i=burbuja.querySelector('#aura_'+k); if(!i) return; var v=i.value.replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map(capi).join(' ');
+      /* «De la Torre» como PRIMER apellido o primer nombre va con mayúscula; «de los Ángeles» / «de la Cruz» como segundo, en minúscula */
+      if(k==='n1'||k==='a1') v=v.replace(/^(de|del|la|las|los) /,function(m){ return m.charAt(0).toUpperCase()+m.slice(1); });
+      d[k]=v; }); }
   function puntos(n){ return '<b>'+'●'.repeat(n)+'</b><i>'+'○'.repeat(Math.max(0,10-n))+'</i>'; }
   function cajaDatos(paso){ var d=datosD();
     if(paso==='correo') return '<div class="cajaD"><input id="auraMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="'+esc(d.email||'')+'" placeholder="tucorreo@gmail.com"><div class="avisoNom" id="auraAvisoMail"></div><button type="button" class="p" data-enviar-dato>Siguiente ➤</button><button type="button" data-sin-correo>No tengo correo · omitir</button></div>';
