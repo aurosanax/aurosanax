@@ -12,7 +12,7 @@ button.v{background:#1d7a46}button.g{background:#6f6268}
 #oido{font-size:20px;font-weight:700;color:#7d1f4c;min-height:28px}
 </style></head><body>
 <h1>🔎 Prueba de voz de Aura</h1>
-<p>Toca los botones en orden. Al final <b>toma una captura de pantalla</b> y envíala.</p>
+<p><b>Prueba de 3 intentos:</b> toca <b>1</b>, di «quiero una cita», espera a que diga ✅ o ❌. Repite <b>3 veces</b> el botón 1. Después toca <b>3</b> (voz) y otra vez <b>1</b>. Al final <b>toma una captura</b>.</p><div class="caja" id="res" style="font-weight:700">Intentos: —</div>
 <div class="caja" id="info"></div>
 <div class="caja">
   <button class="v" id="b1">1 · 🎤 Escuchar (es-MX)</button>
@@ -37,19 +37,21 @@ document.getElementById('info').innerHTML=
  '🔊 Voz de lectura disponible: '+(window.speechSynthesis?'<span class="ok">SÍ</span>':'<span class="mal">NO</span>')+'<br>'+
  '🔒 Página segura (https): <b>'+(location.protocol==='https:'?'sí':'NO')+'</b>';
 log('Inicio. '+ua);
-var rec=null;
+var rec=null, activo=false, n=0, oyo=false, resumen=[];
+function marcar(ok,msg){ resumen.push('Intento '+n+': '+(ok?'✅ ':'❌ ')+msg); document.getElementById('res').innerHTML=resumen.join('<br>'); }
 function escuchar(lang){
   if(!RS){ log('❌ Este navegador no tiene reconocimiento de voz.'); return; }
+  if(activo){ log('(toque ignorado: ya está escuchando)'); return; } activo=true; n++; oyo=false;
   try{ if(rec) rec.abort(); }catch(e){}
   rec=new RS(); rec.lang=lang; rec.interimResults=true; rec.maxAlternatives=3; rec.continuous=false;
   rec.onstart=function(){ log('▶️ start (micrófono abierto) idioma='+lang); };
   rec.onaudiostart=function(){ log('🎙️ audiostart (entra sonido)'); };
   rec.onspeechstart=function(){ log('🗣️ speechstart (detectó voz)'); };
   rec.onspeechend=function(){ log('🤫 speechend'); };
-  rec.onresult=function(e){ var r=e.results[e.results.length-1]; document.getElementById('oido').textContent=r[0].transcript; log((r.isFinal?'✅ FINAL: ':'… parcial: ')+'«'+r[0].transcript+'»'); };
+  rec.onresult=function(e){ var r=e.results[e.results.length-1]; oyo=true; document.getElementById('oido').textContent=r[0].transcript; log((r.isFinal?'✅ FINAL: ':'… parcial: ')+'«'+r[0].transcript+'»'); };
   rec.onnomatch=function(){ log('❓ nomatch'); };
   rec.onerror=function(e){ log('❌ ERROR: '+e.error+(e.message?' · '+e.message:'')); };
-  rec.onend=function(){ log('⏹️ end (micrófono cerrado)'); };
+  rec.onend=function(){ log('⏹️ end (micrófono cerrado)'); activo=false; marcar(oyo, oyo?'me escuchó: «'+document.getElementById("oido").textContent+'»':'NO escuchó nada'); };
   try{ rec.start(); log('… pidiendo micrófono'); }catch(e){ log('❌ no arrancó: '+e.message); }
 }
 document.getElementById('b1').onclick=function(){ escuchar('es-MX'); };
