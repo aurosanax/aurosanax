@@ -11,9 +11,11 @@
   function fon(w){ return w.replace(/ll/g,'y').replace(/v/g,'b').replace(/z/g,'s').replace(/c([ei])/g,'s$1').replace(/(^|[^c])h/g,'$1').replace(/([a-z])\1+/g,'$1'); }
   const CORTESIA = new Set(['gracias','grasias','chao','adios','porfa','porfavor','bendiciones','saludos','hey','oye','muchas','mucha','mil','informacion','info','todo','bien','ok','listo','perfecto','excelente','super','hasta','luego','pronto','vemos','nos','amable','muy','bueno','buenisimo','vale','dale','okey','oki'].map(fon));
   function lev(a,b){ if(a===b) return 0; const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
-    let p=new Array(n+1), c=new Array(n+1); for(let j=0;j<=n;j++) p[j]=j;
-    for(let i=1;i<=m;i++){ c[0]=i; for(let j=1;j<=n;j++){ c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) c[j]=Math.min(c[j],p[j-2]===undefined?c[j]:c[j]); } [p,c]=[c,p]; }
-    return p[n]; }
+    const d=[]; for(let i=0;i<=m;i++){ d[i]=[i]; } for(let j=0;j<=n;j++) d[0][j]=j;
+    for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){ const c=a[i-1]===b[j-1]?0:1;
+      d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1); }
+    return d[m][n]; }
   function raiz(w){ if(w.length>5) w=w.replace(/(ciones|cion|mente|es|s)$/,''); return w; }
   g.AuraMotor = function(BASE, URG, SIN){
     SIN = SIN || {};
@@ -56,12 +58,14 @@
       if (esUrgente(n)) return {urgente:true};
       const palabras = n.split(' ');
       if (palabras.length<=3 && /^(hola|holi|buenas|buenos dias|buenas tardes|buenas noches|hey|ola)\b/.test(n)) return {saludo:true};
-      let w = [...new Set(toks(n,true).map(corregir))];
-      const contenido = w.filter(x=>!(CORTESIA.has(x)||CORTESIA.has(x+'s')||CORTESIA.has(x+'es')));
+      const esCort = x=>CORTESIA.has(x)||CORTESIA.has(x+'s')||CORTESIA.has(x+'es');
+      const crudos = toks(n,true);
+      const contenido = [...new Set(crudos.filter(x=>!esCort(x)).map(corregir))].filter(x=>!esCort(x));
       const soloCortesia = !contenido.length;
-      if (!soloCortesia) w = contenido;
+      let w = soloCortesia ? [...new Set(crudos)] : contenido;
+      if ((w.includes('cuesta') || /\bcuanto\b.*\b(vale|valen|sale|cobran)\b/.test(n)) && !/(iphone|celular|carro|casa|pizza)/.test(n)){ const pr=BASE.find(b=>b.id==='precio'); if(pr) return Object.assign({puntaje:1}, pr); }
       if (!w.length) return null;
-      let mejor=null, pts=0;
+      let mejor=null, pts=0; const porTema={};
       for (const it of IDX){
         if ((it.b.s==='-') !== soloCortesia) continue;   // gracias/adiós solo si no hay otra pregunta
         for (const f of it.fr){
@@ -72,9 +76,12 @@
           const precision = nhit/Math.max(w.length,1);        // cuánto de la pregunta explica la frase
           const s = cobertura*0.75 + precision*0.25 + (nhit>=2?0.05:0);
           if (s>pts){ pts=s; mejor=it.b; }
+          if (!porTema[it.b.id] || s>porTema[it.b.id].s) porTema[it.b.id]={s, b:it.b};
         }
       }
       if (pts>=0.55) return Object.assign({puntaje:+pts.toFixed(2)}, mejor);
+      const cand = Object.values(porTema).filter(x=>x.s>=0.38 && x.b.s!=='-').sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.b);
+      if (cand.length) return {dudas:cand};
       return null;
     }
     return {buscar, norm, _toks:toks, _corregir:corregir};

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.5 (04/12/2026)
+/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.6 (04/12/2026)
    Respuestas aprobables por la doctora, sin IA externa, sin servidor, sin hoja. */
 :root{--rosa:#a82f68;--rosa2:#c83d82;--vino:#7d1f4c;--oro:#c9a24f;--fondo:#fff7fb;--tinta:#2f2a2d;--suave:#6f6268;--borde:#f2d4e3}
 *{box-sizing:border-box}
@@ -49,6 +49,7 @@ main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:16px;display:flex;f
 @media (prefers-reduced-motion:reduce){#mic.escuchando{animation:none}}
 body.embebida header{display:none}body.embebida .hola h1{font-size:1.4rem}body.embebida .borrador{font-size:.7rem;padding:4px}
 .manos-libres{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--suave);cursor:pointer}.manos-libres input{width:18px;height:18px;accent-color:#a82f68}
+.guia{width:100%;text-align:center;font-size:.82rem;color:var(--suave);margin-bottom:2px}.chips .tema{font-weight:600;background:#fff7fb}.chips .volver{border-style:dashed;color:var(--suave)}
 </style>
 </head>
 <body>
@@ -71,15 +72,24 @@ body.embebida header{display:none}body.embebida .hola h1{font-size:1.4rem}body.e
   <div id="chat" aria-live="polite"></div>
   <p class="nota">Aura da información general y no reemplaza una consulta médica. Ante una emergencia llama al 911.</p>
 </main>
-<script src="aura-base.js?v=4"></script>
-<script src="aura-motor.js?v=4"></script>
+<script src="aura-base.js?v=5"></script>
+<script src="aura-motor.js?v=5"></script>
 <script>
 {
 /* ---------- BASE DE RESPUESTAS (aprobables por la doctora) ---------- */
 const WA = 'https://wa.me/593984567660?text=';
 const RESP_URG = 'Lo que me cuentas puede ser una urgencia. Por favor acude de inmediato al servicio de emergencias más cercano o llama al 911. Si eres paciente nuestra, escríbenos también por WhatsApp para avisarnos.';
 const NO_SE = 'Esa pregunta la vemos mejor en consulta, para darte una respuesta segura y pensada para ti. ¿Te ayudo a agendar o prefieres escribirnos por WhatsApp?';
-const SUGERIDAS = ['¿Cómo agendo una cita?','¿Cuánto dura la recuperación de una cesárea?','¿Cada cuánto me hago el Papanicolaou?','¿Dónde están ubicados?','¿Cuánto cuesta la consulta?'];
+const TEMAS = {
+ '📅 Agendar':['¿Cómo agendo una cita?','Quiero cambiar mi cita','¿Qué llevo a la primera consulta?'],
+ '📍 Ubicación y horario':['¿Dónde están ubicados?','¿Qué horario tienen?','¿Cuál es su WhatsApp?'],
+ '💲 Precios':['¿Cuánto cuesta la consulta?','¿Qué formas de pago aceptan?','¿Aceptan seguros?'],
+ '🤰 Embarazo':['Estoy embarazada, ¿qué hago?','¿Cuánto dura la recuperación de una cesárea?','¿Cada cuánto son los controles?'],
+ '🌸 Ginecología':['¿Cada cuánto me hago el Papanicolaou?','¿A qué edad es la vacuna del VPH?','Tengo flujo con mal olor'],
+ '✨ Estética y bienestar':['¿Qué es el láser íntimo?','Se me sale la orina al toser','¿Qué es la sueroterapia?']
+};
+const ETIQUETA = id => { const b=(window.AURA_BASE||[]).find(x=>x.id===id); if(!b) return id; const t=b.p[0]; return t.charAt(0).toUpperCase()+t.slice(1); };
+let dudasActuales=null;
 
 /* ---------- ENTENDER LA PREGUNTA (motor en aura-motor.js, respuestas en aura-base.js) ---------- */
 const MOTOR = AuraMotor(window.AURA_BASE, window.AURA_URGENCIA, window.AURA_SINONIMOS);
@@ -149,8 +159,25 @@ function preguntar(q, porVoz){
     setTimeout(()=>{ burbuja('aura', t); estado.textContent='Conversación terminada. Toca el micrófono si quieres volver a hablar.'; hablar(t, ()=>{ const ml=document.getElementById('manosLibres'); if(ml && ml.checked){ setTimeout(esperarNombre,400); } else avisar('cerrar'); }); }, 300);
     return;
   }
-  burbuja('yo', q);
+  if (dudasActuales){
+    const qn2=MOTOR.norm(q); const n=/\b(1|uno|primera|primero)\b/.test(qn2)?0:/\b(2|dos|segunda|segundo)\b/.test(qn2)?1:/\b(3|tres|tercera|tercero)\b/.test(qn2)?2:-1;
+    if (n>=0 && dudasActuales[n]){ const elegida=dudasActuales[n]; dudasActuales=null; burbuja('yo', q); responder(elegida, porVoz); return; }
+    dudasActuales=null;
+  }
   const r = buscar(q);
+  burbuja('yo', q);
+  if (r && r.dudas){
+    dudasActuales=r.dudas;
+    const t='No estoy segura de haberte entendido. ¿Quisiste decir…? '+r.dudas.map((d,i)=>(i+1)+') '+ETIQUETA(d.id)).join('  ')+'. Dime el número, o si no es ninguna, escríbenos por WhatsApp.';
+    setTimeout(()=>{ const d=burbuja('aura','No estoy segura de haberte entendido. ¿Quisiste decir…?'); const a=document.createElement('div'); a.className='acciones';
+      r.dudas.forEach((x,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='a-oir'; b.textContent=(i+1)+') '+ETIQUETA(x.id); b.onclick=()=>{ dudasActuales=null; burbuja('yo', ETIQUETA(x.id)); responder(x,false); }; a.appendChild(b); });
+      const o=document.createElement('a'); o.className='a-wa'; o.target='_blank'; o.rel='noopener'; o.href=WA+encodeURIComponent('Hola, vengo del asistente Aura y tengo una pregunta: '+q); o.textContent='Ninguna: preguntar por WhatsApp'; a.appendChild(o);
+      d.appendChild(a); hablar(t, ()=>{ if(conversacion && porVoz) setTimeout(escuchar,400); }); },300);
+    return;
+  }
+  responder(r, porVoz);
+}
+function responder(r, porVoz){
   let texto, servicio='', cls='aura';
   if (r && r.urgente){ texto=RESP_URG; cls='aura urgente'; }
   else if (r && r.saludo){ texto='¡Hola! Qué gusto saludarte. Puedes preguntarme sobre embarazo, cesárea, Papanicolaou, VPH, menopausia o nuestros servicios. ¿En qué te ayudo?'; }
@@ -164,7 +191,16 @@ function preguntar(q, porVoz){
 }
 document.getElementById('formTexto').addEventListener('submit', e => { e.preventDefault(); desbloquearVoz(); const i=document.getElementById('texto'); preguntar(i.value); i.value=''; });
 const chips=document.getElementById('chips');
-SUGERIDAS.forEach(s=>{ const b=document.createElement('button'); b.type='button'; b.textContent=s; b.onclick=()=>{ desbloquearVoz(); preguntar(s); }; chips.appendChild(b); });
+function mostrarTemas(){
+  chips.innerHTML='<div class="guia">💡 Pregúntame con frases cortas, como le hablarías a una amiga. O elige un tema:</div>';
+  Object.keys(TEMAS).forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.className='tema'; b.textContent=t; b.onclick=()=>{ desbloquearVoz(); mostrarEjemplos(t); }; chips.appendChild(b); });
+}
+function mostrarEjemplos(t){
+  chips.innerHTML='<div class="guia">'+t+' · toca una pregunta:</div>';
+  TEMAS[t].forEach(q=>{ const b=document.createElement('button'); b.type='button'; b.textContent=q; b.onclick=()=>{ desbloquearVoz(); preguntar(q); }; chips.appendChild(b); });
+  const v=document.createElement('button'); v.type='button'; v.className='volver'; v.textContent='← Otros temas'; v.onclick=mostrarTemas; chips.appendChild(v);
+}
+mostrarTemas();
 window.__aura = {buscar};
 if (EMBEBIDA) document.body.classList.add('embebida');
 const AUTO = /auto=1/.test(location.search);
