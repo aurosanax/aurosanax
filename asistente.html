@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#a82f68">
+<title>Aura · Asistente de AUROSANAX</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.8 (04/12/2026)
+   Respuestas aprobables por la doctora, sin IA externa, sin servidor, sin hoja. */
+:root{--rosa:#a82f68;--rosa2:#c83d82;--vino:#7d1f4c;--oro:#c9a24f;--fondo:#fff7fb;--tinta:#2f2a2d;--suave:#6f6268;--borde:#f2d4e3}
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,system-ui,sans-serif;background:linear-gradient(180deg,#fff,var(--fondo));color:var(--tinta);min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--borde);background:#fff}
+header img{height:38px}
+header b{font-family:"Playfair Display",serif;color:var(--vino);font-size:1.1rem}
+header a{margin-left:auto;color:var(--rosa);font-size:.85rem;text-decoration:none;font-weight:600}
+.borrador{background:#fff3cd;color:#6b5200;text-align:center;font-size:.78rem;padding:6px 10px}
+main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.hola{text-align:center;padding:10px 0 0}
+.hola h1{font-family:"Playfair Display",serif;color:var(--vino);font-size:clamp(1.6rem,6vw,2.2rem);margin:6px 0}
+.hola p{color:var(--suave);margin:0;font-size:.95rem}
+.mic-zona{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0}
+#mic{width:108px;height:108px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,var(--rosa2),var(--vino));color:#fff;font-size:2.6rem;box-shadow:0 12px 30px rgba(168,47,104,.35),0 0 0 6px #fff,0 0 0 8px var(--oro);transition:transform .15s}
+#mic:active{transform:scale(.96)}
+#mic.escuchando{animation:pulso 1.2s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 6px #fff,0 0 0 8px var(--oro),0 0 0 8px rgba(200,61,130,.5)}100%{box-shadow:0 0 0 6px #fff,0 0 0 8px var(--oro),0 0 0 30px rgba(200,61,130,0)}}
+#estado{font-size:.9rem;color:var(--suave);min-height:1.2em;text-align:center}
+.escribir{display:flex;gap:8px}
+.escribir input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--borde);background:#fff;min-width:0}
+.escribir button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:0 16px;background:var(--rosa);color:#fff;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{font:inherit;font-size:.82rem;border:1px solid var(--borde);background:#fff;color:var(--vino);border-radius:999px;padding:8px 12px;cursor:pointer}
+#chat{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:12px 14px;border-radius:18px;line-height:1.5;font-size:.95rem;white-space:pre-line}
+.yo{align-self:flex-end;background:var(--rosa);color:#fff;border-bottom-right-radius:6px}
+.aura{align-self:flex-start;background:#fff;border:1px solid var(--borde);border-bottom-left-radius:6px}
+.aura.urgente{background:#fff0f0;border-color:#f3b3b3}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acciones a,.acciones button{font:inherit;font-size:.82rem;font-weight:600;text-decoration:none;border-radius:999px;padding:8px 12px;cursor:pointer}
+.a-cita{background:var(--rosa);color:#fff;border:0}
+.a-wa{background:#fff;color:#1d7a46;border:1px solid #bfe3cc}
+.a-oir{background:#fff;color:var(--vino);border:1px solid var(--borde)}
+.nota{font-size:.75rem;color:var(--suave);text-align:center;margin:6px 0 18px}
+@media (prefers-reduced-motion:reduce){#mic.escuchando{animation:none}}
+body.embebida header{display:none}body.embebida .hola h1{font-size:1.4rem}body.embebida .borrador{font-size:.7rem;padding:4px}
+.manos-libres{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--suave);cursor:pointer}.manos-libres input{width:18px;height:18px;accent-color:#a82f68}
+.guia{width:100%;text-align:center;font-size:.82rem;color:var(--suave);margin-bottom:2px}.chips .tema{font-weight:600;background:#fff7fb}.chips .volver{border-style:dashed;color:var(--suave)}
+#mic.pausa{opacity:.85;box-shadow:0 0 0 6px #fff,0 0 0 8px #d9c9cf}
+
+/* 0.8 barra fija abajo: micrófono siempre visible */
+main{padding-bottom:150px}
+.barra-voz{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--borde);box-shadow:0 -8px 24px rgba(125,31,76,.10);padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+.barra-voz .fila{display:flex;align-items:center;gap:8px;max-width:720px;margin:0 auto}
+.barra-voz #mic{width:58px;height:58px;font-size:1.6rem;flex:none;box-shadow:0 6px 16px rgba(168,47,104,.35),0 0 0 3px #fff,0 0 0 5px var(--oro)}
+.barra-voz #mic.escuchando{animation:pulso2 1.2s infinite}
+@keyframes pulso2{0%{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--oro),0 0 0 5px rgba(200,61,130,.5)}100%{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--oro),0 0 0 22px rgba(200,61,130,0)}}
+.barra-voz #mic.pausa{filter:grayscale(.6);opacity:.9}
+.barra-voz .escribir{flex:1;margin:0;min-width:0}
+.barra-voz .escribir input{padding:10px 12px}.barra-voz .escribir button{padding:0 12px;font-size:1.1rem}
+.barra-voz #estado{max-width:720px;margin:0 auto 6px;font-size:.8rem;line-height:1.3;padding:6px 10px;border-radius:14px;background:#fff7fb;border:1px solid var(--borde);display:block;text-align:center}
+.barra-voz #estado.activo{background:#e9f8ef;border-color:#bfe3cc;color:#1d6b3e}
+.barra-voz #estado.pausado{background:#fff4e5;border-color:#f3d19c;color:#7a4b00}
+.barra-voz #estado.hablando{background:#f6ecff;border-color:#e0c8f5;color:#5b2a86}
+.barra-voz .terminar{font:inherit;font-size:.72rem;font-weight:700;border:1px solid var(--borde);background:#fff;color:var(--vino);border-radius:12px;width:46px;height:46px;cursor:pointer;flex:none;line-height:1.1}
+.mic-zona{margin:0}
+</style>
+</head>
+<body>
+<header><img src="img/logo.webp" alt="AUROSANAX"><b>Aura · tu asistente</b><a href="index.html">← Volver a la web</a></header>
+<main>
+  <section class="hola">
+    <h1>Hola, soy Aura 🌸</h1>
+    <p>Toca el micrófono y pregúntame lo que quieras sobre tu salud, tu embarazo o nuestros servicios.</p>
+  </section>
+  <div class="mic-zona">
+    <button id="mic" aria-label="Hablar con Aura">🎤</button>
+    <div id="estado">🎤 Toca el micrófono para hablar · para terminar di «Gracias Aura, nada más» o toca «✕ Fin»</div>
+  </div>
+  <form class="escribir" id="formTexto" autocomplete="off">
+    <input id="texto" placeholder="…o escribe tu pregunta aquí" aria-label="Escribe tu pregunta">
+    <button type="submit">Enviar</button>
+  </form>
+  <div class="chips" id="chips"></div>
+  <div id="chat" aria-live="polite"></div>
+  <p class="nota">Aura da información general y no reemplaza una consulta médica. Ante una emergencia llama al 911.</p>
+</main>
+<script src="aura-base.js?v=5"></script>
+<script src="aura-motor.js?v=5"></script>
+<script>
+{
+/* ---------- BASE DE RESPUESTAS (aprobables por la doctora) ---------- */
+const WA = 'https://wa.me/593984567660?text=';
+const RESP_URG = 'Lo que me cuentas puede ser una urgencia. Por favor acude de inmediato al servicio de emergencias más cercano o llama al 911. Si eres paciente nuestra, escríbenos también por WhatsApp para avisarnos.';
+const NO_SE = 'Esa pregunta la vemos mejor en consulta, para darte una respuesta segura y pensada para ti. ¿Te ayudo a agendar o prefieres escribirnos por WhatsApp?';
+const TEMAS = {
+ '📅 Agendar':['¿Cómo agendo una cita?','Quiero cambiar mi cita','¿Qué llevo a la primera consulta?'],
+ '📍 Ubicación y horario':['¿Dónde están ubicados?','¿Qué horario tienen?','¿Cuál es su WhatsApp?'],
+ '💲 Precios':['¿Cuánto cuesta la consulta?','¿Qué formas de pago aceptan?','¿Aceptan seguros?'],
+ '🤰 Embarazo':['Estoy embarazada, ¿qué hago?','¿Cuánto dura la recuperación de una cesárea?','¿Cada cuánto son los controles?'],
+ '🌸 Ginecología':['¿Cada cuánto me hago el Papanicolaou?','¿A qué edad es la vacuna del VPH?','Tengo flujo con mal olor'],
+ '✨ Estética y bienestar':['¿Qué es el láser íntimo?','Se me sale la orina al toser','¿Qué es la sueroterapia?']
+};
+const ETIQUETA = id => { const b=(window.AURA_BASE||[]).find(x=>x.id===id); if(!b) return id; const t=b.p[0]; return t.charAt(0).toUpperCase()+t.slice(1); };
+let dudasActuales=null;
+
+/* ---------- ENTENDER LA PREGUNTA (motor en aura-motor.js, respuestas en aura-base.js) ---------- */
+const MOTOR = AuraMotor(window.AURA_BASE, window.AURA_URGENCIA, window.AURA_SINONIMOS);
+const buscar = q => MOTOR.buscar(q);
+
+/* ---------- VOZ ---------- */
+const synth = window.speechSynthesis; let vozES=null;
+function elegirVoz(){
+  const vs = synth ? synth.getVoices() : [];
+  vozES = vs.find(v=>/es[-_](EC|US|MX|419|CO)/i.test(v.lang) && /female|mujer|paulina|helena|sabina|monica|google español de estados/i.test(v.name))
+       || vs.find(v=>/es[-_](EC|US|MX|419|CO)/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang)) || null;
+}
+if (synth){ elegirVoz(); synth.onvoiceschanged = elegirVoz; }
+let conversacion=false, vozLista=false, oyoAlgo=false, avisoDado=false;
+function avisoSilencio(){ ponerEstado('pausado','⏸️ <b>Micrófono en pausa</b> · toca 🎤 para seguir'); mic.classList.add('pausa'); if(!avisoDado){ avisoDado=true; burbuja('aura','⏸️ Dejé de escucharte porque hubo un silencio. Cuando quieras seguir, toca el micrófono 🎤 de arriba.'); } }
+const EMBEBIDA = /modo=widget/.test(location.search);
+function avisar(estado){ try{ if(window.parent!==window) window.parent.postMessage({aura:estado},'*'); }catch(e){} }
+function desbloquearVoz(){ if(vozLista||!synth) return; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; synth.speak(u); vozLista=true; }catch(e){} }
+function hablar(t, luego){
+  if(!synth){ if(luego) luego(); return; }
+  try{ synth.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang = vozES ? vozES.lang : 'es-US'; if(vozES) u.voice=vozES; u.rate=1; u.pitch=1.05;
+    u.onstart=()=>avisar('hablando'); u.onend=()=>{ avisar('callada'); if(luego) luego(); }; u.onerror=()=>avisar('callada'); synth.speak(u);}catch(e){ if(luego) luego(); }
+}
+const RS = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = document.getElementById('mic'), estado = document.getElementById('estado');
+let rec=null, escuchando=false;
+if (RS){
+  rec = new RS(); rec.lang='es-EC'; rec.interimResults=true; rec.maxAlternatives=1;
+  rec.onresult = e => { oyoAlgo=true; const r=e.results[e.results.length-1];
+    if (esperaNombre){ if(r.isFinal && /\b(hola|oye|ola)\s+(aura|laura|aurora)\b/i.test(MOTOR.norm(r[0].transcript))){ esperaNombre=false; conversacion=true; try{rec.stop();}catch(_){} const t='¡Aquí estoy! ¿En qué te ayudo?'; burbuja('aura',t); hablar(t, ()=>setTimeout(escuchar,300)); } return; }
+    estado.textContent='«'+r[0].transcript+'»'; if(r.isFinal){ preguntar(r[0].transcript, true); } };
+  rec.onend = () => { escuchando=false; mic.classList.remove('escuchando'); if(esperaNombre){ setTimeout(esperarNombre,250); return; }
+  if (conversacion && !oyoAlgo && !(synth && synth.speaking)){ conversacion=false; avisoSilencio(); }
+  oyoAlgo=false; if(/Escuchando/.test(estado.textContent)) estado.textContent='Toca el micrófono para hablar'; };
+  rec.onerror = e => { conversacion=false; mic.classList.add('pausa'); ponerEstado('pausado', e.error==='not-allowed' ? '🔒 <b>Necesito permiso del micrófono</b> · revisa los permisos del navegador' : (e.error==='no-speech' ? '⏸️ <b>No escuché nada</b> · toca 🎤 para intentar otra vez' : '⚠️ <b>No te escuché bien</b> · toca 🎤 o escribe tu pregunta')); };
+} else {
+  estado.innerHTML='Este navegador no permite hablar aquí.<br><b>Abre este enlace en Chrome (Android) o Safari (iPhone)</b>, o escribe tu pregunta abajo.'; mic.style.opacity=.5;
+  mic.addEventListener('click', ()=>{ desbloquearVoz(); estado.innerHTML='Para hablar con Aura abre este enlace en <b>Chrome</b> o <b>Safari</b>. Si lo abriste desde WhatsApp o Instagram, toca ⋮ y elige «Abrir en el navegador».'; });
+}
+function escuchar(){
+  if(!rec || escuchando) return; mic.classList.remove('pausa');
+  try{ if(synth) synth.cancel(); rec.start(); escuchando=true; mic.classList.add('escuchando'); ponerEstado('activo','🟢 <b>Te estoy escuchando</b>… habla ahora'); }catch(e){}
+}
+mic.addEventListener('click', () => {
+  desbloquearVoz();
+  if(!rec) return;
+  if(escuchando || conversacion){ conversacion=false; try{rec.stop();}catch(e){} if(synth) synth.cancel(); mic.classList.add('pausa'); ponerEstado('pausado','⏸️ <b>Pausaste la conversación</b> · toca 🎤 para seguir'); return; }
+  conversacion=true; escuchar();
+});
+
+/* ---------- CHAT ---------- */
+const chat = document.getElementById('chat');
+function burbuja(cls, texto){ const d=document.createElement('div'); d.className='msg '+cls; d.textContent=texto; chat.appendChild(d); d.scrollIntoView({behavior:'smooth',block:'end'}); return d; }
+function acciones(div, servicio, texto){
+  const a=document.createElement('div'); a.className='acciones';
+  const cita=document.createElement('a'); cita.className='a-cita'; cita.href='formulariocita.html'+(servicio?'?servicio='+encodeURIComponent(servicio):''); cita.textContent='📅 Agendar cita';
+  const wa=document.createElement('a'); wa.className='a-wa'; wa.target='_blank'; wa.rel='noopener'; wa.href=WA+encodeURIComponent('Hola, vengo del asistente Aura de la web'+(servicio?' y quiero información de '+servicio:'')+'.'); wa.textContent='💬 WhatsApp';
+  const oir=document.createElement('button'); oir.className='a-oir'; oir.type='button'; oir.textContent='🔊 Escuchar'; oir.onclick=()=>hablar(texto);
+  a.append(cita, wa, oir);
+  if(servicio===''&&/Ágora/.test(texto)){ const m=document.createElement('a'); m.className='a-wa'; m.target='_blank'; m.rel='noopener'; m.href='https://www.google.com/maps/search/?api=1&query=-2.1562765,-79.8921168'; m.textContent='📍 Cómo llegar'; a.insertBefore(m, oir); }
+  div.appendChild(a);
+}
+const DESPEDIDA = /(gracias|chao|adios|hasta luego).{0,20}(aura|nada mas|eso es todo|eso seria todo)|^(nada mas|eso es todo|eso seria todo|apagate|desactivate|termina(r)? la conversacion)/;
+function preguntar(q, porVoz){
+  q = String(q||'').trim(); if(!q) return;
+  const qn = MOTOR.norm(q);
+  if (DESPEDIDA.test(qn)){
+    burbuja('yo', q); conversacion=false; try{ rec && rec.stop(); }catch(e){}
+    const t='Se desactivará la conversación. Gracias por escribirme, ¡cuídate mucho! 🌸';
+    setTimeout(()=>{ burbuja('aura', t); mic.classList.add('pausa'); ponerEstado('pausado','✅ <b>Conversación terminada</b> · toca 🎤 si quieres volver a hablar'); hablar(t, ()=>{ const ml=document.getElementById('manosLibres'); if(ml && ml.checked){ setTimeout(esperarNombre,400); } else avisar('cerrar'); }); }, 300);
+    return;
+  }
+  if (dudasActuales){
+    const qn2=MOTOR.norm(q); const n=/\b(1|uno|primera|primero)\b/.test(qn2)?0:/\b(2|dos|segunda|segundo)\b/.test(qn2)?1:/\b(3|tres|tercera|tercero)\b/.test(qn2)?2:-1;
+    if (n>=0 && dudasActuales[n]){ const elegida=dudasActuales[n]; dudasActuales=null; burbuja('yo', q); responder(elegida, porVoz); return; }
+    dudasActuales=null;
+  }
+  const r = buscar(q);
+  burbuja('yo', q);
+  if (r && r.dudas){
+    dudasActuales=r.dudas;
+    const t='No estoy segura de haberte entendido. ¿Quisiste decir…? '+r.dudas.map((d,i)=>(i+1)+') '+ETIQUETA(d.id)).join('  ')+'. Dime el número, o si no es ninguna, escríbenos por WhatsApp.';
+    setTimeout(()=>{ const d=burbuja('aura','No estoy segura de haberte entendido. ¿Quisiste decir…?'); const a=document.createElement('div'); a.className='acciones';
+      r.dudas.forEach((x,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='a-oir'; b.textContent=(i+1)+') '+ETIQUETA(x.id); b.onclick=()=>{ dudasActuales=null; burbuja('yo', ETIQUETA(x.id)); responder(x,false); }; a.appendChild(b); });
+      const o=document.createElement('a'); o.className='a-wa'; o.target='_blank'; o.rel='noopener'; o.href=WA+encodeURIComponent('Hola, vengo del asistente Aura y tengo una pregunta: '+q); o.textContent='Ninguna: preguntar por WhatsApp'; a.appendChild(o);
+      d.appendChild(a); hablar(t, ()=>{ if(conversacion && porVoz) setTimeout(escuchar,400); }); },300);
+    return;
+  }
+  responder(r, porVoz);
+}
+function responder(r, porVoz){
+  let texto, servicio='', cls='aura';
+  if (r && r.urgente){ texto=RESP_URG; cls='aura urgente'; }
+  else if (r && r.saludo){ texto='¡Hola! Qué gusto saludarte. Puedes preguntarme sobre embarazo, cesárea, Papanicolaou, VPH, menopausia o nuestros servicios. ¿En qué te ayudo?'; }
+  else if (r){ texto=r.r; servicio=(r.s==='-'?'':r.s); }
+  else { texto=NO_SE; }
+  setTimeout(()=>{ const d=burbuja(cls, texto);
+    if (r && r.urgente){ const a=document.createElement('div'); a.className='acciones'; a.innerHTML='<a class="a-cita" href="tel:911">📞 Llamar al 911</a><a class="a-wa" target="_blank" rel="noopener" href="'+WA+encodeURIComponent('Hola, es una urgencia, vengo del asistente Aura.')+'">💬 Avisar por WhatsApp</a>'; d.appendChild(a); }
+    else if(!(r && (r.id==='gracias'||r.id==='adios'))) acciones(d, servicio, texto);
+    ponerEstado('hablando','🔊 <b>Aura está hablando</b>… toca 🎤 para interrumpir');
+    hablar(texto, ()=>{ if(conversacion && porVoz && !/urgente/.test(cls)){ setTimeout(escuchar, 400); } else { conversacion=false; mic.classList.add('pausa'); ponerEstado('pausado','⏸️ <b>Micrófono apagado</b> · toca 🎤 para hacer otra pregunta'); } }); }, 350);
+}
+document.getElementById('formTexto').addEventListener('submit', e => { e.preventDefault(); desbloquearVoz(); const i=document.getElementById('texto'); preguntar(i.value); i.value=''; });
+const chips=document.getElementById('chips');
+function mostrarTemas(){
+  chips.innerHTML='<div class="guia">💡 Pregúntame con frases cortas, como le hablarías a una amiga. O elige un tema:</div>';
+  Object.keys(TEMAS).forEach(t=>{ const b=document.createElement('button'); b.type='button'; b.className='tema'; b.textContent=t; b.onclick=()=>{ desbloquearVoz(); mostrarEjemplos(t); }; chips.appendChild(b); });
+}
+function mostrarEjemplos(t){
+  chips.innerHTML='<div class="guia">'+t+' · toca una pregunta:</div>';
+  TEMAS[t].forEach(q=>{ const b=document.createElement('button'); b.type='button'; b.textContent=q; b.onclick=()=>{ desbloquearVoz(); preguntar(q); }; chips.appendChild(b); });
+  const v=document.createElement('button'); v.type='button'; v.className='volver'; v.textContent='← Otros temas'; v.onclick=mostrarTemas; chips.appendChild(v);
+}
+mostrarTemas();
+window.__aura = {buscar};
+(function(){
+  const barra=document.createElement('div'); barra.className='barra-voz';
+  const est=document.getElementById('estado'); const fila=document.createElement('div'); fila.className='fila';
+  const form=document.getElementById('formTexto'); const fin=document.createElement('button'); fin.type='button'; fin.className='terminar'; fin.innerHTML='✕<br>Fin'; fin.title='Terminar la conversación';
+  fin.onclick=()=>preguntar('gracias aura nada mas');
+  form.querySelector('button').textContent='➤'; form.querySelector('button').setAttribute('aria-label','Enviar'); fila.append(mic, form, fin); barra.append(est, fila); document.body.appendChild(barra);
+  const ml=document.querySelector('.manos-libres'); if(ml) document.querySelector('.mic-zona').appendChild(ml);
+})();
+function ponerEstado(tipo, html){ estado.className=tipo||''; estado.innerHTML=html; }
+if (EMBEBIDA) document.body.classList.add('embebida');
+const AUTO = /auto=1/.test(location.search);
+if (AUTO){
+  const t='¡Hola! Soy Aura 🌸 Ya te estoy escuchando: hazme tu pregunta. Para terminar di «Gracias Aura, nada más».';
+  burbuja('aura', t);
+  if (rec){ conversacion=true; setTimeout(escuchar, 300); } else estado.innerHTML='Para hablar conmigo abre la web en <b>Chrome</b> o <b>Safari</b>, o escribe tu pregunta.';
+}
+/* ---- MANOS LIBRES: activarse diciendo «Hola Aura» (opcional) ---- */
+const mlZona=document.createElement('label'); mlZona.className='manos-libres';
+mlZona.innerHTML='<input type="checkbox" id="manosLibres"> Manos libres: actívame diciendo «Hola Aura» <span id="puntoML"></span>';
+document.querySelector('.mic-zona').appendChild(mlZona);
+let esperaNombre=false;
+function esperarNombre(){
+  if(!rec || !document.getElementById('manosLibres').checked || conversacion) return;
+  esperaNombre=true; try{ rec.start(); escuchando=true; }catch(e){}
+  estado.textContent='🔴 Manos libres: di «Hola Aura» para hablar conmigo';
+}
+document.getElementById('manosLibres').addEventListener('change', e=>{ desbloquearVoz(); if(e.target.checked){ conversacion=false; try{rec.stop();}catch(_){} setTimeout(esperarNombre,400); } else { esperaNombre=false; try{rec.stop();}catch(_){} estado.textContent='Toca el micrófono para hablar'; } });
+window.addEventListener('message', e=>{ if(e.data && e.data.aura==='pausar'){ conversacion=false; try{ rec && rec.stop(); }catch(_){} if(synth) synth.cancel(); avisar('callada'); } });
+}
+</script>
+</body>
+</html>
