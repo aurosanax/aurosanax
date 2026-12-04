@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Prueba de voz · Aura</title>
+<style>
+body{font:15px/1.45 -apple-system,system-ui,sans-serif;margin:0;padding:16px;background:#fff7fb;color:#2f2a2d}
+h1{font-size:19px;color:#7d1f4c;margin:0 0 6px}
+.caja{background:#fff;border:1px solid #f2d4e3;border-radius:14px;padding:12px;margin:10px 0}
+button{font:700 15px -apple-system,system-ui,sans-serif;border:0;border-radius:999px;padding:12px 16px;margin:4px 4px 4px 0;color:#fff;background:#a82f68}
+button.v{background:#1d7a46}button.g{background:#6f6268}
+#log{font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#1f1b1d;color:#e8f6ec;border-radius:12px;padding:10px;min-height:160px;max-height:55vh;overflow:auto}
+.ok{color:#1d6b3e;font-weight:700}.mal{color:#b3261e;font-weight:700}
+#oido{font-size:20px;font-weight:700;color:#7d1f4c;min-height:28px}
+</style></head><body>
+<h1>🔎 Prueba de voz de Aura</h1>
+<p>Toca los botones en orden. Al final <b>toma una captura de pantalla</b> y envíala.</p>
+<div class="caja" id="info"></div>
+<div class="caja">
+  <button class="v" id="b1">1 · 🎤 Escuchar (es-MX)</button>
+  <button class="v" id="b2">2 · 🎤 Escuchar (es-ES)</button>
+  <button id="b3">3 · 🔊 Probar voz de Aura</button>
+  <button class="g" id="b4">Detener</button>
+  <div style="margin-top:8px">Escuché: <span id="oido">—</span></div>
+</div>
+<div id="log"></div>
+<script>
+var L=document.getElementById('log'), t0=Date.now();
+function log(m,c){ var s=((Date.now()-t0)/1000).toFixed(1)+'s  '+m; L.textContent+=s+'\n'; L.scrollTop=1e9; }
+var ua=navigator.userAgent, ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var app=(window.navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+var RS=window.SpeechRecognition||window.webkitSpeechRecognition;
+var iosV=(ua.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.');
+document.getElementById('info').innerHTML=
+ '📱 Equipo: <b>'+(ios?'iPhone/iPad (iOS '+(iosV||'?')+')':'otro')+'</b><br>'+
+ '🧭 Navegador: <b>'+(/CriOS/.test(ua)?'Chrome':/FxiOS/.test(ua)?'Firefox':/EdgiOS/.test(ua)?'Edge':/Safari/.test(ua)?'Safari':'otro')+'</b><br>'+
+ '🏠 Abierta como app de inicio: <b>'+(app?'SÍ':'no')+'</b><br>'+
+ '🎤 Reconocimiento de voz disponible: '+(RS?'<span class="ok">SÍ</span>':'<span class="mal">NO</span>')+'<br>'+
+ '🔊 Voz de lectura disponible: '+(window.speechSynthesis?'<span class="ok">SÍ</span>':'<span class="mal">NO</span>')+'<br>'+
+ '🔒 Página segura (https): <b>'+(location.protocol==='https:'?'sí':'NO')+'</b>';
+log('Inicio. '+ua);
+var rec=null;
+function escuchar(lang){
+  if(!RS){ log('❌ Este navegador no tiene reconocimiento de voz.'); return; }
+  try{ if(rec) rec.abort(); }catch(e){}
+  rec=new RS(); rec.lang=lang; rec.interimResults=true; rec.maxAlternatives=3; rec.continuous=false;
+  rec.onstart=function(){ log('▶️ start (micrófono abierto) idioma='+lang); };
+  rec.onaudiostart=function(){ log('🎙️ audiostart (entra sonido)'); };
+  rec.onspeechstart=function(){ log('🗣️ speechstart (detectó voz)'); };
+  rec.onspeechend=function(){ log('🤫 speechend'); };
+  rec.onresult=function(e){ var r=e.results[e.results.length-1]; document.getElementById('oido').textContent=r[0].transcript; log((r.isFinal?'✅ FINAL: ':'… parcial: ')+'«'+r[0].transcript+'»'); };
+  rec.onnomatch=function(){ log('❓ nomatch'); };
+  rec.onerror=function(e){ log('❌ ERROR: '+e.error+(e.message?' · '+e.message:'')); };
+  rec.onend=function(){ log('⏹️ end (micrófono cerrado)'); };
+  try{ rec.start(); log('… pidiendo micrófono'); }catch(e){ log('❌ no arrancó: '+e.message); }
+}
+document.getElementById('b1').onclick=function(){ escuchar('es-MX'); };
+document.getElementById('b2').onclick=function(){ escuchar('es-ES'); };
+document.getElementById('b4').onclick=function(){ try{ rec&&rec.stop(); }catch(e){} log('Detener tocado'); };
+document.getElementById('b3').onclick=function(){
+  if(!window.speechSynthesis){ log('❌ sin voz'); return; }
+  var vs=speechSynthesis.getVoices().filter(function(v){ return /^es/i.test(v.lang); });
+  log('Voces en español: '+vs.length+(vs[0]?' (ej. '+vs[0].name+' '+vs[0].lang+')':''));
+  var u=new SpeechSynthesisUtterance('Hola, soy Aura. ¿Me escuchas bien?'); u.lang='es-MX';
+  u.onstart=function(){ log('🔊 voz empezó'); }; u.onend=function(){ log('🔇 voz terminó'); }; u.onerror=function(e){ log('❌ voz error: '+e.error); };
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+};
+</script>
+</body></html>
