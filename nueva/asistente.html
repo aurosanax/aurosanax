@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.6 (04/12/2026)
+/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.7 (04/12/2026)
    Respuestas aprobables por la doctora, sin IA externa, sin servidor, sin hoja. */
 :root{--rosa:#a82f68;--rosa2:#c83d82;--vino:#7d1f4c;--oro:#c9a24f;--fondo:#fff7fb;--tinta:#2f2a2d;--suave:#6f6268;--borde:#f2d4e3}
 *{box-sizing:border-box}
@@ -50,6 +50,7 @@ main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:16px;display:flex;f
 body.embebida header{display:none}body.embebida .hola h1{font-size:1.4rem}body.embebida .borrador{font-size:.7rem;padding:4px}
 .manos-libres{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--suave);cursor:pointer}.manos-libres input{width:18px;height:18px;accent-color:#a82f68}
 .guia{width:100%;text-align:center;font-size:.82rem;color:var(--suave);margin-bottom:2px}.chips .tema{font-weight:600;background:#fff7fb}.chips .volver{border-style:dashed;color:var(--suave)}
+#mic.pausa{opacity:.85;box-shadow:0 0 0 6px #fff,0 0 0 8px #d9c9cf}
 </style>
 </head>
 <body>
@@ -103,7 +104,8 @@ function elegirVoz(){
        || vs.find(v=>/es[-_](EC|US|MX|419|CO)/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang)) || null;
 }
 if (synth){ elegirVoz(); synth.onvoiceschanged = elegirVoz; }
-let conversacion=false, vozLista=false;
+let conversacion=false, vozLista=false, oyoAlgo=false, avisoDado=false;
+function avisoSilencio(){ estado.innerHTML='⏸️ <b>Micrófono en pausa.</b> Toca el micrófono 🎤 para seguir hablando'; mic.classList.add('pausa'); if(!avisoDado){ avisoDado=true; burbuja('aura','⏸️ Dejé de escucharte porque hubo un silencio. Cuando quieras seguir, toca el micrófono 🎤 de arriba.'); } }
 const EMBEBIDA = /modo=widget/.test(location.search);
 function avisar(estado){ try{ if(window.parent!==window) window.parent.postMessage({aura:estado},'*'); }catch(e){} }
 function desbloquearVoz(){ if(vozLista||!synth) return; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; synth.speak(u); vozLista=true; }catch(e){} }
@@ -117,17 +119,19 @@ const mic = document.getElementById('mic'), estado = document.getElementById('es
 let rec=null, escuchando=false;
 if (RS){
   rec = new RS(); rec.lang='es-EC'; rec.interimResults=true; rec.maxAlternatives=1;
-  rec.onresult = e => { const r=e.results[e.results.length-1];
+  rec.onresult = e => { oyoAlgo=true; const r=e.results[e.results.length-1];
     if (esperaNombre){ if(r.isFinal && /\b(hola|oye|ola)\s+(aura|laura|aurora)\b/i.test(MOTOR.norm(r[0].transcript))){ esperaNombre=false; conversacion=true; try{rec.stop();}catch(_){} const t='¡Aquí estoy! ¿En qué te ayudo?'; burbuja('aura',t); hablar(t, ()=>setTimeout(escuchar,300)); } return; }
     estado.textContent='«'+r[0].transcript+'»'; if(r.isFinal){ preguntar(r[0].transcript, true); } };
-  rec.onend = () => { escuchando=false; mic.classList.remove('escuchando'); if(esperaNombre){ setTimeout(esperarNombre,250); return; } if(/Escuchando/.test(estado.textContent)) estado.textContent='Toca el micrófono para hablar'; };
+  rec.onend = () => { escuchando=false; mic.classList.remove('escuchando'); if(esperaNombre){ setTimeout(esperarNombre,250); return; }
+  if (conversacion && !oyoAlgo && !(synth && synth.speaking)){ conversacion=false; avisoSilencio(); }
+  oyoAlgo=false; if(/Escuchando/.test(estado.textContent)) estado.textContent='Toca el micrófono para hablar'; };
   rec.onerror = e => { conversacion=false; estado.textContent = e.error==='not-allowed' ? 'Necesito permiso del micrófono. Revisa los permisos del navegador.' : 'No te escuché bien. Toca e intenta otra vez, o escribe tu pregunta.'; };
 } else {
   estado.innerHTML='Este navegador no permite hablar aquí.<br><b>Abre este enlace en Chrome (Android) o Safari (iPhone)</b>, o escribe tu pregunta abajo.'; mic.style.opacity=.5;
   mic.addEventListener('click', ()=>{ desbloquearVoz(); estado.innerHTML='Para hablar con Aura abre este enlace en <b>Chrome</b> o <b>Safari</b>. Si lo abriste desde WhatsApp o Instagram, toca ⋮ y elige «Abrir en el navegador».'; });
 }
 function escuchar(){
-  if(!rec || escuchando) return;
+  if(!rec || escuchando) return; mic.classList.remove('pausa');
   try{ if(synth) synth.cancel(); rec.start(); escuchando=true; mic.classList.add('escuchando'); estado.textContent='🎙️ Escuchando… habla ahora'; }catch(e){}
 }
 mic.addEventListener('click', () => {
