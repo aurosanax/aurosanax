@@ -4,7 +4,7 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='31';
+  var V='32';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -393,12 +393,15 @@
   var NUM={una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,mediodia:12};
   var NUMH={trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20};
   var DSEM={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
+  var DIAW={primero:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,'treinta y uno':31,'treinta y un':31};
+  var DIAW_RE=new RegExp(' (el dia |el |dia |lunes |martes |miercoles |jueves |viernes |sabado |domingo )('+Object.keys(DIAW).sort(function(a,b){return b.length-a.length;}).join('|')+')(?= )','g');
   function isoD(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   /* devuelve {fecha?, hora?, primera?} a partir del texto normalizado */
   function leerDiaHora(n){
     var t=' '+n.replace(/\b(\d{1,2}) (\d{2})\b/g,'$1:$2')+' ', o={}, hoy=new Date();
+    t=t.replace(DIAW_RE,function(_,pre,w){ var q=pre.trim(); return ' '+(/^(el|dia|el dia)$/.test(q)?pre:pre+'el ')+DIAW[w]; });
     if(/ (la |el )?(primera|primero|mas (cercana|pronto|temprano)|lo antes posible|cualquiera) /.test(t)) o.primera=true;
-    if(/ (todos los dias|todo el mes|todas las fechas|todos los horarios|que dias|cuales dias|que fechas|dias libres|dias disponibles|fechas libres|fechas disponibles|ver todo|mes completo|este mes|el mes|calendario|otros dias|otras fechas|mas dias) /.test(t)) o.todo=true;
+    if(/ (todos los dias|todo el mes|todas las fechas|todos los horarios|que dias|cuales dias|que fechas|dias libres|dias disponibles|fechas libres|fechas disponibles|ver todo|mes completo|este mes|el mes|calendario|otros dias|otras fechas|mas dias|toda la disponibilidad|disponibilidad|toda la agenda|la agenda|agenda completa|todos los turnos|todos los cupos|todas las citas|citas disponibles|citas libres|turnos disponibles|turnos libres|cupos disponibles|horarios disponibles|horarios libres|todas las horas|todos los espacios|espacios libres|espacios disponibles|que horarios|cuando hay|cuando tienen|cuando tiene|que hay libre|que tienes libre|que tienen libre|todo lo disponible|todo lo libre) /.test(t)) o.todo=true;
     if(/ (esta semana) /.test(t)) o.semana=0; else if(/ (la )?(proxima|siguiente) semana /.test(t)) o.semana=1;
     var mm0=/ (en|de|para) (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) /.exec(t); if(mm0&&!/ \d{1,2} de /.test(t)) o.mes=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'].indexOf(mm0[2]);
     var am=/ (de|en|por) la manana /.test(t), pm=/ (de|en|por) la (tarde|noche) /.test(t);
@@ -407,7 +410,8 @@
     else if(/ manana /.test(t2)){ var d1=new Date(); d1.setDate(d1.getDate()+1); o.fecha=isoD(d1); }
     else if(/ hoy /.test(t2)) o.fecha=isoD(hoy);
     else { for(var k in DSEM){ if(t2.indexOf(' '+k+' ')>=0){ o.dsem=DSEM[k]; break; } }
-      var m=/ (el |dia )?(\d{1,2}) de (diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre) /.exec(t2)||/ (el|dia) (\d{1,2}) /.exec(t2); if(m) o.dmes=+m[2]; }
+      var m=/ (el |dia )?(\d{1,2}) de (diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre) /.exec(t2)||/ (el|dia) (\d{1,2}) /.exec(t2)||/ (lunes|martes|miercoles|jueves|viernes|sabado|domingo) (\d{1,2}) /.exec(t2); if(m) o.dmes=+m[2]; }
+    if(o.dmes) delete o.dsem;
     /* «16 horas», «dieciséis horas», «16 h», «16 y 30» (formato de 24 horas) */
     t=t.replace(/ (trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce) (horas|hrs|h) /g,function(_,w,u){ return ' '+(NUMH[w]||NUM[w])+' '+u+' '; });
     t=t.replace(/ (\d{1,2}) (y|con) (\d{2}) (horas|hrs|h) /g,' $1:$3 ').replace(/ (\d{1,2}) (horas|hrs|h) (y|con) (media|cuarto) /g,' a las $1 y $4 ').replace(/ (\d{1,2})(?::(\d{2}))? (horas|hrs|h) /g,function(_,a,b){ return ' a las '+a+(b?':'+b:'')+' '; });
@@ -420,7 +424,7 @@
     return o;
   }
   function filtraDia(libres,o){ return libres.filter(function(d){ if(o.fecha) return d.fecha===o.fecha; var p=d.fecha.split('-'), f=new Date(+p[0],+p[1]-1,+p[2]);
-    if(o.dsem!==undefined) return f.getDay()===o.dsem; if(o.dmes) return f.getDate()===o.dmes; return true; }); }
+    if(o.dmes) return f.getDate()===o.dmes; if(o.dsem!==undefined) return f.getDay()===o.dsem; return true; }); }
   function bonitoDia(d){ return d.dia.charAt(0).toUpperCase()+d.dia.slice(1); }
   function horasHTML(lista){ var g={}, orden=[]; lista.forEach(function(d){ if(!g[d.fecha]){ g[d.fecha]=[]; orden.push(d.fecha); } g[d.fecha].push(d); });
     function franja(h){ var x=+h.slice(0,2); return x<12?0:(x<18?1:2); } var FR=['☀️ Mañana','🌤️ Tarde','🌙 Noche'];
@@ -478,12 +482,13 @@
       hablar('A esa hora no tengo libre. Lo más cercano es '+cerca[0].dia+' a las '+cerca[0].hora+'. ¿Te sirve?', seguirEscuchando(porVoz)); agenda.sugerido=cerca[0]; return true; }
     if(o.primera&&delDia!==L&&delDia.length&&!o.hora){ agendaListo(delDia[0],porVoz); return true; }
     if(delDia!==L){ if(!delDia.length){ var p=L.slice(0,4); mostrar('Ese día no tengo horarios libres 😔 Lo más cercano:', horasHTML(p), true); hablar('Ese día no tengo horarios libres. Lo más cercano es '+p[0].dia+' a las '+p[0].hora+'.', seguirEscuchando(porVoz)); return true; }
-      agenda.ctx=delDia[0].fecha; var v=delDia.slice(0,8); mostrar(bonitoDia(v[0])+' tengo libre a estas horas. ¿Cuál prefieres?', horasHTML(v), true);
+      agenda.ctx=delDia[0].fecha; agenda.vista='dia'; var v=delDia.slice(0,8); mostrar(bonitoDia(v[0])+' tengo libre a estas horas. ¿Cuál prefieres?', horasHTML(v), true);
       hablar(bonitoDia(v[0])+' tengo libre a las '+v.slice(0,3).map(function(d){return d.hora;}).join(', ')+'. ¿Cuál prefieres?', seguirEscuchando(porVoz)); return true; }
     return false;
   }
   /* todos los días libres (o de una semana / un mes): botones por día; al tocar uno se ven sus horas */
   function agendaMes(porVoz,o){
+    if(agenda) agenda.vista='mes';
     var L=(agenda&&agenda.libres)||[], hoy=new Date(); hoy.setHours(0,0,0,0);
     var sel=L.filter(function(d){ var p=d.fecha.split('-'), f=new Date(+p[0],+p[1]-1,+p[2]);
       if(o&&o.mes!==undefined&&o.mes>=0) return f.getMonth()===o.mes;
@@ -512,6 +517,7 @@
       if(!s&&(tiene||/(otro dia|otros dias|mas dias|cualquiera|no se)/.test(n))) s=SERVICIOS[7];
       if(s){ agenda.servicio=s; var pe=agenda.pedido||{}; ['fecha','hora','dsem','dmes','primera','todo','semana','mes'].forEach(function(k){ if(o0[k]===undefined&&pe[k]!==undefined) o0[k]=pe[k]; }); agendaHoras(porVoz, o0); return true; } return false; }
     if(agenda.paso==='hora'){ var o=leerDiaHora(n);
+      if(agenda.vista==='mes'&&!o.hora&&!o.fecha&&o.dsem===undefined&&!o.dmes){ var nb=n.replace(/^(el|dia|el dia|quiero el|quiero|prefiero el|prefiero|me sirve el|mejor el|para el) /,'').trim(), nd=/^\d{1,2}$/.test(nb)?+nb:DIAW[nb]; if(nd>=1&&nd<=31) o.dmes=nd; }
       if(agenda.sugerido&&/^(si|sí|ok|dale|esa|esa esta bien|perfecto|me sirve|bueno|listo)( |$)/.test(n)){ agendaListo(agenda.sugerido,porVoz); return true; }
       if((o.todo||o.semana!==undefined||o.mes!==undefined)&&!o.hora&&!o.fecha&&o.dsem===undefined&&!o.dmes){ agendaMes(porVoz,o); return true; }
       if(agendaElegir(o,porVoz)) return true;
