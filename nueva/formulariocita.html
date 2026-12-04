@@ -2026,7 +2026,7 @@ async function apiGet(accion, params){
   function llenar(){
     poner('numero_documento', String(d.cedula||'').replace(/\D/g,'').slice(0,10));
     poner('whatsapp', String(d.cel||'').replace(/\D/g,'').slice(0,10));
-    poner('nombres', d.nombres); poner('apellidos', d.apellidos);
+    poner('nombres', d.nombres); poner('apellidos', d.apellidos); poner('email', d.email);
     var a=document.getElementById('auraAvisoMarcado');
     var extra='<br>👤 También dejé llenos tus datos. <b>Revísalos</b> antes de tocar «Reservar cita».';
     if(a){ if(a.innerHTML.indexOf('dejé llenos')<0) a.innerHTML+=extra; }

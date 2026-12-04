@@ -4,7 +4,7 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='18';
+  var V='19';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -45,6 +45,7 @@
    +'#auraBurbuja .cajaD.nom{display:grid;grid-template-columns:1fr 1fr;gap:6px}#auraBurbuja .cajaD.nom .cmp{display:flex;flex-direction:column;gap:2px;font:600 10.5px Montserrat,system-ui,sans-serif;color:#7d1f4c}#auraBurbuja .cajaD.nom input{font-size:14px;padding:8px 9px;border-radius:11px}#auraBurbuja .cajaD.nom .avisoNom,#auraBurbuja .cajaD.nom button{grid-column:1/-1}#auraBurbuja .avisoNom{font:600 12px/1.35 Montserrat,system-ui,sans-serif;color:#7a4b00}#auraBurbuja .avisoNom:empty{display:none}'
    +'#auraBurbuja .cajaD input::placeholder{color:#d9ccd2;font-weight:400;letter-spacing:1px}#auraBurbuja #auraNum::placeholder{letter-spacing:2px}#auraBurbuja .numDict b{color:#2f2a2d}'
    +'#auraBurbuja .cajaD .cuenta{display:flex;flex-direction:column;align-items:center;gap:2px}#auraBurbuja .cajaD .pts{letter-spacing:3px;font-size:13px}#auraBurbuja .cajaD .pts b{color:#7d1f4c}#auraBurbuja .cajaD .pts i{font-style:normal;color:#e3d6dc}'
+   +'#auraBurbuja #auraMail{font:600 15px Montserrat,system-ui,sans-serif;text-transform:none}#auraBurbuja .sugMail{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}#auraBurbuja .sugMail button{border:1px solid #e7c98f;background:#fff;border-radius:999px;padding:6px 10px;font:600 12px Montserrat,system-ui,sans-serif;color:#7d1f4c;cursor:pointer}#auraBurbuja .sugMail button:first-child{background:#a82f68;color:#fff;border-color:#a82f68}'
    +'#auraBurbuja.urgente{border-color:#f3b3b3;background:#fff6f6}'
    +'#auraMic{position:fixed;right:24px;bottom:236px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;font-size:22px;cursor:pointer;color:#fff;background:radial-gradient(circle at 35% 30%,#c83d82,#7d1f4c);box-shadow:0 6px 16px rgba(168,47,104,.4),0 0 0 3px #fff,0 0 0 5px #c9a24f}'
    +'@media(min-width:961px){#auraMic{bottom:200px;right:32px}}'
@@ -157,7 +158,9 @@
   var reintento=0, RS=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, oyendo=false, conversando=false, oyo=false, avisoPausa=false;
   if(RS){ rec=new RS(); rec.lang='es-EC'; rec.interimResults=true;
     rec.maxAlternatives=5;
-    rec.onresult=function(e){ oyo=true; var r=e.results[e.results.length-1]; estado('oye','🟢 «'+r[0].transcript.slice(-30)+'»'); if(r.isFinal){ try{rec.stop();}catch(_){} preguntar(mejorAlternativa(r),true); } };
+    rec.onresult=function(e){ oyo=true; var r=e.results[e.results.length-1];
+      if(typeof agenda!=='undefined'&&agenda&&agenda.paso==='datos'&&(agenda.dpaso==='cedula'||agenda.dpaso==='cel')&&!(agenda.datos&&agenda.datos.conf)){ var dg=((agenda.datos&&agenda.datos.buf)||'')+aDigitos(r[0].transcript); estado('oye','🟢 Oigo: '+(dg||'…')+'  ('+Math.min(dg.length,10)+' de 10)'); var pt=burbuja.querySelector('#auraPts'); if(pt) pt.innerHTML=puntos(Math.min(dg.length,10)); }
+      else estado('oye','🟢 «'+r[0].transcript.slice(-30)+'»'); if(r.isFinal){ try{rec.stop();}catch(_){} preguntar(mejorAlternativa(r),true); } };
     rec.onend=function(){ oyendo=false; micB.classList.remove('oye'); btn.classList.remove('aura-oye');
       if(conversando && !oyo && !(synth&&synth.speaking)){ if(pendiente() && reintento<((typeof agenda!=='undefined'&&agenda&&agenda.paso==='datos')?3:1)){ reintento++; setTimeout(function(){ if(conversando&&!oyendo) escuchar(); },250); oyo=false; return; } conversando=false; pausa(null,true); }
       if(oyo) reintento=0; oyo=false;
@@ -168,7 +171,7 @@
   function estado(cls,txt){ estAct=[cls||'',txt]; var e=burbuja.querySelector('.est'); if(e){ e.className='est '+estAct[0]; e.innerHTML=estHTML(); } }
   function escuchar(){ if(!rec||oyendo) return; try{ if(synth) synth.cancel(); rec.start(); oyendo=true; micB.classList.remove('llama'); var av=burbuja.querySelector('.pausaAv'); if(av) av.remove(); micB.classList.add('oye'); micB.classList.remove('pausa'); btn.classList.add('aura-oye'); estado('oye','🟢 Te escucho… habla'); }catch(e){} }
   function pendiente(){ if(typeof agenda==='undefined'||!agenda||!agenda.paso) return '';
-    if(agenda.paso==='datos'){ var b=(agenda.datos&&agenda.datos.buf)||''; return agenda.dpaso==='cedula'?'tu cédula'+(b?' (llevas '+b.length+' de 10)':''):agenda.dpaso==='cel'?'tu celular'+(b?' (llevas '+b.length+' de 10)':''):'tu nombre completo'; }
+    if(agenda.paso==='datos'){ var b=(agenda.datos&&agenda.datos.buf)||''; return agenda.dpaso==='correo'?'tu correo':agenda.dpaso==='cedula'?'tu cédula'+(b?' (llevas '+b.length+' de 10)':''):agenda.dpaso==='cel'?'tu celular'+(b?' (llevas '+b.length+' de 10)':''):'tu nombre completo'; }
     return agenda.paso==='servicio'?'el servicio':agenda.paso==='hora'?'el día y la hora':''; }
   function pausa(txt,porSilencio){ micB.classList.add('pausa'); micB.classList.remove('oye');
     var pend=pendiente(); estado('pausa', txt||(pend?'🎤 Micrófono apagado · toca «Hablar» y dime '+pend:'🎤 Micrófono apagado · toca «Hablar» para seguir')); if(rec) micB.classList.add('llama');
@@ -429,7 +432,7 @@
   burbuja.addEventListener('click', agendaClic);
   burbuja.addEventListener('click', function(e){ if(e.target.closest('[data-continuar]')){ reintento=0; if(synth) synth.cancel(); conversando=true; escuchar(); } });
   /* ---------- DICTAR MIS DATOS (fase 1.5) · quedan solo en este celular hasta que la paciente toca Reservar ---------- */
-  var U={cero:0,uno:1,una:1,un:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9};
+  var U={cero:0,sero:0,zero:0,uno:1,una:1,un:1,dos:2,tres:3,tre:3,cuatro:4,cuatros:4,cinco:5,sinco:5,cinko:5,seis:6,seys:6,sies:6,sei:6,siete:7,siet:7,ocho:8,nueve:9,nuebe:9,nuev:9};
   var E10={diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
   var DEC={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
   var CEN={cien:100,ciento:100,doscientos:200,doscientas:200,trescientos:300,trescientas:300,cuatrocientos:400,cuatrocientas:400,quinientos:500,quinientas:500,seiscientos:600,seiscientas:600,setecientos:700,setecientas:700,ochocientos:800,ochocientas:800,novecientos:900,novecientas:900};
@@ -472,12 +475,14 @@
   var DATOS_PASOS={
     cedula:{m:'✏️ Corrige tu cédula escribiéndola aquí (10 números).', t:'🪪 Escribe tu número de cédula (10 números).', p:'🪪 Dime tu número de cédula como te lo sepas: de uno en uno, de dos en dos o en grupos. Puedes hacer pausas; al final te la muestro para que la confirmes.', v:'Dime tu número de cédula, como te lo sepas. Puedes hacer pausas.'},
     cel:{m:'✏️ Corrige tu celular escribiéndolo aquí (10 números, empieza con 09).', t:'📱 Escribe tu celular con WhatsApp (10 números, empieza con 09).', p:'📱 Ahora dime tu celular con WhatsApp (empieza con 09). Puedes decirlo por partes; al final te lo muestro para que lo confirmes.', v:'Ahora dime tu número de celular, como te lo sepas.'},
+    correo:{m:'📧 Corrige tu correo electrónico.', t:'📧 Por último, tu correo electrónico (opcional). Sirve para enviarte la confirmación de la cita.', p:'📧 Por último, tu correo electrónico (opcional).', v:''},
     nombre:{m:'👤 Escribe tus nombres y apellidos.', t:'👤 Ahora escribe tus nombres y apellidos (así quedan bien escritos). En Ecuador normalmente son 2 nombres y 2 apellidos.', p:'👤 Dime tus 2 nombres y tus 2 apellidos, con calma y con pausas. Los voy poniendo en los cuadros. Cuando termines di «listo».', v:'Por último, dime tus dos nombres y tus dos apellidos, con calma. Cuando termines, di listo.'}
   };
   function datosD(){ return agenda.datos||(agenda.datos={}); }
   function leerNombreCampos(){ var d=datosD(); ['n1','n2','a1','a2'].forEach(function(k){ var i=burbuja.querySelector('#aura_'+k); if(i) d[k]=i.value.replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map(capi).join(' ').replace(/^(de|del|la|las|los) /,function(m){ return m.charAt(0).toUpperCase()+m.slice(1); }); }); }
   function puntos(n){ return '<b>'+'●'.repeat(n)+'</b><i>'+'○'.repeat(Math.max(0,10-n))+'</i>'; }
   function cajaDatos(paso){ var d=datosD();
+    if(paso==='correo') return '<div class="cajaD"><input id="auraMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="'+esc(d.email||'')+'" placeholder="tucorreo@gmail.com"><div class="avisoNom" id="auraAvisoMail"></div><button type="button" class="p" data-enviar-dato>Siguiente ➤</button><button type="button" data-sin-correo>No tengo correo · omitir</button></div>';
     if(paso==='nombre'){ var f=function(k,ph,req){ return '<label class="cmp"><span>'+ph+(req?' *':'')+'</span><input id="aura_'+k+'" type="text" autocomplete="off" autocapitalize="words" value="'+esc(d[k]||'')+'" placeholder="'+(req?'Obligatorio':'Si tienes')+'"></label>'; };
       return '<div class="cajaD nom">'+f('n1','Primer nombre',1)+f('n2','Segundo nombre',0)+f('a1','Primer apellido',1)+f('a2','Segundo apellido',0)+'<div class="avisoNom" id="auraAvisoNom"></div><button type="button" class="p" data-enviar-dato>Siguiente ➤</button></div>'; }
     var val=d.buf||(paso==='cedula'?d.cedula:d.cel)||'';
@@ -486,9 +491,10 @@
     mostrar(texto+'\n\n🔒 Tus datos quedan solo en tu celular hasta que tú toques «Reservar».', cajaDatos(paso)+(extra||'')+'<button type="button" data-salir-datos>📝 Ir al formulario</button>', true, false, '', true);
     activarCaja(paso, enfocar);
     var t=burbuja.querySelector('.txt'); if(t&&t.innerHTML.indexOf('&lt;&lt;NUM&gt;&gt;')>=0){ var d=datosD(), b=d.buf||''; t.innerHTML=t.innerHTML.replace('&lt;&lt;NUM&gt;&gt;','<span class="numDict"><b>'+esc((d.partes||[b]).join(' · '))+'</b> <i>'+'•'.repeat(Math.max(0,10-b.length))+'</i></span>'); } }
-  function datosPreguntar(paso,porVoz,err,manual){ agenda.paso='datos'; agenda.dpaso=paso; var d=datosD(); d.conf=null; var P=DATOS_PASOS[paso], tecl=agenda.modo==='teclado'||manual||paso==='nombre';
-    if(manual||paso==='nombre'){ conversando=false; callarMic(); }
+  function datosPreguntar(paso,porVoz,err,manual){ agenda.paso='datos'; agenda.dpaso=paso; var d=datosD(); d.conf=null; var P=DATOS_PASOS[paso], tecl=agenda.modo==='teclado'||manual||paso==='nombre'||paso==='correo';
+    if(manual||paso==='nombre'||paso==='correo'){ conversando=false; callarMic(); }
     datosPantalla((err?err+'\n\n':'')+(manual?P.m:tecl?P.t:P.p), '', tecl);
+    if(paso==='correo'&&agenda.modo!=='teclado'){ estado('', '⌨️ Escribe tu correo'); hablar('Ahora, si tienes, escribe tu correo electrónico. Es opcional.', function(){ estado('', '⌨️ Escribe tu correo'); }); return; }
     if(paso==='nombre'&&agenda.modo!=='teclado'){ estado('', '⌨️ Escribe tus nombres en los cuadros'); hablar('Ahora escribe tus nombres y apellidos en los cuadros, así quedan bien escritos.', function(){ estado('', '⌨️ Escribe tus nombres en los cuadros'); }); return; }
     if(tecl){ estado('', paso==='nombre'?'⌨️ Escribe tus nombres':'⌨️ Escribe los 10 números'); if(err) hablar(err.replace(/[⚠️✅🔄]/g,''), function(){ estado('', '⌨️ Escribe aquí'); }); return; }
     hablar(err?err.replace(/[⚠️✅🔄]/g,'')+' '+P.v:P.v, seguirEscuchando(porVoz)); }
@@ -502,6 +508,7 @@
   function activarCaja(paso, enfocar){
     var bt=burbuja.querySelector('[data-enviar-dato]'); if(!bt) return;
     var num=burbuja.querySelector('#auraNum'), campos=[].slice.call(burbuja.querySelectorAll('.cajaD.nom input'));
+    var mail=burbuja.querySelector('#auraMail'); if(mail){ mail.addEventListener('focus',function(){ conversando=false; reintento=99; callarMic(); if(synth) synth.cancel(); }); bt.onclick=function(){ correoEnviar(mail.value); }; mail.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); correoEnviar(mail.value); } }); mail.addEventListener('input',function(){ var a=burbuja.querySelector('#auraAvisoMail'); if(a) a.innerHTML=''; }); if(enfocar) setTimeout(function(){ mail.focus(); },250); return; }
     function parar(){ conversando=false; reintento=99; callarMic(); if(synth) synth.cancel(); estado('', '⌨️ Escribiendo… toca 🎤 si quieres volver a dictar'); }
     (num?[num]:campos).forEach(function(x){ x.addEventListener('focus',parar); });
     function enviar(){ var d=datosD();
@@ -523,7 +530,7 @@
       if(av&&escrito){ av.innerHTML='🤔 '+q+' Si es así, toca <b>Siguiente</b> otra vez. Si sí tienes, escríbelo arriba.'; return; }
       nombreAvance(porVoz,'🤔 '+q+' Si es así di «así está bien» o toca Siguiente. Si sí tienes, dímelo.'); return; }
     d.nombres=[d.n1,d.n2].filter(Boolean).join(' '); d.apellidos=[d.a1,d.a2].filter(Boolean).join(' ');
-    if(d.volver){ d.volver=false; } datosResumen(); }
+    if(d.volver){ d.volver=false; datosResumen(); return; } datosPreguntar('correo',false); }
   /* nombre dictado con pausas: va llenando los 4 cuadros en orden */
   function nombreResponder(q,porVoz){ var d=datosD(); var nn=nd(q);
     if(/(borra|de nuevo|otra vez|equivoq|corrij|empez)/.test(nn)){ d.n1=d.n2=d.a1=d.a2=''; d.tok=[]; d.faltaOk=false; datosPreguntar('nombre',porVoz,'🔄 Listo, empecemos de nuevo.'); return; }
@@ -550,6 +557,7 @@
       if(/(^no|mal|corrig|incorrect|equivoc|cambi)/.test(nc)){ var v2=d.conf; d.conf=null; d.buf=v2; datosPreguntar(agenda.dpaso,false,'',true); d.buf=''; return; }
       d.conf=null; d.buf=''; d.partes=[]; }
     if(agenda.dpaso==='nombre'){ datosPreguntar('nombre',false,'⌨️ Los nombres escríbelos tú en los cuadros, así quedan bien escritos.'); return; }
+    if(agenda.dpaso==='correo'){ datosPreguntar('correo',false,'⌨️ El correo escríbelo tú en el cuadro, así queda exacto.'); return; }
     if(agenda.dpaso==='cedula'||agenda.dpaso==='cel'){ var nn=nd(q);
       if(/(borra|de nuevo|otra vez|empez|equivoq|corrij|mal dicho|no no)/.test(nn)){ d.buf=''; d.partes=[]; datosPreguntar(agenda.dpaso,porVoz,'🔄 Listo, empecemos de nuevo.'); return; }
       var nuevos=aDigitos(q); if(!nuevos){ datosPreguntar(agenda.dpaso,porVoz,'⚠️ No escuché números'+(porVoz?' (escuché: «'+q+'»)':'')+'.'); return; }
@@ -574,11 +582,23 @@
   burbuja.addEventListener('click',function(e){ var b=e.target.closest('[data-num-ok],[data-num-mal]'); if(!b||!agenda||!agenda.datos||!agenda.datos.conf) return; if(synth) synth.cancel(); var v=agenda.datos.conf, voz=conversando;
     if(b.hasAttribute('data-num-ok')){ aceptarNum(agenda.dpaso,v,false); return; }
     agenda.datos.conf=null; agenda.datos.buf=v; datosPreguntar(agenda.dpaso,false,'',true); agenda.datos.buf=''; });
+  /* correo: revisa forma y errores típicos (gmial, hotmal, .con…) */
+  var DOM={'gmial.com':'gmail.com','gmal.com':'gmail.com','gmai.com':'gmail.com','gamil.com':'gmail.com','gmail.co':'gmail.com','gmail.con':'gmail.com','gmail.cm':'gmail.com','gmail.es':'gmail.com','hotmal.com':'hotmail.com','hotmial.com':'hotmail.com','hotmai.com':'hotmail.com','hotmail.con':'hotmail.com','hotmail.co':'hotmail.com','hotmil.com':'hotmail.com','outlok.com':'outlook.com','outlook.con':'outlook.com','yahoo.con':'yahoo.com','yaho.com':'yahoo.com','yahoo.co':'yahoo.com','icloud.con':'icloud.com'};
+  function correoEnviar(v, forzar){ var d=datosD(), a=burbuja.querySelector('#auraAvisoMail'); v=String(v||'').trim().toLowerCase().replace(/\s+/g,'');
+    if(!v){ if(a) a.innerHTML='Escribe tu correo, o toca «No tengo correo · omitir».'; return; }
+    if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(v)){ if(a) a.innerHTML='⚠️ Ese correo no parece completo. Ejemplo: <b>ana.perez@gmail.com</b>'; return; }
+    var dom=v.split('@')[1], sug=DOM[dom];
+    if(sug&&!forzar){ var bueno=v.split('@')[0]+'@'+sug; if(a) a.innerHTML='🤔 ¿Quisiste decir <b>'+esc(bueno)+'</b>?<div class="sugMail"><button type="button" data-mail-usar="'+esc(bueno)+'">✅ Sí, usar ese</button><button type="button" data-mail-tal="'+esc(v)+'">No, está bien así</button></div>'; return; }
+    d.email=v; d.sinCorreo=false; d.volver=false; datosResumen(); }
+  burbuja.addEventListener('click',function(e){ var b=e.target.closest('[data-mail-usar],[data-mail-tal],[data-sin-correo]'); if(!b||!agenda) return;
+    if(b.hasAttribute('data-sin-correo')){ var d=datosD(); d.email=''; d.sinCorreo=true; d.volver=false; datosResumen(); return; }
+    if(b.hasAttribute('data-mail-usar')){ correoEnviar(b.getAttribute('data-mail-usar'),true); return; }
+    correoEnviar(b.getAttribute('data-mail-tal'),true); });
   function datosResumen(){ var d=datosD(); agenda.paso='listo';
-    mostrar('¡Listo! ✅ Revisa tus datos:\n🪪 '+d.cedula+'\n📱 '+d.cel+'\n👤 '+d.nombres+' '+d.apellidos+'\n🗓️ '+agenda.resumen+'\n\nToca «Ir a reservar»: el formulario se abrirá con todo lleno. Solo revisa y toca «Reservar cita».',
-      '<button type="button" class="p" data-ir-datos>✅ Ir a reservar</button><button type="button" data-editar="cedula">✏️ Cédula</button><button type="button" data-editar="cel">✏️ Celular</button><button type="button" data-editar="nombre">✏️ Nombre</button>', true);
-    hablar('Listo. Revisa tus datos en pantalla y toca: ir a reservar.', function(){ pausa('✅ Toca «Ir a reservar»'); }); }
-  function datosIr(){ try{ sessionStorage.setItem('auraDatosCita', JSON.stringify({t:Date.now(), cedula:agenda.datos.cedula, cel:agenda.datos.cel, nombres:agenda.datos.nombres, apellidos:agenda.datos.apellidos})); }catch(e){} location.href=agenda.url; }
+    mostrar('¡Listo! ✅ Revisa que todo esté bien:\n🪪 Cédula: '+grupos(d.cedula)+'\n📱 Celular: '+grupos(d.cel)+'\n👤 '+d.nombres+' '+d.apellidos+'\n📧 '+(d.email||'Sin correo')+'\n🗓️ '+agenda.resumen+'\n\nSi algo está mal, toca ✏️ en ese dato. Si todo está bien, toca «Ir a reservar»: el formulario se abrirá lleno y solo tocas «Reservar cita».',
+      '<button type="button" class="p" data-ir-datos>✅ Todo está bien · Ir a reservar</button><button type="button" data-editar="cedula">✏️ Cédula</button><button type="button" data-editar="cel">✏️ Celular</button><button type="button" data-editar="nombre">✏️ Nombre</button><button type="button" data-editar="correo">✏️ Correo</button>', true);
+    hablar('Listo. Revisa que todos tus datos estén bien y toca: ir a reservar.', function(){ pausa('✅ Toca «Ir a reservar»'); }); }
+  function datosIr(){ try{ sessionStorage.setItem('auraDatosCita', JSON.stringify({t:Date.now(), cedula:agenda.datos.cedula, cel:agenda.datos.cel, nombres:agenda.datos.nombres, apellidos:agenda.datos.apellidos, email:agenda.datos.email||''})); }catch(e){} location.href=agenda.url; }
   burbuja.addEventListener('click', function(e){ var b=e.target.closest('[data-dictar],[data-teclado],[data-ir-datos],[data-salir-datos],[data-borrar-num],[data-nom-listo],[data-editar]'); if(!b||!agenda) return; if(synth) synth.cancel(); conversando=false; callarMic();
     if(b.hasAttribute('data-editar')){ var dd=datosD(); dd.volver=true; dd.buf=''; dd.faltaOk=false; agenda.modo='teclado'; datosPreguntar(b.getAttribute('data-editar'),false); return; }
     if(b.hasAttribute('data-teclado')){ agenda.datos={}; agenda.modo='teclado'; datosPreguntar('cedula',false); return; }
