@@ -4,7 +4,7 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='20';
+  var V='21';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -46,6 +46,7 @@
    +'#auraBurbuja .cajaD input::placeholder{color:#d9ccd2;font-weight:400;letter-spacing:1px}#auraBurbuja #auraNum::placeholder{letter-spacing:2px}#auraBurbuja .numDict b{color:#2f2a2d}'
    +'#auraBurbuja .cajaD .cuenta{display:flex;flex-direction:column;align-items:center;gap:2px}#auraBurbuja .cajaD .pts{letter-spacing:3px;font-size:13px}#auraBurbuja .cajaD .pts b{color:#7d1f4c}#auraBurbuja .cajaD .pts i{font-style:normal;color:#e3d6dc}'
    +'#auraBurbuja #auraMail{font:600 15px Montserrat,system-ui,sans-serif;text-transform:none}#auraBurbuja .sugMail{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}#auraBurbuja .sugMail button{border:1px solid #e7c98f;background:#fff;border-radius:999px;padding:6px 10px;font:600 12px Montserrat,system-ui,sans-serif;color:#7d1f4c;cursor:pointer}#auraBurbuja .sugMail button:first-child{background:#a82f68;color:#fff;border-color:#a82f68}'
+   +'#auraBurbuja .cajaD.nom input{text-transform:uppercase}#auraBurbuja .cajaD.nom input::placeholder{text-transform:none}'
    +'#auraBurbuja.urgente{border-color:#f3b3b3;background:#fff6f6}'
    +'#auraMic{position:fixed;right:24px;bottom:236px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;font-size:22px;cursor:pointer;color:#fff;background:radial-gradient(circle at 35% 30%,#c83d82,#7d1f4c);box-shadow:0 6px 16px rgba(168,47,104,.4),0 0 0 3px #fff,0 0 0 5px #c9a24f}'
    +'@media(min-width:961px){#auraMic{bottom:200px;right:32px}}'
@@ -479,14 +480,12 @@
     nombre:{m:'👤 Escribe tus nombres y apellidos.', t:'👤 Ahora escribe tus nombres y apellidos (así quedan bien escritos). En Ecuador normalmente son 2 nombres y 2 apellidos.', p:'👤 Dime tus 2 nombres y tus 2 apellidos, con calma y con pausas. Los voy poniendo en los cuadros. Cuando termines di «listo».', v:'Por último, dime tus dos nombres y tus dos apellidos, con calma. Cuando termines, di listo.'}
   };
   function datosD(){ return agenda.datos||(agenda.datos={}); }
-  function leerNombreCampos(){ var d=datosD(); ['n1','n2','a1','a2'].forEach(function(k){ var i=burbuja.querySelector('#aura_'+k); if(!i) return; var v=i.value.replace(/\s+/g,' ').trim().split(' ').filter(Boolean).map(capi).join(' ');
-      /* «De la Torre» como PRIMER apellido o primer nombre va con mayúscula; «de los Ángeles» / «de la Cruz» como segundo, en minúscula */
-      if(k==='n1'||k==='a1') v=v.replace(/^(de|del|la|las|los) /,function(m){ return m.charAt(0).toUpperCase()+m.slice(1); });
-      d[k]=v; }); }
+  function mayus(t){ return String(t||'').replace(/\s+/g,' ').trim().toLocaleUpperCase('es'); }
+  function leerNombreCampos(){ var d=datosD(); ['n1','n2','a1','a2'].forEach(function(k){ var i=burbuja.querySelector('#aura_'+k); if(i) d[k]=mayus(i.value); }); }
   function puntos(n){ return '<b>'+'●'.repeat(n)+'</b><i>'+'○'.repeat(Math.max(0,10-n))+'</i>'; }
   function cajaDatos(paso){ var d=datosD();
     if(paso==='correo') return '<div class="cajaD"><input id="auraMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="'+esc(d.email||'')+'" placeholder="tucorreo@gmail.com"><div class="avisoNom" id="auraAvisoMail"></div><button type="button" class="p" data-enviar-dato>Siguiente ➤</button><button type="button" data-sin-correo>No tengo correo · omitir</button></div>';
-    if(paso==='nombre'){ var f=function(k,ph,req){ return '<label class="cmp"><span>'+ph+(req?' *':'')+'</span><input id="aura_'+k+'" type="text" autocomplete="off" autocapitalize="words" value="'+esc(d[k]||'')+'" placeholder="'+(req?'Obligatorio':'Si tienes')+'"></label>'; };
+    if(paso==='nombre'){ var f=function(k,ph,req){ return '<label class="cmp"><span>'+ph+(req?' *':'')+'</span><input id="aura_'+k+'" type="text" autocomplete="off" autocapitalize="characters" value="'+esc(d[k]||'')+'" placeholder="'+(req?'Obligatorio':'Si tienes')+'"></label>'; };
       return '<div class="cajaD nom">'+f('n1','Primer nombre',1)+f('n2','Segundo nombre',0)+f('a1','Primer apellido',1)+f('a2','Segundo apellido',0)+'<div class="avisoNom" id="auraAvisoNom"></div><button type="button" class="p" data-enviar-dato>Siguiente ➤</button></div>'; }
     var val=d.buf||(paso==='cedula'?d.cedula:d.cel)||'';
     return '<div class="cajaD"><input id="auraNum" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" value="'+esc(val)+'" placeholder="• • • • • • • • • •"><div class="cuenta"><span class="pts" id="auraPts">'+puntos(val.length)+'</span><span><span id="auraCuenta">'+val.length+'</span> de 10'+(paso==='cel'?' · empieza con 09':'')+'</span></div><button type="button" class="p" data-enviar-dato>Siguiente ➤</button></div>'; }
@@ -520,7 +519,7 @@
     bt.onclick=enviar;
     if(num){ num.addEventListener('input',function(){ num.value=num.value.replace(/\D/g,'').slice(0,10); var c=burbuja.querySelector('#auraCuenta'); if(c) c.textContent=num.value.length; var pt=burbuja.querySelector('#auraPts'); if(pt) pt.innerHTML=puntos(num.value.length); if(num.value.length===10) setTimeout(function(){ if(num.isConnected&&num.value.length===10&&document.activeElement===num) enviar(); },450); });
       num.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); enviar(); } }); }
-    campos.forEach(function(x,i){ x.addEventListener('input',function(){ var a=burbuja.querySelector('#auraAvisoNom'); if(a) a.textContent=''; datosD().faltaOk=false; });
+    campos.forEach(function(x,i){ x.addEventListener('input',function(){ var p0=x.selectionStart, p1=x.selectionEnd, up=x.value.toLocaleUpperCase('es'); if(up!==x.value){ x.value=up; try{ x.setSelectionRange(p0,p1); }catch(_){} } var a=burbuja.querySelector('#auraAvisoNom'); if(a) a.textContent=''; datosD().faltaOk=false; });
       x.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); if(campos[i+1]) campos[i+1].focus(); else enviar(); } }); });
     if(enfocar) setTimeout(function(){ var p=num||campos.filter(function(c){ return !c.value; })[0]||campos[0]; if(p) p.focus(); },250);
   }

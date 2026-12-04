@@ -2037,5 +2037,20 @@ async function apiGet(accion, params){
   var n=0; (function esperar(){ var cargando=document.getElementById('loadingSlots'); if((cargando&&cargando.classList.contains('show'))||(typeof disponibilidad!=='undefined'&&!disponibilidad.length&&n<60)){ n++; return setTimeout(esperar,250); } setTimeout(llenar,900); })();
 })();
 </script>
+<script>
+/* NOMBRES EN MAYÚSCULAS · BORRADOR (04/12/2026) · bloque agregado al final: nombres y apellidos se escriben y se
+   envían en MAYÚSCULAS, como se manejan en el ERP. No cambia validaciones, cédula, horario ni guardado. */
+(function(){
+  ['nombres','apellidos'].forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    el.style.textTransform='uppercase'; el.setAttribute('autocapitalize','characters');
+    function subir(){ var a=el.selectionStart, b=el.selectionEnd, up=el.value.toLocaleUpperCase('es'); if(up!==el.value){ el.value=up; try{ el.setSelectionRange(a,b); }catch(e){} } }
+    el.addEventListener('input',subir); el.addEventListener('change',subir); el.addEventListener('blur',subir); subir();
+  });
+  /* por si se llenan solos (Aura o autocompletar del celular) */
+  var form=document.getElementById('citaForm');
+  if(form) form.addEventListener('submit',function(){ ['nombres','apellidos'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=el.value.replace(/\s+/g,' ').trim().toLocaleUpperCase('es'); }); },true);
+})();
+</script>
 </body>
 </html>
