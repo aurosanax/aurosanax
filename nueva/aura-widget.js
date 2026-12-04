@@ -4,7 +4,7 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='9';
+  var V='10';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -25,6 +25,7 @@
    +'#auraBurbuja .sug{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}#auraBurbuja .sug span{width:100%;font-size:12px;color:#6f6268}#auraBurbuja .sug button{font:500 12px Montserrat,system-ui,sans-serif;text-align:left;border:1px dashed #d9a8c1;background:#fff7fb;color:#7d1f4c;border-radius:12px;padding:6px 9px;cursor:pointer}'
    +'#auraBurbuja .esc{display:flex;gap:6px;margin-top:10px}#auraBurbuja .esc input{flex:1;min-width:0;font:14px Montserrat,system-ui,sans-serif;border:1px solid #f2d4e3;border-radius:999px;padding:8px 12px;outline:none}#auraBurbuja .esc input:focus{border-color:#a82f68}#auraBurbuja .esc button{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#a82f68;color:#fff;font-size:15px;cursor:pointer}'
    +'#auraBurbuja .libres{background:#f4fbf6;border:1px solid #cfe9d8;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:13px;color:#1d4d33}#auraBurbuja .libres b{display:block;margin-bottom:4px}#auraBurbuja .libres .dia{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}#auraBurbuja .libres .dia span{min-width:100%;font-size:12px;font-weight:600;color:#2f2a2d}#auraBurbuja .libres button,#auraBurbuja .libres a{cursor:pointer;font:600 12px Montserrat,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:5px 9px;background:#fff;border:1px solid #9fd5b3;color:#1d6b3e}#auraBurbuja .libres small{display:block;margin-top:4px;color:#5b6b61}'
+   +'#auraBurbuja .libres.mes{display:flex;flex-wrap:wrap;gap:6px}#auraBurbuja .libres.mes button{background:#fff;border:1px solid #9fd5b3;color:#1d6b3e;border-radius:12px;padding:6px 9px;font:600 12px Montserrat,system-ui,sans-serif}#auraBurbuja .libres.mes small{font-weight:500;color:#5b6b61}'
    +'#auraBurbuja.urgente{border-color:#f3b3b3;background:#fff6f6}'
    +'#auraMic{position:fixed;right:24px;bottom:236px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;font-size:22px;cursor:pointer;color:#fff;background:radial-gradient(circle at 35% 30%,#c83d82,#7d1f4c);box-shadow:0 6px 16px rgba(168,47,104,.4),0 0 0 3px #fff,0 0 0 5px #c9a24f}'
    +'@media(min-width:961px){#auraMic{bottom:200px;right:32px}}'
@@ -245,7 +246,7 @@
   ];
   var SERV_CHIPS=[7,0,1,2,3,4,5,6];
   var agenda=null;
-  var QUIERE=/(quiero|quisiera|necesito|dame|deme|sacar|separar|pedir|apartar|hacer|tener|me das|me da|puedo).{0,25}(cita|turno|consulta|agendar|reserva)|agend|reserv|(hay|tienen|tiene) (espacio|cupo|turno|horario|disponib)|horarios? (libre|disponible)|turnos? libre/;
+  var QUIERE=/(quiero|quisiera|necesito|dame|deme|sacar|separar|pedir|apartar|hacer|tener|me das|me da|puedo).{0,25}(cita|turno|consulta|agendar|reserva)|agend|reserv|(hay|tienen|tiene) (espacio|cupo|turno|horario|disponib)|horarios? (libre|disponible)|turnos? libre|dias (libres|disponibles)|fechas (libres|disponibles)|que dias (hay|tienen|tiene)/;
   var NO_AGENDA=['cambiar-cita','precio','primera-consulta','duracion-consulta','acompanante','pago','seguros','resultados'];
   function esAgendar(n,r){ if(r&&NO_AGENDA.indexOf(r.id)>=0) return false; if(/(cambiar|cancel|anular|mover|reprogram|no (voy|puedo) ir)/.test(n)) return false; return (r&&(r.id==='agendar'||r.id==='horario'))||QUIERE.test(n); }
   function servicioDe(n){ for(var i=0;i<SERVICIOS.length;i++) if(SERVICIOS[i][2].test(n)) return SERVICIOS[i]; return null; }
@@ -256,6 +257,9 @@
   function leerDiaHora(n){
     var t=' '+n.replace(/\b(\d{1,2}) (\d{2})\b/g,'$1:$2')+' ', o={}, hoy=new Date();
     if(/ (la |el )?(primera|primero|mas (cercana|pronto|temprano)|lo antes posible|cualquiera) /.test(t)) o.primera=true;
+    if(/ (todos los dias|todo el mes|todas las fechas|todos los horarios|que dias|cuales dias|que fechas|dias libres|dias disponibles|fechas libres|fechas disponibles|ver todo|mes completo|este mes|el mes|calendario|otros dias|otras fechas|mas dias) /.test(t)) o.todo=true;
+    if(/ (esta semana) /.test(t)) o.semana=0; else if(/ (la )?(proxima|siguiente) semana /.test(t)) o.semana=1;
+    var mm0=/ (en|de|para) (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) /.exec(t); if(mm0&&!/ \d{1,2} de /.test(t)) o.mes=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'].indexOf(mm0[2]);
     var am=/ (de|en|por) la manana /.test(t), pm=/ (de|en|por) la (tarde|noche) /.test(t);
     var t2=t.replace(/ (de|en|por) la manana /g,' ');
     if(/ pasado manana /.test(t2)){ var d=new Date(); d.setDate(d.getDate()+2); o.fecha=isoD(d); }
@@ -290,10 +294,11 @@
     window.AuraHorarios.cargar().then(function(m){
       if(!agenda) return;
       agenda.libres=m.libres;
+      if(pedido&&(pedido.todo||pedido.semana!==undefined||pedido.mes!==undefined)&&!pedido.hora&&!pedido.fecha&&pedido.dsem===undefined&&!pedido.dmes){ agendaMes(porVoz,pedido); return; }
       if(pedido&&(pedido.fecha||pedido.hora||pedido.dsem!==undefined||pedido.dmes||pedido.primera)){ if(agendaElegir(pedido,porVoz)) return; }
       if(!m.libres.length){ agenda=null; mostrar('Por ahora no veo horarios libres en línea 😔 Escríbenos por WhatsApp y te buscamos un turno.', botones('',''), false); hablar('Por ahora no veo horarios libres en línea. Escríbenos por WhatsApp y te buscamos un turno.', seguirEscuchando(false)); return; }
       var dias=[], vis=[]; m.libres.forEach(function(d){ if(dias.indexOf(d.fecha)<0){ if(dias.length>=3) return; dias.push(d.fecha); } if(vis.filter(function(x){return x.fecha===d.fecha;}).length<4) vis.push(d); });
-      mostrar('Para '+agenda.servicio[0].toLowerCase()+' tengo estos horarios libres. ¿Cuál prefieres?', horasHTML(vis)+'<button type="button" data-otro>🗓️ Otros días</button>', true);
+      mostrar('Para '+agenda.servicio[0].toLowerCase()+' tengo estos horarios libres. ¿Cuál prefieres?', horasHTML(vis)+'<button type="button" data-otro>🗓️ Ver todos los días</button>', true);
       var a=vis[0], b=vis[1];
       hablar('Para '+agenda.servicio[0].toLowerCase()+', lo más cercano es '+a.dia+' a las '+a.hora+(b?(b.fecha===a.fecha?', o a las '+b.hora:', o '+b.dia+' a las '+b.hora):'')+'. ¿Cuál prefieres?', seguirEscuchando(porVoz));
     }).catch(agendaFalla);
@@ -319,6 +324,22 @@
       hablar(bonitoDia(v[0])+' tengo libre a las '+v.slice(0,3).map(function(d){return d.hora;}).join(', ')+'. ¿Cuál prefieres?', seguirEscuchando(porVoz)); return true; }
     return false;
   }
+  /* todos los días libres (o de una semana / un mes): botones por día; al tocar uno se ven sus horas */
+  function agendaMes(porVoz,o){
+    var L=(agenda&&agenda.libres)||[], hoy=new Date(); hoy.setHours(0,0,0,0);
+    var sel=L.filter(function(d){ var p=d.fecha.split('-'), f=new Date(+p[0],+p[1]-1,+p[2]);
+      if(o&&o.mes!==undefined&&o.mes>=0) return f.getMonth()===o.mes;
+      if(o&&o.semana!==undefined){ var ini=new Date(hoy); ini.setDate(hoy.getDate()-((hoy.getDay()+6)%7)+7*o.semana); var fin=new Date(ini); fin.setDate(ini.getDate()+7); return f>=ini&&f<fin; }
+      return true; });
+    var dias=[], cuenta={}; sel.forEach(function(d){ if(!cuenta[d.fecha]){ cuenta[d.fecha]=0; dias.push(d); } cuenta[d.fecha]++; });
+    if(!dias.length){ if(o&&(o.mes!==undefined||o.semana!==undefined)){ agendaMes(porVoz,{nota:'En esas fechas todavía no hay horarios libres en línea 😔 '}); } else { mostrar('Por ahora no veo horarios libres en línea 😔 Escríbenos por WhatsApp y te buscamos un turno.', botones('',''), false); } return; }
+    var CORTO=['dom','lun','mar','mié','jue','vie','sáb'], MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    var chips=dias.map(function(d){ var p=d.fecha.split('-'), f=new Date(+p[0],+p[1]-1,+p[2]);
+      return '<button type="button" data-dia="'+d.fecha+'">'+CORTO[f.getDay()]+' '+f.getDate()+' '+MES[f.getMonth()]+' <small>· '+cuenta[d.fecha]+(cuenta[d.fecha]===1?' hora':' horas')+'</small></button>'; }).join('');
+    var tit=(o&&o.semana===0)?'esta semana':(o&&o.semana===1)?'la próxima semana':(o&&o.mes>=0&&o.mes!==undefined)?'en '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][o.mes]:'';
+    mostrar(((o&&o.nota)||'')+'📅 Estos son '+(tit?'los días libres '+tit:'todos los días con horarios libres')+' ('+dias.length+'). Toca un día para ver sus horas, o dime cuál prefieres.', '<div class="libres mes">'+chips+'</div>', true);
+    hablar(((o&&o.nota)?'En esas fechas todavía no hay horarios libres. ':'')+'Tengo '+dias.length+(dias.length===1?' día libre':' días libres')+(tit?' '+tit:'')+'. Los primeros son: '+dias.slice(0,4).map(function(d){return d.dia;}).join(', ')+'. ¿Qué día prefieres?', seguirEscuchando(porVoz));
+  }
   function agendaListo(d,porVoz){
     var s=agenda.servicio; agenda=null;
     var url='formulariocita.html?servicio='+encodeURIComponent(s[1])+'&fecha='+d.fecha+'&hora='+d.hora;
@@ -329,12 +350,12 @@
   }
   function agendaResponder(q,n,porVoz){
     if(agenda.paso==='servicio'){ var s=servicioDe(n); if(!s&&/(normal|general|ginecolog|revision|chequeo|control)/.test(n)) s=SERVICIOS[7];
-      var o0=leerDiaHora(n), tiene=o0.fecha||o0.hora||o0.dsem!==undefined||o0.dmes||o0.primera;
+      var o0=leerDiaHora(n), tiene=o0.fecha||o0.hora||o0.dsem!==undefined||o0.dmes||o0.primera||o0.todo||o0.semana!==undefined||o0.mes!==undefined;
       if(!s&&(tiene||/(otro dia|otros dias|mas dias|cualquiera|no se)/.test(n))) s=SERVICIOS[7];
-      if(s){ agenda.servicio=s; var pe=agenda.pedido||{}; ['fecha','hora','dsem','dmes','primera'].forEach(function(k){ if(o0[k]===undefined&&pe[k]!==undefined) o0[k]=pe[k]; }); agendaHoras(porVoz, o0); return true; } return false; }
+      if(s){ agenda.servicio=s; var pe=agenda.pedido||{}; ['fecha','hora','dsem','dmes','primera','todo','semana','mes'].forEach(function(k){ if(o0[k]===undefined&&pe[k]!==undefined) o0[k]=pe[k]; }); agendaHoras(porVoz, o0); return true; } return false; }
     if(agenda.paso==='hora'){ var o=leerDiaHora(n);
       if(agenda.sugerido&&/^(si|sí|ok|dale|esa|esa esta bien|perfecto|me sirve|bueno|listo)( |$)/.test(n)){ agendaListo(agenda.sugerido,porVoz); return true; }
-      if(/(otro dia|otros dias|mas dias|mas tarde|otra semana)/.test(n)){ agendaOtros(porVoz); return true; }
+      if((o.todo||o.semana!==undefined||o.mes!==undefined)&&!o.hora&&!o.fecha&&o.dsem===undefined&&!o.dmes){ agendaMes(porVoz,o); return true; }
       return agendaElegir(o,porVoz); }
     if(agenda.paso==='listo'){ if(/(otra hora|otro horario|cambiar)/.test(n)){ agenda.paso='hora'; agendaHoras(porVoz,{}); return true; } if(/^(si|continuar|listo|dale)/.test(n)){ location.href=agenda.url; return true; } }
     return false;
@@ -343,9 +364,10 @@
     var sig=dias.slice(3,7), v=[]; L.forEach(function(d){ if(sig.indexOf(d.fecha)>=0 && v.filter(function(x){return x.fecha===d.fecha;}).length<4) v.push(d); });
     if(!v.length){ mostrar('No tengo más días libres en línea por ahora. Escríbenos por WhatsApp y te ayudamos.', botones('',''), false); agenda=null; return; }
     agenda.paso='hora'; mostrar('Estos son otros días libres. ¿Cuál prefieres?', horasHTML(v), true); hablar('Te muestro otros días libres. ¿Cuál prefieres?', seguirEscuchando(porVoz)); }
-  function agendaClic(e){ var b=e.target.closest('[data-slot],[data-serv],[data-otro]'); if(!b||!burbuja.contains(b)) return; if(synth) synth.cancel();
+  function agendaClic(e){ var b=e.target.closest('[data-slot],[data-serv],[data-otro],[data-dia]'); if(!b||!burbuja.contains(b)) return; if(synth) synth.cancel();
     if(b.hasAttribute('data-serv')){ if(!agenda) agenda={}; agenda.servicio=SERVICIOS[+b.getAttribute('data-serv')]; ultima=agenda.servicio[0]; agendaHoras(false,{}); return; }
-    if(b.hasAttribute('data-otro')){ if(!agenda||!agenda.libres){ agenda={servicio:(agenda&&agenda.servicio)||SERVICIOS[7]}; agendaHoras(false,{}); return; } agendaOtros(false); return; }
+    if(b.hasAttribute('data-otro')){ if(!agenda||!agenda.libres){ agenda={servicio:(agenda&&agenda.servicio)||SERVICIOS[7]}; agendaHoras(false,{todo:true}); return; } agenda.paso='hora'; agendaMes(false,{}); return; }
+    if(b.hasAttribute('data-dia')){ if(!agenda||!agenda.libres) return; agenda.paso='hora'; ultima=b.textContent; agendaElegir({fecha:b.getAttribute('data-dia')},false); return; }
     var p=b.getAttribute('data-slot').split('|'), d=((agenda&&agenda.libres)||[]).filter(function(x){ return x.fecha===p[0]&&x.hora===p[1]; })[0]; if(d&&agenda){ ultima=bonitoDia(d)+' '+d.hora; agendaListo(d,false); } }
   burbuja.addEventListener('click', agendaClic);
   function iniciar(){
