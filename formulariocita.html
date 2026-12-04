@@ -1964,5 +1964,91 @@ async function apiGet(accion, params){
       renderHorasDisponibles();
     }
   </script>
+<script>
+/* AURA PASO 3 (04/12/2026) · bloque agregado al final: si la página llega desde Aura con
+   ?fecha=AAAA-MM-DD&hora=HH:MM, deja marcados ese día y esa hora (solo si siguen libres).
+   No cambia la reserva, la revisión de identidad ni el guardado: la paciente igual completa sus datos y toca Reservar. */
+(function(){
+  var q; try{ q=new URLSearchParams(location.search); }catch(e){ return; }
+  var fecha=(q.get('fecha')||'').trim(), hora=(q.get('hora')||'').trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^\d{2}:\d{2}$/.test(hora)) return;
+  var intentos=0, hecho=false;
+  function aviso(ok, txt){
+    var d=document.getElementById('auraAvisoMarcado'); if(!d){ d=document.createElement('div'); d.id='auraAvisoMarcado';
+      d.setAttribute('style','margin:12px 0;padding:12px 14px;border-radius:14px;font:600 14px/1.45 Montserrat,system-ui,sans-serif;');
+      var ancla=document.getElementById('numero_documento'); var caja=ancla&&ancla.closest('.card, section, fieldset, .row')||document.getElementById('citaForm');
+      if(caja&&caja.parentNode) caja.parentNode.insertBefore(d,caja); else document.body.prepend(d); }
+    d.style.background=ok?'#e9f8ef':'#fff4e5'; d.style.border='1px solid '+(ok?'#bfe3cc':'#f3d19c'); d.style.color=ok?'#1d6b3e':'#7a4b00';
+    d.innerHTML=txt; return d;
+  }
+  function bonito(f){ var p=f.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]);
+    return ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]+' '+d.getDate()+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]; }
+  function marcar(){
+    if(hecho) return; intentos++;
+    var cargando=document.getElementById('loadingSlots'), listo=typeof disponibilidad!=='undefined' && Array.isArray(disponibilidad) && disponibilidad.length && !(cargando&&cargando.classList.contains('show'));
+    if(!listo){ if(intentos<80) setTimeout(marcar,250); return; }
+    hecho=true;
+    setTimeout(function(){
+      try{
+        /* médico que tiene ese horario libre */
+        var slot=disponibilidad.filter(function(d){ return normalizarFecha(d.fecha)===fecha && formatearHoraVista(d.hora_inicio)===hora && String(d.estado||'').trim().toLowerCase()==='disponible'; })[0];
+        var selMed=document.getElementById('id_medico');
+        if(slot && selMed && selMed.value!==String(slot.id_medico||'') && [].some.call(selMed.options,function(o){return o.value===String(slot.id_medico);})){
+          selMed.value=String(slot.id_medico); if(typeof actualizarEspecialidadMedico==='function') actualizarEspecialidadMedico(); if(typeof cargarServiciosMedico==='function') cargarServiciosMedico(); }
+        var inp=document.getElementById('fecha_cita'); inp.value=fecha;
+        if(typeof sincronizarMiniDesdeInput==='function') sincronizarMiniDesdeInput();
+        if(typeof renderCalendarioDisponibilidad==='function') renderCalendarioDisponibilidad();
+        renderHorasDisponibles();
+        var lista=window.__slotsDisponibles||[], idx=-1;
+        for(var i=0;i<lista.length;i++){ if(formatearHoraVista(lista[i].hora_inicio)===hora){ idx=i; break; } }
+        if(idx>=0){ seleccionarSlot(idx);
+          var a=aviso(true,'✅ Aura dejó marcado tu horario: <b>'+bonito(fecha)+' a las '+hora+'</b>.<br>Solo completa tus datos y toca <b>Reservar cita</b>.');
+          setTimeout(function(){ var c=document.getElementById('numero_documento'); (a||c).scrollIntoView({behavior:'smooth',block:'center'}); },350);
+        } else {
+          aviso(false,'⚠️ El horario '+bonito(fecha)+' a las '+hora+' ya no está libre. Elige otra hora en el calendario.');
+        }
+      }catch(e){ console.warn('Aura no pudo marcar el horario', e); }
+    },450);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',marcar); else marcar();
+})();
+</script>
+<script>
+/* AURA DATOS DICTADOS (04/12/2026) · bloque agregado al final: si la paciente le dictó sus datos a Aura
+   en esta misma pestaña, se llenan cédula, WhatsApp, nombres y apellidos. Los datos estaban solo en este celular
+   (sessionStorage) y se borran al usarlos. No cambia validaciones, revisión de identidad ni guardado. */
+(function(){
+  var d=null; try{ d=JSON.parse(sessionStorage.getItem('auraDatosCita')||'null'); sessionStorage.removeItem('auraDatosCita'); }catch(e){ d=null; }
+  if(!d || (Date.now()-Number(d.t||0))>30*60*1000) return;
+  function poner(id,v){ var el=document.getElementById(id); if(!el||!v||el.value) return; el.value=v; try{ el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} }
+  function llenar(){
+    poner('numero_documento', String(d.cedula||'').replace(/\D/g,'').slice(0,10));
+    poner('whatsapp', String(d.cel||'').replace(/\D/g,'').slice(0,10));
+    poner('nombres', d.nombres); poner('apellidos', d.apellidos); poner('email', d.email);
+    var a=document.getElementById('auraAvisoMarcado');
+    var extra='<br>👤 También dejé llenos tus datos. <b>Revísalos</b> antes de tocar «Reservar cita».';
+    if(a){ if(a.innerHTML.indexOf('dejé llenos')<0) a.innerHTML+=extra; }
+    else { var x=document.createElement('div'); x.setAttribute('style','margin:12px 0;padding:12px 14px;border-radius:14px;background:#e9f8ef;border:1px solid #bfe3cc;color:#1d6b3e;font:600 14px/1.45 Montserrat,system-ui,sans-serif'); x.innerHTML='✅ Aura dejó llenos tus datos. <b>Revísalos</b> antes de tocar «Reservar cita».';
+      var c=document.getElementById('numero_documento'); var caja=c&&c.closest('.card, section, fieldset, .row'); if(caja&&caja.parentNode) caja.parentNode.insertBefore(x,caja); }
+  }
+  /* se llena después de que el formulario cargó y marcó el horario */
+  var n=0; (function esperar(){ var cargando=document.getElementById('loadingSlots'); if((cargando&&cargando.classList.contains('show'))||(typeof disponibilidad!=='undefined'&&!disponibilidad.length&&n<60)){ n++; return setTimeout(esperar,250); } setTimeout(llenar,900); })();
+})();
+</script>
+<script>
+/* NOMBRES EN MAYÚSCULAS (04/12/2026) · bloque agregado al final: nombres y apellidos se escriben y se
+   envían en MAYÚSCULAS, como se manejan en el ERP. No cambia validaciones, cédula, horario ni guardado. */
+(function(){
+  ['nombres','apellidos'].forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    el.style.textTransform='uppercase'; el.setAttribute('autocapitalize','characters');
+    function subir(){ var a=el.selectionStart, b=el.selectionEnd, up=el.value.toLocaleUpperCase('es'); if(up!==el.value){ el.value=up; try{ el.setSelectionRange(a,b); }catch(e){} } }
+    el.addEventListener('input',subir); el.addEventListener('change',subir); el.addEventListener('blur',subir); subir();
+  });
+  /* por si se llenan solos (Aura o autocompletar del celular) */
+  var form=document.getElementById('citaForm');
+  if(form) form.addEventListener('submit',function(){ ['nombres','apellidos'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=el.value.replace(/\s+/g,' ').trim().toLocaleUpperCase('es'); }); },true);
+})();
+</script>
 </body>
 </html>

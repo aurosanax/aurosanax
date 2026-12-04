@@ -33,6 +33,7 @@
       if (/ no .*(muebe|muba|mobi|patea)/.test(t) && /bebe/.test(t)) return true;
       if (/(sangr|emorag)/.test(t) && /(mucho|abundante|fuerte|coagulo|chorro)/.test(t)) return true;
       if (/embaras/.test(t) && /(bision borosa|dolor de cabesa fuerte|conbulsion)/.test(t)) return true;
+      if (/(embaras|encinta|gestasion)/.test(t) && /(sangr|emorag)/.test(t)) return true; /* cualquier sangrado en el embarazo se evalua de inmediato */
       return false;
     }
     // índice y pesos (palabras raras pesan más)
