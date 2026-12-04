@@ -4,7 +4,7 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='26';
+  var V='27';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -47,6 +47,7 @@
    +'#auraBurbuja .cajaD .cuenta{display:flex;flex-direction:column;align-items:center;gap:2px}#auraBurbuja .cajaD .pts{letter-spacing:3px;font-size:13px}#auraBurbuja .cajaD .pts b{color:#7d1f4c}#auraBurbuja .cajaD .pts i{font-style:normal;color:#e3d6dc}'
    +'#auraBurbuja #auraMail{font:600 15px Montserrat,system-ui,sans-serif;text-transform:none}#auraBurbuja .sugMail{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}#auraBurbuja .sugMail button{border:1px solid #e7c98f;background:#fff;border-radius:999px;padding:6px 10px;font:600 12px Montserrat,system-ui,sans-serif;color:#7d1f4c;cursor:pointer}#auraBurbuja .sugMail button:first-child{background:#a82f68;color:#fff;border-color:#a82f68}'
    +'#auraBurbuja .cajaD.nom input{text-transform:uppercase}#auraBurbuja .cajaD.nom input::placeholder{text-transform:none}'
+   +'#auraOido{position:fixed;right:24px;bottom:236px;z-index:10001;width:52px;height:52px;border:0;border-radius:50%;background:transparent;display:none;box-shadow:0 6px 16px rgba(168,47,104,.4)}@media(min-width:961px){#auraOido{bottom:200px;right:32px}}#auraOido.llama{animation:auraLlama 1s ease-in-out infinite}#auraOido.pista{animation:auraLlama .45s ease-in-out 4}'
    +'#auraBurbuja.urgente{border-color:#f3b3b3;background:#fff6f6}'
    +'#auraMic{position:fixed;right:24px;bottom:236px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;font-size:22px;cursor:pointer;color:#fff;background:radial-gradient(circle at 35% 30%,#c83d82,#7d1f4c);box-shadow:0 6px 16px rgba(168,47,104,.4),0 0 0 3px #fff,0 0 0 5px #c9a24f}'
    +'@media(min-width:961px){#auraMic{bottom:200px;right:32px}}'
@@ -142,14 +143,14 @@
 
   /* ---------- voz ---------- */
   var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  var VOZ_IOS=/vozios=1/.test(location.search); /* en iPhone la voz hablada cancela el micrófono: apagada salvo ?vozios=1 */
+  var VOZ_IOS=!/vozios=0/.test(location.search); /* en iPhone la voz hablada cancela el micrófono: apagada salvo ?vozios=1 */
   var synth=window.speechSynthesis, voz=null;
   if(IOS&&!VOZ_IOS) synth=null; /* iPhone: no tocar la voz para no cancelar el micrófono */
   function elegirVoz(){ var vs=synth?synth.getVoices():[]; voz=vs.find(function(v){return /es[-_](EC|US|MX|419|CO)/i.test(v.lang)&&/female|mujer|paulina|helena|sabina|monica|google español de estados/i.test(v.name);})||vs.find(function(v){return /es[-_](EC|US|MX|419|CO)/i.test(v.lang);})||vs.find(function(v){return /^es/i.test(v.lang);})||null; }
   if(synth){ elegirVoz(); synth.onvoiceschanged=elegirVoz; }
   var vig=null;
   function hablando(si){ [document.getElementById('auraCara'),btn].forEach(function(c){ c&&c.classList.toggle('aura-habla',si); }); }
-  function callarMic(){ if(oyendo){ try{ rec.abort(); }catch(_){ try{ rec.stop(); }catch(__){} } oyendo=false; micB.classList.remove('oye'); btn.classList.remove('aura-oye'); } }
+  function callarMic(){ if(IOS){ oyendo=false; return; } if(oyendo){ try{ rec.abort(); }catch(_){ try{ rec.stop(); }catch(__){} } oyendo=false; micB.classList.remove('oye'); btn.classList.remove('aura-oye'); } }
   function hablar(t,luego){
     callarMic(); ultimaVoz=String(t||'');
     if(IOS&&!VOZ_IOS){ hablando(true); dep('(voz apagada en iPhone)'); setTimeout(function(){ hablando(false); if(luego) luego(); },900); return; }
@@ -192,12 +193,12 @@
         return; }
       pausa(e.error==='not-allowed'||e.error==='service-not-allowed'?(IOS?'🔒 Permite el micrófono y activa Siri (Configuración › Siri), o escríbeme':'🔒 Necesito permiso del micrófono'):'⚠️ El micrófono falló ('+e.error+'). Toca «Hablar» otra vez o escríbeme'); };
   }
-  if(RS) armarRec();
-  var estAct=['','']; function estHTML(){ var c=estAct[0], t=estAct[1]||'🎤 Aura'; return esc(t)+(c==='pausa'&&rec?'<button type="button" data-continuar>🎤 Hablar</button>':''); }
+  if(RS){ if(IOS) rec={ios:true,start:function(){},stop:function(){},abort:function(){}}; else armarRec(); }
+  var estAct=['','']; function estHTML(){ var c=estAct[0], t=estAct[1]||'🎤 Aura'; return esc(t)+(c==='pausa'&&rec&&!IOS?'<button type="button" data-continuar>🎤 Hablar</button>':''); }
   function estado(cls,txt){ estAct=[cls||'',txt]; var e=burbuja.querySelector('.est'); if(e){ e.className='est '+estAct[0]; e.innerHTML=estHTML(); } }
-  function escucharAuto(){ if(IOS){ conversando=false; pausa('🎤 Toca «Hablar» cuando quieras decirme algo'); return; } escuchar(); }
+  function escucharAuto(){ if(IOS){ conversando=false; pausa('🎤 Toca el botón redondo 🎤 para responderme'); return; } escuchar(); }
   function arrancar(){ if(IOS) armarRec(); rec.start(); }
-  function escuchar(){ if(!rec) return; if(oyendo&&!IOS) return;
+  function escuchar(){ if(IOS){ pistaMicIOS(); return; } if(!rec) return; if(oyendo&&!IOS) return;
     if(!IOS&&synth&&synth.speaking){ synth.cancel(); hablando(false); }
     try{ arrancar(); dep('pidiendo micrófono'); }catch(e1){ dep('no arrancó: '+e1.message); try{ armarRec(); rec.start(); }catch(e2){ dep('tampoco: '+e2.message); oyendo=false; pausa('⚠️ No pude abrir el micrófono. Toca «Hablar» otra vez o escríbeme'); return; } }
     try{ oyendo=true; micB.classList.remove('llama'); var av=burbuja.querySelector('.pausaAv'); if(av) av.remove(); micB.classList.add('oye'); micB.classList.remove('pausa'); btn.classList.add('aura-oye'); estado('oye','🟢 Te escucho… habla'); }catch(e){} }
@@ -208,6 +209,24 @@
     av.innerHTML='📱 En este iPhone el micrófono de la página no funciona bien. <b>Usa el dictado del teclado</b>, que sí aguanta pausas:<br>1️⃣ Toca el botón de abajo<br>2️⃣ En el teclado toca el <b>🎙️ micrófono</b> y habla<br>3️⃣ Toca <b>➤ enviar</b><button type="button" data-teclado-ios>⌨️🎙️ Dictar con el teclado</button>';
     av.scrollIntoView({block:'nearest'}); }
   burbuja.addEventListener('click',function(e){ if(e.target.closest('[data-teclado-ios]')){ var c=campoEscribir(); if(c){ c.focus(); try{ c.scrollIntoView({block:'center'}); }catch(_){} } } });
+  /* ===== iPhone: el micrófono es una mini página (aura-oido.html) que se vuelve a cargar después de cada frase.
+     Safari solo escucha bien el primer dictado de cada página (WebKit bug 321436). ===== */
+  var oido=null, altIOS=[];
+  function recargarOido(){ if(!oido) return; oido.src='aura-oido.html?v='+V+'&lang=es-MX&t='+Date.now(); }
+  function ponerOido(){ if(!IOS||!RS||oido) return; oido=document.createElement('iframe'); oido.id='auraOido'; oido.title='Micrófono de Aura'; oido.setAttribute('allow','microphone'); oido.setAttribute('scrolling','no'); document.body.appendChild(oido); recargarOido();
+    var sync=function(){ oido.style.display=micB.classList.contains('visible')?'block':'none'; oido.classList.toggle('llama',micB.classList.contains('llama')); };
+    new MutationObserver(sync).observe(micB,{attributes:true,attributeFilter:['class']}); sync(); }
+  function pistaMicIOS(){ if(!oido) return; oido.classList.remove('pista'); void oido.offsetWidth; oido.classList.add('pista'); estado('pausa','👉 Toca el botón redondo 🎤 y habla'); }
+  window.addEventListener('message',function(e){ var d=e.data||{}; if(d.aura!=='oido'||e.origin!==location.origin) return; dep('oído: '+d.tipo+(d.texto?' «'+String(d.texto).slice(-30)+'»':'')+(d.error?' '+d.error:'')+(d.motivo?' '+d.motivo:''));
+    if(d.tipo==='pidiendo'||d.tipo==='inicio'){ if(synth&&synth.speaking){ synth.cancel(); hablando(false); } conversando=true; oyendo=true; ultParcial=''; micB.classList.remove('llama','pausa'); var av=burbuja.querySelector('.pausaAv'); if(av) av.remove(); if(d.tipo==='inicio') estado('oye','🟢 Te escucho… habla'); return; }
+    if(d.tipo==='parcial'||d.tipo==='casi'){ altIOS=d.alternativas||[d.texto];
+      if(typeof agenda!=='undefined'&&agenda&&agenda.paso==='datos'&&(agenda.dpaso==='cedula'||agenda.dpaso==='cel')&&!(agenda.datos&&agenda.datos.conf)){ var dg=((agenda.datos&&agenda.datos.buf)||'')+aDigitos(d.texto); estado('oye','🟢 Oigo: '+(dg||'…')+'  ('+Math.min(dg.length,10)+' de 10)'); var pt=burbuja.querySelector('#auraPts'); if(pt) pt.innerHTML=puntos(Math.min(dg.length,10)); }
+      else estado('oye','🟢 «'+String(d.texto).slice(-30)+'»'); return; }
+    if(d.tipo==='final'){ oyendo=false; recargarOido(); var r=(altIOS.length?altIOS:[d.texto]).map(function(t){ return {transcript:t}; }); if(r[0].transcript!==d.texto) r.unshift({transcript:d.texto}); altIOS=[]; preguntar(mejorAlternativa(r),true); return; }
+    if(d.tipo==='nada'){ oyendo=false; recargarOido(); conversando=false;
+      if(/not-allowed|service-not-allowed/.test(d.motivo)) pausa('🔒 Permite el micrófono y activa Siri (Configuración › Siri), o escríbeme');
+      else pausa('🎤 No alcancé a escucharte. Toca el botón redondo 🎤 y habla enseguida'); return; }
+    if(d.tipo==='sin'){ avisoTeclado(); } });
   function pendiente(){ if(typeof agenda==='undefined'||!agenda||!agenda.paso) return '';
     if(agenda.paso==='datos'){ var b=(agenda.datos&&agenda.datos.buf)||''; return agenda.dpaso==='correo'?'tu correo':agenda.dpaso==='cedula'?'tu cédula'+(b?' (llevas '+b.length+' de 10)':''):agenda.dpaso==='cel'?'tu celular'+(b?' (llevas '+b.length+' de 10)':''):'tu nombre completo'; }
     return agenda.paso==='servicio'?'el servicio':agenda.paso==='hora'?'el día y la hora':''; }
@@ -651,10 +670,10 @@
     clearInterval(rotar); globo.style.display='none';
     micB.classList.add('visible'); motor();
     if(!rec){ mostrar('Para hablar conmigo abre esta web en Chrome o Safari. Mientras tanto, toca «Ver más» y escríbeme tu pregunta.', '<button type="button" data-mas>➕ Ver más</button>', true); estado('pausa','Sin micrófono en este navegador'); return; }
-    var txtHola=IOS?'¡Hola! Soy Aura 🌸\n\n📱 En iPhone te respondo por escrito. Toca el botón 🎤 «Hablar» cada vez que quieras hablarme, o escríbeme abajo.\n✕ Para terminar di «Gracias Aura, nada más».':'¡Hola! Soy Aura 🌸 Ya te estoy escuchando: hazme tu pregunta.\n\n🟢 Cuando el botón esté verde, habla.\n✕ Para terminar di «Gracias Aura, nada más».';
+    var txtHola=IOS?'¡Hola! Soy Aura 🌸\n\n📱 En iPhone: toca el botón redondo 🎤 (junto a mí) cada vez que quieras hablarme, o escríbeme abajo.\n✕ Para terminar di «Gracias Aura, nada más».':'¡Hola! Soy Aura 🌸 Ya te estoy escuchando: hazme tu pregunta.\n\n🟢 Cuando el botón esté verde, habla.\n✕ Para terminar di «Gracias Aura, nada más».';
     var hola=function(){ mostrar(txtHola, null, true, false, sugerir(null)); };
     hola(); motor().then(function(){ if(!ultima) hola(); });
-    if(IOS){ conversando=false; hablar('¡Hola! Soy Aura. Toca el botón Hablar cuando quieras hablarme, o escríbeme.', function(){ pausa('🎤 Toca «Hablar» para hablarme'); }); return; }
+    if(IOS){ conversando=false; hablar('¡Hola! Soy Aura. Toca el botón redondo del micrófono cuando quieras hablarme.', function(){ pausa('🎤 Toca el botón redondo 🎤 para hablarme'); }); return; }
     conversando=true; hablar('¡Hola! Soy Aura. Ya te estoy escuchando, hazme tu pregunta.', function(){ escuchar(); });
   }
   function terminar(conVoz){
@@ -681,7 +700,7 @@
   micB.onclick=function(){ if(IOS&&tecladoIOS){ var c=campoEscribir(); if(c) c.focus(); avisoTeclado(); return; } reintento=0; if(oyendo){ conversando=false; try{rec.stop();}catch(_){} pausa('⏸️ Pausaste · toca 🎤'); } else { if(synth) synth.cancel(); conversando=true; escuchar(); } };
   globo.onclick=function(e){ if(e.target.classList.contains('x')){ clearInterval(rotar); globo.style.display='none'; return; } iniciar(); };
 
-  function poner(){ [globo,burbuja,estadoB,micB,btn,panel].forEach(function(x){ document.body.appendChild(x); }); }
+  function poner(){ [globo,burbuja,estadoB,micB,btn,panel].forEach(function(x){ document.body.appendChild(x); }); ponerOido(); }
   if(document.body) poner(); else document.addEventListener('DOMContentLoaded',poner);
   window.__auraPrueba={preguntar:preguntar, iniciar:iniciar, ultimaVoz:function(){ return ultimaVoz; }, silencio:function(){ conversando=false; pausa(null,true); }};
 })();

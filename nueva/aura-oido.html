@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Aura · micrófono</title>
+<style>
+html,body{margin:0;padding:0;background:transparent;overflow:hidden;width:100%;height:100%}
+button{width:100%;height:100%;border:0;border-radius:50%;padding:0;font-size:24px;line-height:1;cursor:pointer;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#c83d82,#7d1f4c);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #c9a24f;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button.oye{background:radial-gradient(circle at 35% 30%,#34c172,#1d7a46);animation:p 1.2s infinite}
+@keyframes p{0%{transform:scale(1)}50%{transform:scale(.92)}100%{transform:scale(1)}}
+</style></head><body>
+<button id="m" type="button" aria-label="Hablar con Aura">🎤</button>
+<script>
+/* AUROSANAX · Aura · MICRÓFONO DEL iPHONE (04/12/2026) · BORRADOR
+   Safari en iPhone solo escucha bien el PRIMER dictado después de cargar una página (WebKit bug 321436).
+   Por eso el micrófono vive en esta mini página: después de cada frase la página principal la vuelve a cargar.
+   Solo escucha y envía el texto a Aura (postMessage a la misma web). No guarda nada. */
+(function(){
+  var RS=window.SpeechRecognition||window.webkitSpeechRecognition, b=document.getElementById('m');
+  var q=new URLSearchParams(location.search), lang=q.get('lang')||'es-MX';
+  function enviar(o){ try{ parent.postMessage(Object.assign({aura:'oido'},o), location.origin); }catch(e){} }
+  if(!RS){ enviar({tipo:'sin'}); }
+  var rec=null, activo=false, hecho=false, ult='', tCambio=0, tIni=0, vig=null;
+  function terminar(texto,motivo){ if(hecho) return; hecho=true; clearInterval(vig); b.classList.remove('oye');
+    try{ rec&&rec.abort(); }catch(e){}
+    if(texto) enviar({tipo:'final', texto:texto}); else enviar({tipo:'nada', motivo:motivo||''}); }
+  b.addEventListener('click',function(){
+    if(!RS) return;
+    if(activo){ terminar(ult,'tocado'); return; }
+    activo=true; hecho=false; ult=''; tCambio=0;
+    rec=new RS(); rec.lang=lang; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=3;
+    rec.onstart=function(){ b.classList.add('oye'); tIni=Date.now(); enviar({tipo:'inicio'});
+      /* Safari a veces no marca «final»: si el texto no cambia en 1,2 s (o 10 s hablando), se cierra */
+      vig=setInterval(function(){ var t=Date.now(); if(ult&&(t-tCambio>1200||t-tIni>12000)) terminar(ult); else if(!ult&&t-tIni>8000) terminar('','silencio'); },250); };
+    rec.onresult=function(e){ var r=e.results[e.results.length-1], alt=[];
+      for(var i=0;i<r.length;i++) alt.push(r[i].transcript);
+      var t=alt[0]; if(t!==ult){ ult=t; tCambio=Date.now(); }
+      enviar({tipo:r.isFinal?'casi':'parcial', texto:t, alternativas:alt});
+      if(r.isFinal) terminar(t); };
+    rec.onerror=function(e){ enviar({tipo:'error', error:e.error}); if(ult) terminar(ult); else terminar('',e.error); };
+    rec.onend=function(){ if(ult) terminar(ult); else terminar('','fin'); };
+    try{ rec.start(); enviar({tipo:'pidiendo'}); }catch(e){ enviar({tipo:'error', error:'start: '+e.message}); terminar('','start'); }
+  });
+  enviar({tipo:'listo'});
+})();
+</script>
+</body></html>
