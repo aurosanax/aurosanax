@@ -19,6 +19,7 @@
    +'#auraBurbuja .yo{font-size:12px;color:#a82f68;margin:0 18px 6px 0;font-style:italic}'
    +'#auraBurbuja .guia{font-size:12px;color:#6f6268;background:#fff7fb;border-radius:10px;padding:6px 8px;margin-top:8px}'
    +'#auraBurbuja .acc{display:flex;flex-wrap:wrap;gap:6px}'
+   +'#auraBurbuja .sino{display:flex;gap:8px;width:100%;margin:2px 0 6px}#auraBurbuja .acc .sino button{flex:1 1 0;min-height:52px;border-radius:16px;font:800 17px Montserrat,system-ui,sans-serif;padding:10px 6px}#auraBurbuja .acc .sino .si{background:linear-gradient(135deg,#1d7a46,#34c172);border:0;color:#fff;box-shadow:0 4px 12px rgba(29,122,70,.3)}#auraBurbuja .acc .sino .no{background:#fff;border:2px solid #d9a8c1;color:#7d1f4c}'
    +'#auraBurbuja .acc a,#auraBurbuja .acc button{font:600 12px Montserrat,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:6px 10px;cursor:pointer;border:1px solid #f2d4e3;background:#fff;color:#7d1f4c}'
    +'#auraBurbuja .acc button.p,#auraBurbuja .acc .p{background:#a82f68;color:#fff;border-color:#a82f68}'
    +'#auraBurbuja .acc .w{color:#1d7a46;border-color:#bfe3cc}'
@@ -150,7 +151,7 @@
   if(synth){ elegirVoz(); synth.onvoiceschanged=elegirVoz; }
   var vig=null;
   function hablando(si){ [document.getElementById('auraCara'),btn].forEach(function(c){ c&&c.classList.toggle('aura-habla',si); }); }
-  function callarMic(){ if(IOS){ oyendo=false; return; } if(oyendo){ try{ rec.abort(); }catch(_){ try{ rec.stop(); }catch(__){} } oyendo=false; micB.classList.remove('oye'); btn.classList.remove('aura-oye'); } }
+  function callarMic(){ if(IOS){ oyendo=false; return; } if(oyendo){ cortePropio=true; try{ rec.abort(); }catch(_){ try{ rec.stop(); }catch(__){} } oyendo=false; micB.classList.remove('oye'); btn.classList.remove('aura-oye'); } }
   function hablar(t,luego){
     callarMic(); ultimaVoz=String(t||'');
     if(IOS&&iosOcupado){ dep('voz en espera (sesión abierta)'); vozPendiente=[t,luego]; return; }
@@ -168,12 +169,17 @@
   function dep(m){ if(!DEP) return; if(!depBox){ depBox=document.createElement('div'); depBox.setAttribute('style','position:fixed;left:6px;top:40px;z-index:100000;max-width:62vw;max-height:40vh;overflow:auto;background:rgba(20,16,18,.88);color:#c8f5d6;font:11px/1.35 ui-monospace,Menlo,monospace;padding:6px 8px;border-radius:10px;white-space:pre-wrap;pointer-events:none'); document.body.appendChild(depBox); } depBox.textContent+=(new Date().toTimeString().slice(3,8))+' '+m+'\n'; depBox.scrollTop=1e9; }
   var abortPropio=false, iosFallos=0, tecladoIOS=false;
   var tFinIOS=null, yaFinal=false, vigIOS=null, ultParcial='', tCambio=0, tVoz=0, recLang=IOS?'es-MX':'es-EC';
+  var sesSil=0, cortePropio=false;
+  /* voz baja (Android): Aura avisa una vez «acércate un poco» y vuelve a escuchar, así espera más antes de apagar */
+  function avisoBajo(conVoz){ var m='🔉 No te escuché bien. Acércate un poco al teléfono y vuelve a decirme'+(pendiente()?' '+pendiente():'')+'.';
+    if(conVoz){ hablar('No te escuché bien. Acércate un poco al teléfono y vuelve a decirme.', function(){ if(conversando) setTimeout(function(){ if(conversando&&!oyendo){ escuchar(); estado('oye','🔉 Te escucho… acércate un poco al teléfono'); } },300); }); estado('habla',m); return; }
+    setTimeout(function(){ if(conversando&&!oyendo){ escuchar(); estado('oye','🔉 Sigo escuchando… acércate un poco al teléfono'); } },250); }
   function armarRec(){ if(rec){ var viejo=rec; try{ viejo.onend=viejo.onresult=viejo.onerror=viejo.onstart=null; if(oyendo) viejo.abort(); }catch(_){} }
     var yo=rec=new RS(); rec.lang=recLang; rec.interimResults=true; rec.continuous=false;
     rec.maxAlternatives=5; dep('micrófono nuevo ('+recLang+')'); abortPropio=false;
     ['abort','stop'].forEach(function(m){ var orig=rec[m].bind(rec); rec[m]=function(){ abortPropio=true; var st=String((new Error()).stack||'').split('\n').slice(1,3).map(function(x){ return x.replace(/@.*|\s+at\s+|\(.*\)/g,'').trim(); }).join('<'); dep('⚠ '+m+' pedido por Aura: '+st); return orig(); }; });
     function cerrarFrase(t){ clearInterval(vigIOS); vigIOS=null; if(yaFinal||!t) return; yaFinal=true; try{ rec.abort(); }catch(_){ try{ rec.stop(); }catch(__){} } oyendo=false; preguntar(t,true); }
-    rec.onstart=function(){ if(yo!==rec) return; dep('▶ escuchando'); yaFinal=false; ultParcial=''; tCambio=0; tVoz=0;
+    rec.onstart=function(){ if(yo!==rec) return; cortePropio=false; dep('▶ escuchando'); yaFinal=false; ultParcial=''; tCambio=0; tVoz=0;
       /* iPhone: Safari a veces nunca marca la frase como «final» y repite el mismo texto sin parar.
          Si el texto no cambia en 1,2 s (o pasan 10 s hablando), se da por terminada la frase. */
       if(IOS){ clearInterval(vigIOS); vigIOS=setInterval(function(){ if(!ultParcial||yaFinal) return; var ahora=Date.now(); if(ahora-tCambio>1200||ahora-tVoz>10000) cerrarFrase(ultParcial); },250); } };
@@ -183,11 +189,15 @@
       if(r.isFinal){ clearInterval(vigIOS); yaFinal=true; }
       if(typeof agenda!=='undefined'&&agenda&&agenda.paso==='datos'&&(agenda.dpaso==='cedula'||agenda.dpaso==='cel')&&!(agenda.datos&&agenda.datos.conf)){ var dg=((agenda.datos&&agenda.datos.buf)||'')+aDigitos(r[0].transcript); estado('oye','🟢 Oigo: '+(dg||'…')+'  ('+Math.min(dg.length,10)+' de 10)'); var pt=burbuja.querySelector('#auraPts'); if(pt) pt.innerHTML=puntos(Math.min(dg.length,10)); }
       else estado('oye','🟢 «'+r[0].transcript.slice(-30)+'»'); if(r.isFinal){ try{rec.stop();}catch(_){} preguntar(mejorAlternativa(r),true); } };
-    rec.onend=function(){ if(yo!==rec) return; dep('■ fin'); if(IOS&&!yaFinal&&ultParcial){ cerrarFrase(ultParcial); return; } clearInterval(vigIOS); oyendo=false; micB.classList.remove('oye'); btn.classList.remove('aura-oye');
-      if(conversando && !oyo && !(synth&&synth.speaking)){ if(!IOS && pendiente() && reintento<((typeof agenda!=='undefined'&&agenda&&agenda.paso==='datos')?3:1)){ reintento++; setTimeout(function(){ if(conversando&&!oyendo) escuchar(); },250); oyo=false; return; } conversando=false; pausa(null,true); }
+    rec.onend=function(){ if(yo!==rec) return; sesSil++; dep('■ fin'); if(IOS&&!yaFinal&&ultParcial){ cerrarFrase(ultParcial); return; } clearInterval(vigIOS); oyendo=false; micB.classList.remove('oye'); btn.classList.remove('aura-oye');
+      if(conversando && !oyo && !cortePropio && !(synth&&synth.speaking)){ var tope=!pendiente()?1:(typeof agenda!=='undefined'&&agenda&&agenda.paso==='datos')?3:2;
+        if(!IOS && reintento<tope){ reintento++; oyo=false; avisoBajo(reintento===1); return; } conversando=false; pausa(null,true); }
       if(oyo) reintento=0; oyo=false;
       setTimeout(function(){ if(!oyendo && !(synth&&synth.speaking) && burbuja.classList.contains('abierta') && estAct[0]==='oye'){ var pe=pendiente(); estado('pausa', pe?'🎤 Micrófono apagado · toca «Hablar» y dime '+pe:'🎤 Micrófono apagado · toca «Hablar» para seguir'); micB.classList.add('pausa','llama'); } },700); };
-    rec.onerror=function(e){ if(yo!==rec) return; dep('✖ error: '+e.error); clearTimeout(tFinIOS); clearInterval(vigIOS); oyendo=false; if(e.error==='language-not-supported'&&recLang!=='es-US'){ recLang=recLang==='es-EC'?'es-MX':'es-US'; } conversando=false;
+    rec.onerror=function(e){ if(yo!==rec) return; dep('✖ error: '+e.error); clearTimeout(tFinIOS); clearInterval(vigIOS); oyendo=false; if(e.error==='language-not-supported'&&recLang!=='es-US'){ recLang=recLang==='es-EC'?'es-MX':'es-US'; }
+      /* silencio o voz muy baja: no se apaga de una vez; el «fin» decide si vuelve a escuchar */
+      if(e.error==='no-speech'&&!IOS&&conversando){ var ses=++sesSil; setTimeout(function(){ if(ses===sesSil&&conversando&&!oyendo&&yo===rec) yo.onend&&yo.onend(); },900); return; }
+      conversando=false;
       if(e.error==='no-speech'){ pausa(null,true); return; }
       if(e.error==='aborted'){ if(IOS&&ultParcial&&!yaFinal){ cerrarFrase(ultParcial); return; }
         if(IOS&&!abortPropio&&!ultParcial){ iosFallos++; tecladoIOS=true; dep('el iPhone cerró el micrófono solo → dictado del teclado'); avisoTeclado(); }
@@ -262,7 +272,7 @@
     r.onerror=function(e){ dep('✖ '+e.error); if(/not-allowed|service-not-allowed/.test(e.error)){ procesado=true; pausa('🔒 Permite el micrófono y activa Siri (Configuración › Siri), o escríbeme'); } };
     r.onend=function(){ clearInterval(vig); dep('■ terminó solo'); iosOcupado=false; oyendo=false; micB.classList.remove('oye'); btn.classList.remove('aura-oye');
       if(!procesado&&ult) procesar(ult,altsUlt);
-      else if(!procesado&&!oyoAlgo){ iosAutoFallo++; conversando=false; pausa('🎤 No alcancé a escucharte. Toca 🎤 y habla enseguida, o escríbeme'); }
+      else if(!procesado&&!oyoAlgo){ iosAutoFallo++; conversando=false; pausa('🔉 No te escuché bien. Acércate un poco al teléfono, toca 🎤 y habla enseguida, o escríbeme'); }
       if(vozPendiente){ var v=vozPendiente; vozPendiente=null; setTimeout(function(){ hablar(v[0],v[1]); },150); }
       if(iosEsperando){ iosEsperando=false; setTimeout(escucharIOS,300); } };
     try{ r.start(); dep('pidiendo micrófono (iPhone)'); }catch(e){ dep('start falló: '+e.message); iosOcupado=false; pausa('⚠️ No pude abrir el micrófono. Toca 🎤 otra vez o escríbeme'); }
@@ -276,7 +286,7 @@
     if(!pend && avisoPausa) return; avisoPausa=true;
     micB.classList.add('llama');
     var av=burbuja.querySelector('.pausaAv'); if(!av){ av=document.createElement('div'); av.className='pausaAv'; var f=burbuja.querySelector('form.esc'); if(f) burbuja.insertBefore(av,f); else burbuja.appendChild(av); }
-    av.innerHTML='⏸️ Se apagó el micrófono por el silencio. <b>No pierdes nada</b>: '+(pend?'toca 🎤 y dime <b>'+esc(pend)+'</b>.':'toca 🎤 para seguir conversando.')+'<button type="button" data-continuar>🎤 Continuar</button>';
+    av.innerHTML='🔉 No te escuché bien. <b>Acércate un poco al teléfono</b> y habla con voz normal. No pierdes nada: '+(pend?'toca 🎤 y dime <b>'+esc(pend)+'</b>.':'toca 🎤 para seguir conversando.')+'<button type="button" data-continuar>🎤 Continuar</button>';
     av.scrollIntoView({block:'nearest'}); }
 
   /* ---------- burbuja ---------- */
@@ -442,6 +452,12 @@
               : '<i class="'+(f<hoyI?'pas':'no')+(f===hoyI?' hoy':'')+'">'+dd+'</i>'; }
       return '<div class="cmes"><div class="ctit">'+MESES[m]+' '+y+'</div><div class="cgrid"><b>L</b><b>M</b><b>M</b><b>J</b><b>V</b><b>S</b><b>D</b>'+h+'</div></div>'; }).join('')
       +'<div class="cley"><span class="p1"></span> con horarios libres (el número = horas) <span class="p2"></span> sin horarios</div></div>'; }
+  /* «sí» y «no» como los dice la gente (y como los escribe el reconocedor: c, ci, así, chi…) */
+  function limpiaSN(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
+  var RE_SI=/^(s+i+|c+i*|sip|sipi|chi|asi|asi es|aja+|claro|correct[oa]|exact[oa]|dale|ok|okey|okay|oki|okis|vale|de una|por supuesto|afirmativo|perfecto|bueno|listo|eso|eso es|esa|me sirve|esta bien|esa esta bien|asi esta bien|si señora|si senora)( |$)/;
+  function esNo(t){ var n=limpiaSN(t); return /^(no|nop|nope|nel|nada|negativo)( |$)/.test(n)||/(esta mal|incorrect|equivoc|corrig|cambi|error)/.test(n); }
+  function esSi(t){ var n=limpiaSN(t); if(!n||esNo(n)||/\b(no|otr[oa]s?|pero|mejor)\b/.test(n)) return false; return RE_SI.test(n); }
+  function sinoHTML(si,no,aSi,aNo){ return '<div class="sino"><button type="button" class="si" '+aSi+'>✅ '+si+'</button><button type="button" class="no" '+aNo+'>❌ '+no+'</button></div>'; }
   function seguirEscuchando(porVoz){ return function(){ if(conversando&&porVoz) setTimeout(escucharAuto,400); else { var pe=pendiente(); pausa(pe?'🎤 Micrófono apagado · toca «Hablar» y dime '+pe:'🎤 Micrófono apagado · toca «Hablar» o una opción'); } }; }
   function agendaInicio(n,porVoz,horario){
     var s=servicioDe(n); agenda={paso:'servicio', servicio:s, pedido:leerDiaHora(n)};
@@ -478,8 +494,9 @@
       cerca=cerca.slice().sort(function(a,b){ return Math.abs(+a.hora.slice(0,2)*60+(+a.hora.slice(3))-ref)-Math.abs(+b.hora.slice(0,2)*60+(+b.hora.slice(3))-ref); }).slice(0,3)
         .sort(function(a,b){ return (a.fecha+a.hora).localeCompare(b.fecha+b.hora); });
       var pidioDia=delDia!==L, msg=pidioDia&&!delDia.length?'Ese día no tengo horarios libres 😔 Lo más cercano a las '+o.hora+' es:':'A las '+o.hora+(pidioDia?' de ese día':'')+' no tengo libre 😔 Lo más cercano es:';
-      mostrar(msg, horasHTML(cerca), true);
-      hablar('A esa hora no tengo libre. Lo más cercano es '+cerca[0].dia+' a las '+cerca[0].hora+'. ¿Te sirve?', seguirEscuchando(porVoz)); agenda.sugerido=cerca[0]; return true; }
+      var bd=bonitoDia(cerca[0]); bd=/^(Hoy|Mañana)/.test(bd)?bd.toLowerCase():'el '+bd.charAt(0).toLowerCase()+bd.slice(1);
+      mostrar(msg+'\n\n¿Te sirve '+bd+' a las '+cerca[0].hora+'?', sinoHTML('Sí, me sirve','No, otra hora','data-sug-si','data-sug-no')+horasHTML(cerca), true);
+      hablar('A esa hora no tengo libre. Lo más cercano es '+cerca[0].dia+' a las '+cerca[0].hora+'. ¿Te sirve? Di sí o no.', seguirEscuchando(porVoz)); agenda.sugerido=cerca[0]; return true; }
     if(o.primera&&delDia!==L&&delDia.length&&!o.hora){ agendaListo(delDia[0],porVoz); return true; }
     if(delDia!==L){ if(!delDia.length){ var p=L.slice(0,4); mostrar('Ese día no tengo horarios libres 😔 Lo más cercano:', horasHTML(p), true); hablar('Ese día no tengo horarios libres. Lo más cercano es '+p[0].dia+' a las '+p[0].hora+'.', seguirEscuchando(porVoz)); return true; }
       agenda.ctx=delDia[0].fecha; agenda.vista='dia'; var v=delDia.slice(0,8); mostrar(bonitoDia(v[0])+' tengo libre a estas horas. ¿Cuál prefieres?', horasHTML(v), true);
@@ -518,7 +535,8 @@
       if(s){ agenda.servicio=s; var pe=agenda.pedido||{}; ['fecha','hora','dsem','dmes','primera','todo','semana','mes'].forEach(function(k){ if(o0[k]===undefined&&pe[k]!==undefined) o0[k]=pe[k]; }); agendaHoras(porVoz, o0); return true; } return false; }
     if(agenda.paso==='hora'){ var o=leerDiaHora(n);
       if(agenda.vista==='mes'&&!o.hora&&!o.fecha&&o.dsem===undefined&&!o.dmes){ var nb=n.replace(/^(el|dia|el dia|quiero el|quiero|prefiero el|prefiero|me sirve el|mejor el|para el) /,'').trim(), nd=/^\d{1,2}$/.test(nb)?+nb:DIAW[nb]; if(nd>=1&&nd<=31) o.dmes=nd; }
-      if(agenda.sugerido&&/^(si|sí|ok|dale|esa|esa esta bien|perfecto|me sirve|bueno|listo)( |$)/.test(n)){ agendaListo(agenda.sugerido,porVoz); return true; }
+      if(agenda.sugerido&&esSi(n)){ agendaListo(agenda.sugerido,porVoz); return true; }
+      if(agenda.sugerido&&esNo(n)&&!o.hora&&!o.fecha&&o.dsem===undefined&&!o.dmes){ sugNo(porVoz); return true; }
       if((o.todo||o.semana!==undefined||o.mes!==undefined)&&!o.hora&&!o.fecha&&o.dsem===undefined&&!o.dmes){ agendaMes(porVoz,o); return true; }
       if(agendaElegir(o,porVoz)) return true;
       /* no entendió la hora: NO reiniciar la cita, volver a preguntar solo la hora */
@@ -527,14 +545,19 @@
       return false; }
     if(agenda.paso==='datos'){ datosResponder(q,porVoz); return true; }
     if(agenda.paso==='listo'){ if(/(otra hora|otro horario|cambiar la hora|cambiar hora)/.test(n)){ agenda.paso='hora'; agendaHoras(porVoz,{}); return true; }
-      if(agenda.datos&&agenda.datos.nombres){ if(/^(si|ir|reservar|listo|dale|continuar|correcto|esta bien)/.test(n)){ datosIr(); return true; } if(/(corregir|cambiar|mal|error)/.test(n)){ agenda.datos={}; datosPreguntar('cedula',porVoz); return true; } }
-      else { if(/(dict|te los digo|por voz|con mi voz|\b(si|dale|claro|ok|bueno)\b)/.test(n)&&!/(formulario|escrib)/.test(n)){ agenda.datos={}; agenda.modo='voz'; datosPreguntar('cedula',porVoz); return true; } if(/(formulario)/.test(n)){ location.href=agenda.url; return true; } if(/(escrib|yo los pongo|yo mismo|yo misma|teclado|aqui)/.test(n)){ agenda.datos={}; agenda.modo='teclado'; datosPreguntar('cedula',false); return true; } } }
+      if(agenda.datos&&agenda.datos.nombres){ if(esSi(n)||/^(ir|reservar|continuar)/.test(n)){ datosIr(); return true; } if(/(corregir|cambiar|mal|error)/.test(n)){ agenda.datos={}; datosPreguntar('cedula',porVoz); return true; } }
+      else { if((esSi(n)||/(dict|te los digo|por voz|con mi voz)/.test(n))&&!/(formulario|escrib)/.test(n)){ agenda.datos={}; agenda.modo='voz'; datosPreguntar('cedula',porVoz); return true; } if(/(formulario)/.test(n)){ location.href=agenda.url; return true; } if(/(escrib|yo los pongo|yo mismo|yo misma|teclado|aqui)/.test(n)){ agenda.datos={}; agenda.modo='teclado'; datosPreguntar('cedula',false); return true; } } }
     return false;
   }
   function agendaOtros(porVoz){ var L=(agenda&&agenda.libres)||[], dias=[]; L.forEach(function(d){ if(dias.indexOf(d.fecha)<0) dias.push(d.fecha); });
     var sig=dias.slice(3,7), v=[]; L.forEach(function(d){ if(sig.indexOf(d.fecha)>=0 && v.filter(function(x){return x.fecha===d.fecha;}).length<4) v.push(d); });
     if(!v.length){ mostrar('No tengo más días libres en línea por ahora. Escríbenos por WhatsApp y te ayudamos.', botones('',''), false); agenda=null; return; }
     agenda.paso='hora'; mostrar('Estos son otros días libres. ¿Cuál prefieres?', horasHTML(v), true); hablar('Te muestro otros días libres. ¿Cuál prefieres?', seguirEscuchando(porVoz)); }
+  function sugNo(porVoz){ agenda.sugerido=null; agenda.paso='hora'; var L=agenda.libres||[];
+    mostrar('Está bien 👍 Elige otra hora, o dime qué día prefieres.', horasHTML(L.slice(0,9))+'<button type="button" data-otro>🗓️ Ver todos los días</button>', true);
+    hablar('Está bien. Elige otra hora, o dime qué día prefieres.', seguirEscuchando(porVoz)); }
+  burbuja.addEventListener('click',function(e){ var b=e.target.closest('[data-sug-si],[data-sug-no]'); if(!b||!agenda||!agenda.sugerido) return; if(synth) synth.cancel(); conversando=false; callarMic();
+    if(b.hasAttribute('data-sug-si')){ ultima='Sí'; agendaListo(agenda.sugerido,false); return; } ultima='No'; sugNo(false); });
   function agendaClic(e){ var b=e.target.closest('[data-slot],[data-serv],[data-otro],[data-dia]'); if(!b||!burbuja.contains(b)) return; if(synth) synth.cancel(); conversando=false; callarMic();
     if(b.hasAttribute('data-serv')){ if(!agenda) agenda={}; agenda.servicio=SERVICIOS[+b.getAttribute('data-serv')]; ultima=agenda.servicio[0]; agendaHoras(false,{}); return; }
     if(b.hasAttribute('data-otro')){ if(!agenda||!agenda.libres){ agenda={servicio:(agenda&&agenda.servicio)||SERVICIOS[7]}; agendaHoras(false,{todo:true}); return; } agenda.paso='hora'; agendaMes(false,{}); return; }
@@ -647,7 +670,7 @@
   /* nombre dictado con pausas: va llenando los 4 cuadros en orden */
   function nombreResponder(q,porVoz){ var d=datosD(); var nn=nd(q);
     if(/(borra|de nuevo|otra vez|equivoq|corrij|empez)/.test(nn)){ d.n1=d.n2=d.a1=d.a2=''; d.tok=[]; d.faltaOk=false; datosPreguntar('nombre',porVoz,'🔄 Listo, empecemos de nuevo.'); return; }
-    var acepta=/^(listo|ya|ya esta|eso es todo|esta bien|asi esta bien|completo|correcto|si|asi es|nada mas|no tengo( segundo (nombre|apellido))?|no|ninguno)$/.test(nn);
+    var acepta=esSi(nn)||/^(listo|ya|ya esta|eso es todo|esta bien|asi esta bien|completo|correcto|si|asi es|nada mas|no tengo( segundo (nombre|apellido))?|no|ninguno)$/.test(nn);
     var sinCola=String(q).replace(/(,|\s)+(listo|ya esta|eso es todo|nada mas|es todo)\s*[.!]?\s*$/i,''); var dijoFin=sinCola!==String(q);
     if(acepta){ if(/no tengo|^no$|ninguno/.test(nn)) d.faltaOk=true; nombreConfirmar(porVoz,false); return; }
     var nuevos=tokensNombre(sinCola); if(!nuevos.length){ nombreAvance(porVoz,'⚠️ No te entendí. Dímelo despacio o escríbelo en los cuadros.'); return; }
@@ -666,8 +689,8 @@
   function siguientePaso(actual,porVoz,ok){ var d=datosD(); if(d.volver){ d.volver=false; datosResumen(); return; } datosPreguntar(actual==='cedula'?'cel':'nombre',porVoz,ok); }
   function datosResponder(q,porVoz,escrito){ var d=datosD();
     if(d.conf&&!escrito){ var nc=nd(q);
-      if(/^(si|sí|correcto|correcta|es correcta|es correcto|asi es|exacto|ok|dale|esta bien|perfecto|eso)( |$)/.test(nc)){ var v=d.conf; d.conf=null; aceptarNum(agenda.dpaso,v,porVoz); return; }
-      if(/(^no|mal|corrig|incorrect|equivoc|cambi)/.test(nc)){ var v2=d.conf; d.conf=null; d.buf=v2; datosPreguntar(agenda.dpaso,false,'',true); d.buf=''; return; }
+      if(esSi(nc)||/^(es correcta|es correcto)( |$)/.test(nc)){ var v=d.conf; d.conf=null; aceptarNum(agenda.dpaso,v,porVoz); return; }
+      if(esNo(nc)||/mal/.test(nc)){ var v2=d.conf; d.conf=null; d.buf=v2; datosPreguntar(agenda.dpaso,false,'',true); d.buf=''; return; }
       d.conf=null; d.buf=''; d.partes=[]; }
     if(agenda.dpaso==='nombre'){ datosPreguntar('nombre',false,'⌨️ Los nombres escríbelos tú en los cuadros, así quedan bien escritos.'); return; }
     if(agenda.dpaso==='correo'){ datosPreguntar('correo',false,'⌨️ El correo escríbelo tú en el cuadro, así queda exacto.'); return; }
@@ -686,7 +709,7 @@
   function grupos(v){ return v.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3'); }
   function confirmarNum(paso,buf,porVoz){ var d=datosD(); d.conf=buf; d.buf=''; d.partes=[];
     var que=paso==='cedula'?'cédula':'celular';
-    mostrar('¿Tu '+que+' es este número?\n\n<<NUM>>\n\nSi está bien di «sí» o toca ✅. Si está mal, toca ✏️ y lo corriges escribiendo.', '<button type="button" class="p" data-num-ok>✅ Sí, es correcto</button><button type="button" data-num-mal>✏️ No, lo corrijo yo</button>', true, false, '', true);
+    mostrar('¿Tu '+que+' es este número?\n\n<<NUM>>\n\nSi está bien di «sí» o toca ✅. Si está mal, toca ✏️ y lo corriges escribiendo.', sinoHTML('Sí, es correcto','No, lo corrijo','data-num-ok','data-num-mal'), true, false, '', true);
     var t=burbuja.querySelector('.txt'); if(t) t.innerHTML=t.innerHTML.replace('&lt;&lt;NUM&gt;&gt;','<span class="numDict"><b>'+grupos(buf)+'</b></span>');
     hablar('¿Tu '+que+' es '+buf.split('').join(' ')+'? Di sí, o toca corregir.', seguirEscuchando(porVoz)); }
   function aceptarNum(paso,buf,porVoz){ var d=datosD(); d.conf=null; d.buf=''; d.partes=[]; if(agenda.modo==='voz'&&rec&&paso==='cedula'){ conversando=true; porVoz=true; }
