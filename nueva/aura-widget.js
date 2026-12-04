@@ -1,10 +1,10 @@
-/* AUROSANAX · Aura · MUÑECA INTERACTIVA 1.3 (04/12/2026) · BORRADOR
+/* AUROSANAX · Aura · MUÑECA INTERACTIVA 1.4 (agendar conversando) (04/12/2026) · BORRADOR
    Modo burbuja: la muñeca escucha y responde con voz en un globito, sin abrir ventana.
    «Ver más» abre la ventana completa. Mensajes guía para aprender a usarla.
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='8';
+  var V='9';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -24,7 +24,7 @@
    +'#auraBurbuja .acc .w{color:#1d7a46;border-color:#bfe3cc}'
    +'#auraBurbuja .sug{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}#auraBurbuja .sug span{width:100%;font-size:12px;color:#6f6268}#auraBurbuja .sug button{font:500 12px Montserrat,system-ui,sans-serif;text-align:left;border:1px dashed #d9a8c1;background:#fff7fb;color:#7d1f4c;border-radius:12px;padding:6px 9px;cursor:pointer}'
    +'#auraBurbuja .esc{display:flex;gap:6px;margin-top:10px}#auraBurbuja .esc input{flex:1;min-width:0;font:14px Montserrat,system-ui,sans-serif;border:1px solid #f2d4e3;border-radius:999px;padding:8px 12px;outline:none}#auraBurbuja .esc input:focus{border-color:#a82f68}#auraBurbuja .esc button{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#a82f68;color:#fff;font-size:15px;cursor:pointer}'
-   +'#auraBurbuja .libres{background:#f4fbf6;border:1px solid #cfe9d8;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:13px;color:#1d4d33}#auraBurbuja .libres b{display:block;margin-bottom:4px}#auraBurbuja .libres .dia{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}#auraBurbuja .libres .dia span{min-width:100%;font-size:12px;font-weight:600;color:#2f2a2d}#auraBurbuja .libres a{font:600 12px Montserrat,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:5px 9px;background:#fff;border:1px solid #9fd5b3;color:#1d6b3e}#auraBurbuja .libres small{display:block;margin-top:4px;color:#5b6b61}'
+   +'#auraBurbuja .libres{background:#f4fbf6;border:1px solid #cfe9d8;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:13px;color:#1d4d33}#auraBurbuja .libres b{display:block;margin-bottom:4px}#auraBurbuja .libres .dia{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}#auraBurbuja .libres .dia span{min-width:100%;font-size:12px;font-weight:600;color:#2f2a2d}#auraBurbuja .libres button,#auraBurbuja .libres a{cursor:pointer;font:600 12px Montserrat,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:5px 9px;background:#fff;border:1px solid #9fd5b3;color:#1d6b3e}#auraBurbuja .libres small{display:block;margin-top:4px;color:#5b6b61}'
    +'#auraBurbuja.urgente{border-color:#f3b3b3;background:#fff6f6}'
    +'#auraMic{position:fixed;right:24px;bottom:236px;z-index:9999;width:52px;height:52px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;font-size:22px;cursor:pointer;color:#fff;background:radial-gradient(circle at 35% 30%,#c83d82,#7d1f4c);box-shadow:0 6px 16px rgba(168,47,104,.4),0 0 0 3px #fff,0 0 0 5px #c9a24f}'
    +'@media(min-width:961px){#auraMic{bottom:200px;right:32px}}'
@@ -195,8 +195,11 @@
     motor().then(function(M){
       var n=M.norm(q);
       if(DESP.test(n)){ terminar(true); return; }
+      if(agenda&&agenda.paso){ if(agendaResponder(q,n,porVoz)) return; }
       if(dudas){ var k=/\b(1|uno|primera|primero)\b/.test(n)?0:/\b(2|dos|segunda|segundo)\b/.test(n)?1:/\b(3|tres|tercera|tercero)\b/.test(n)?2:-1; if(k>=0&&dudas[k]){ var d=dudas[k]; dudas=null; responder(d,porVoz); return; } dudas=null; }
       var r=M.buscar(q);
+      if(!(r&&r.urgente) && esAgendar(n, r&&r.id?r:null)){ agenda=null; agendaInicio(n,porVoz,r&&r.id==='horario'); return; }
+      if(agenda) agenda=null;
       if(r&&r.dudas){ dudas=r.dudas;
         var ops=r.dudas.map(function(d,i){ return '<button type="button" data-op="'+i+'">'+(i+1)+') '+esc(etiqueta(d.id))+'</button>'; }).join('')+'<a class="w" target="_blank" rel="noopener" href="'+WA+encodeURIComponent('Hola, vengo de Aura y tengo una pregunta: '+q)+'">Ninguna: WhatsApp</a>';
         mostrar('No estoy segura de haberte entendido. ¿Quisiste decir…? Toca una opción o dime el número.', ops);
@@ -215,7 +218,6 @@
             : (r&&(r.id==='gracias'||r.id==='adios')) ? '' : botones(servicio,texto);
     var desp=r&&(r.id==='gracias'||r.id==='adios');
     mostrar(texto, ops, false, urg, (urg||desp)?'':sugerir(r));
-    if(r&&(r.id==='agendar'||r.id==='horario')) libresEnBurbuja(servicio);
     hablar(texto, function(){ if(conversando&&porVoz&&!urg) setTimeout(escuchar,400); else { conversando=false; pausa('⏸️ Toca 🎤 para otra pregunta'); } });
   }
   /* horarios libres reales (solo lectura del ERP) */
@@ -230,6 +232,122 @@
         return '<a href="formulariocita.html?'+(servicio?'servicio='+encodeURIComponent(servicio)+'&':'')+'fecha='+h.fecha+'&hora='+h.hora+'">'+h.hora+'</a>'; }).join('')+'</div>'; }).join('')+'<small>Toca una hora para agendarla</small>';
     }).catch(function(){ if(caja.isConnected) caja.innerHTML='🗓️ No pude ver los horarios en este momento. Toca «Agendar» para verlos en el calendario.'; });
   }
+  /* ---------- AGENDAR CONVERSANDO (paso 2) · solo lee horarios; no guarda nada ---------- */
+  var SERVICIOS=[
+    ['Control de embarazo','control prenatal',/(embara[sz]|prenatal|ecograf|cesarea|parto|obstetr|gestac|encinta)/],
+    ['Colposcopía','colposcop',/(colposcop|penescop)/],
+    ['VPH','vph',/(vph|papiloma|berruga|verruga)/],
+    ['Láser íntimo','laser',/(laser|incontinencia|sequedad|resequedad|rejuvenec)/],
+    ['Pediatría','pediatrica',/(pediatr|nino|nina|recien nacido)/],
+    ['Sueroterapia u ozono','sueroterapia',/(suero|o[sz]ono)/],
+    ['Estética y regenerativa','estetica',/(estetic|plasma|prp|labioplast|regenerat|cabello)/],
+    ['Consulta ginecológica','consulta ginecologica',/(ginecolog|chequeo|papanicol|citologia|flujo|regla|menstru|quiste|mioma|anticoncep|diu|implante|mama|seno|menopaus|urinaria|picazon|picason|consulta general|control normal)/]
+  ];
+  var SERV_CHIPS=[7,0,1,2,3,4,5,6];
+  var agenda=null;
+  var QUIERE=/(quiero|quisiera|necesito|dame|deme|sacar|separar|pedir|apartar|hacer|tener|me das|me da|puedo).{0,25}(cita|turno|consulta|agendar|reserva)|agend|reserv|(hay|tienen|tiene) (espacio|cupo|turno|horario|disponib)|horarios? (libre|disponible)|turnos? libre/;
+  var NO_AGENDA=['cambiar-cita','precio','primera-consulta','duracion-consulta','acompanante','pago','seguros','resultados'];
+  function esAgendar(n,r){ if(r&&NO_AGENDA.indexOf(r.id)>=0) return false; if(/(cambiar|cancel|anular|mover|reprogram|no (voy|puedo) ir)/.test(n)) return false; return (r&&(r.id==='agendar'||r.id==='horario'))||QUIERE.test(n); }
+  function servicioDe(n){ for(var i=0;i<SERVICIOS.length;i++) if(SERVICIOS[i][2].test(n)) return SERVICIOS[i]; return null; }
+  var NUM={una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,mediodia:12};
+  var DSEM={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
+  function isoD(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  /* devuelve {fecha?, hora?, primera?} a partir del texto normalizado */
+  function leerDiaHora(n){
+    var t=' '+n.replace(/\b(\d{1,2}) (\d{2})\b/g,'$1:$2')+' ', o={}, hoy=new Date();
+    if(/ (la |el )?(primera|primero|mas (cercana|pronto|temprano)|lo antes posible|cualquiera) /.test(t)) o.primera=true;
+    var am=/ (de|en|por) la manana /.test(t), pm=/ (de|en|por) la (tarde|noche) /.test(t);
+    var t2=t.replace(/ (de|en|por) la manana /g,' ');
+    if(/ pasado manana /.test(t2)){ var d=new Date(); d.setDate(d.getDate()+2); o.fecha=isoD(d); }
+    else if(/ manana /.test(t2)){ var d1=new Date(); d1.setDate(d1.getDate()+1); o.fecha=isoD(d1); }
+    else if(/ hoy /.test(t2)) o.fecha=isoD(hoy);
+    else { for(var k in DSEM){ if(t2.indexOf(' '+k+' ')>=0){ o.dsem=DSEM[k]; break; } }
+      var m=/ (el |dia )?(\d{1,2}) de (diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre) /.exec(t2)||/ (el|dia) (\d{1,2}) /.exec(t2); if(m) o.dmes=+m[2]; }
+    var h=/ (a las|a la|las|tipo|como a las|alas|para las) (\d{1,2})(?::(\d{2}))? /.exec(t)||/ (\d{1,2}):(\d{2}) /.exec(t);
+    var hh=null, mm=0;
+    if(h){ if(h[1]&&/\d/.test(h[1])){ hh=+h[1]; mm=+h[2]; } else { hh=+h[2]; mm=h[3]?+h[3]:0; } }
+    else { var w=/ (a las|a la|las|alas|para las) (una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce) /.exec(t); if(w) hh=NUM[w[2]]; else if(/ mediodia /.test(t)) hh=12; }
+    if(hh!==null){ if(/ y media /.test(t)) mm=30; else if(/ y cuarto /.test(t)) mm=15;
+      if(pm&&hh<12) hh+=12; else if(!am&&hh>=1&&hh<=7) hh+=12; o.hora=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'); }
+    return o;
+  }
+  function filtraDia(libres,o){ return libres.filter(function(d){ if(o.fecha) return d.fecha===o.fecha; var p=d.fecha.split('-'), f=new Date(+p[0],+p[1]-1,+p[2]);
+    if(o.dsem!==undefined) return f.getDay()===o.dsem; if(o.dmes) return f.getDate()===o.dmes; return true; }); }
+  function bonitoDia(d){ return d.dia.charAt(0).toUpperCase()+d.dia.slice(1); }
+  function horasHTML(lista){ var g={}, orden=[]; lista.forEach(function(d){ if(!g[d.fecha]){ g[d.fecha]=[]; orden.push(d.fecha); } g[d.fecha].push(d); });
+    return '<div class="libres">'+orden.map(function(f){ return '<div class="dia"><span>'+esc(bonitoDia(g[f][0]))+'</span>'+g[f].map(function(d){ return '<button type="button" data-slot="'+d.fecha+'|'+d.hora+'">'+d.hora+'</button>'; }).join('')+'</div>'; }).join('')+'<small>Toca una hora o dímela con tu voz</small></div>'; }
+  function seguirEscuchando(porVoz){ return function(){ if(conversando&&porVoz) setTimeout(escuchar,400); else pausa('⏸️ Toca 🎤 o elige una hora'); }; }
+  function agendaInicio(n,porVoz,horario){
+    var s=servicioDe(n); agenda={paso:'servicio', servicio:s, pedido:leerDiaHora(n)};
+    if(!s){ var ch=SERV_CHIPS.map(function(i){ return '<button type="button" data-serv="'+i+'">'+esc(SERVICIOS[i][0])+'</button>'; }).join('');
+      mostrar((horario?'Atendemos con cita previa. ':'')+'¡Con gusto te ayudo a agendar! 📅 ¿Para qué servicio es la cita?', ch, true);
+      hablar('¡Con gusto te ayudo a agendar! ¿Para qué servicio es la cita? Por ejemplo: consulta ginecológica o control de embarazo.', seguirEscuchando(porVoz)); return; }
+    agendaHoras(porVoz, leerDiaHora(n));
+  }
+  function agendaHoras(porVoz, pedido){
+    agenda.paso='hora'; mostrar('⏳ Buscando horarios libres para '+agenda.servicio[0].toLowerCase()+'…', null, true);
+    if(!window.AuraHorarios){ agendaFalla(); return; }
+    window.AuraHorarios.cargar().then(function(m){
+      if(!agenda) return;
+      agenda.libres=m.libres;
+      if(pedido&&(pedido.fecha||pedido.hora||pedido.dsem!==undefined||pedido.dmes||pedido.primera)){ if(agendaElegir(pedido,porVoz)) return; }
+      if(!m.libres.length){ agenda=null; mostrar('Por ahora no veo horarios libres en línea 😔 Escríbenos por WhatsApp y te buscamos un turno.', botones('',''), false); hablar('Por ahora no veo horarios libres en línea. Escríbenos por WhatsApp y te buscamos un turno.', seguirEscuchando(false)); return; }
+      var dias=[], vis=[]; m.libres.forEach(function(d){ if(dias.indexOf(d.fecha)<0){ if(dias.length>=3) return; dias.push(d.fecha); } if(vis.filter(function(x){return x.fecha===d.fecha;}).length<4) vis.push(d); });
+      mostrar('Para '+agenda.servicio[0].toLowerCase()+' tengo estos horarios libres. ¿Cuál prefieres?', horasHTML(vis)+'<button type="button" data-otro>🗓️ Otros días</button>', true);
+      var a=vis[0], b=vis[1];
+      hablar('Para '+agenda.servicio[0].toLowerCase()+', lo más cercano es '+a.dia+' a las '+a.hora+(b?(b.fecha===a.fecha?', o a las '+b.hora:', o '+b.dia+' a las '+b.hora):'')+'. ¿Cuál prefieres?', seguirEscuchando(porVoz));
+    }).catch(agendaFalla);
+  }
+  function agendaFalla(){ var s=agenda&&agenda.servicio; agenda=null; mostrar('No pude ver los horarios en este momento. Toca «Agendar» y los ves en el calendario.', botones(s?s[1]:'',''), false); hablar('No pude ver los horarios en este momento. Toca agendar y los ves en el calendario.', function(){ pausa('⏸️ Toca 🎤 para otra pregunta'); }); }
+  /* intenta elegir un horario; devuelve true si respondió algo */
+  function agendaElegir(o,porVoz){
+    var L=agenda.libres||[]; if(!L.length) return false;
+    var tieneDia=o.fecha||o.dsem!==undefined||o.dmes; if(!tieneDia&&o.hora&&agenda.ctx){ o.fecha=agenda.ctx; }
+    if(o.primera&&!o.hora&&!o.fecha&&o.dsem===undefined&&!o.dmes){ agendaListo(L[0],porVoz); return true; }
+    var delDia=(o.fecha||o.dsem!==undefined||o.dmes)?filtraDia(L,o):L;
+    if(o.hora){ var ex=delDia.filter(function(d){ return d.hora===o.hora; });
+      if(ex.length){ agendaListo(ex[0],porVoz); return true; }
+      var cerca=delDia.length?delDia:L, ref=+o.hora.slice(0,2)*60+(+o.hora.slice(3));
+      cerca=cerca.slice().sort(function(a,b){ return Math.abs(+a.hora.slice(0,2)*60+(+a.hora.slice(3))-ref)-Math.abs(+b.hora.slice(0,2)*60+(+b.hora.slice(3))-ref); }).slice(0,3)
+        .sort(function(a,b){ return (a.fecha+a.hora).localeCompare(b.fecha+b.hora); });
+      var pidioDia=delDia!==L, msg=pidioDia&&!delDia.length?'Ese día no tengo horarios libres 😔 Lo más cercano a las '+o.hora+' es:':'A las '+o.hora+(pidioDia?' de ese día':'')+' no tengo libre 😔 Lo más cercano es:';
+      mostrar(msg, horasHTML(cerca), true);
+      hablar('A esa hora no tengo libre. Lo más cercano es '+cerca[0].dia+' a las '+cerca[0].hora+'. ¿Te sirve?', seguirEscuchando(porVoz)); agenda.sugerido=cerca[0]; return true; }
+    if(o.primera&&delDia!==L&&delDia.length&&!o.hora){ agendaListo(delDia[0],porVoz); return true; }
+    if(delDia!==L){ if(!delDia.length){ var p=L.slice(0,4); mostrar('Ese día no tengo horarios libres 😔 Lo más cercano:', horasHTML(p), true); hablar('Ese día no tengo horarios libres. Lo más cercano es '+p[0].dia+' a las '+p[0].hora+'.', seguirEscuchando(porVoz)); return true; }
+      agenda.ctx=delDia[0].fecha; var v=delDia.slice(0,8); mostrar(bonitoDia(v[0])+' tengo libre a estas horas. ¿Cuál prefieres?', horasHTML(v), true);
+      hablar(bonitoDia(v[0])+' tengo libre a las '+v.slice(0,3).map(function(d){return d.hora;}).join(', ')+'. ¿Cuál prefieres?', seguirEscuchando(porVoz)); return true; }
+    return false;
+  }
+  function agendaListo(d,porVoz){
+    var s=agenda.servicio; agenda=null;
+    var url='formulariocita.html?servicio='+encodeURIComponent(s[1])+'&fecha='+d.fecha+'&hora='+d.hora;
+    mostrar('¡Perfecto! ✅\n📋 '+s[0]+'\n🗓️ '+bonitoDia(d)+' a las '+d.hora+'\n📍 Edificio Ágora 21, Guayaquil\n\nPara terminar tu reserva, toca «Continuar con mis datos». Solo te faltará poner tu cédula, nombre y celular.',
+      '<a class="p" href="'+url+'">✍️ Continuar con mis datos</a><button type="button" data-otro>🔄 Elegir otra hora</button>', true);
+    agenda={paso:'listo', servicio:s, url:url};
+    hablar('¡Perfecto! '+s[0]+', '+d.dia+' a las '+d.hora+'. Para terminar tu reserva toca: continuar con mis datos.', function(){ pausa('✍️ Toca «Continuar con mis datos»'); });
+  }
+  function agendaResponder(q,n,porVoz){
+    if(agenda.paso==='servicio'){ var s=servicioDe(n); if(!s&&/(normal|general|ginecolog|revision|chequeo|control)/.test(n)) s=SERVICIOS[7];
+      var o0=leerDiaHora(n), tiene=o0.fecha||o0.hora||o0.dsem!==undefined||o0.dmes||o0.primera;
+      if(!s&&(tiene||/(otro dia|otros dias|mas dias|cualquiera|no se)/.test(n))) s=SERVICIOS[7];
+      if(s){ agenda.servicio=s; var pe=agenda.pedido||{}; ['fecha','hora','dsem','dmes','primera'].forEach(function(k){ if(o0[k]===undefined&&pe[k]!==undefined) o0[k]=pe[k]; }); agendaHoras(porVoz, o0); return true; } return false; }
+    if(agenda.paso==='hora'){ var o=leerDiaHora(n);
+      if(agenda.sugerido&&/^(si|sí|ok|dale|esa|esa esta bien|perfecto|me sirve|bueno|listo)( |$)/.test(n)){ agendaListo(agenda.sugerido,porVoz); return true; }
+      if(/(otro dia|otros dias|mas dias|mas tarde|otra semana)/.test(n)){ agendaOtros(porVoz); return true; }
+      return agendaElegir(o,porVoz); }
+    if(agenda.paso==='listo'){ if(/(otra hora|otro horario|cambiar)/.test(n)){ agenda.paso='hora'; agendaHoras(porVoz,{}); return true; } if(/^(si|continuar|listo|dale)/.test(n)){ location.href=agenda.url; return true; } }
+    return false;
+  }
+  function agendaOtros(porVoz){ var L=(agenda&&agenda.libres)||[], dias=[]; L.forEach(function(d){ if(dias.indexOf(d.fecha)<0) dias.push(d.fecha); });
+    var sig=dias.slice(3,7), v=[]; L.forEach(function(d){ if(sig.indexOf(d.fecha)>=0 && v.filter(function(x){return x.fecha===d.fecha;}).length<4) v.push(d); });
+    if(!v.length){ mostrar('No tengo más días libres en línea por ahora. Escríbenos por WhatsApp y te ayudamos.', botones('',''), false); agenda=null; return; }
+    agenda.paso='hora'; mostrar('Estos son otros días libres. ¿Cuál prefieres?', horasHTML(v), true); hablar('Te muestro otros días libres. ¿Cuál prefieres?', seguirEscuchando(porVoz)); }
+  function agendaClic(e){ var b=e.target.closest('[data-slot],[data-serv],[data-otro]'); if(!b||!burbuja.contains(b)) return; if(synth) synth.cancel();
+    if(b.hasAttribute('data-serv')){ if(!agenda) agenda={}; agenda.servicio=SERVICIOS[+b.getAttribute('data-serv')]; ultima=agenda.servicio[0]; agendaHoras(false,{}); return; }
+    if(b.hasAttribute('data-otro')){ if(!agenda||!agenda.libres){ agenda={servicio:(agenda&&agenda.servicio)||SERVICIOS[7]}; agendaHoras(false,{}); return; } agendaOtros(false); return; }
+    var p=b.getAttribute('data-slot').split('|'), d=((agenda&&agenda.libres)||[]).filter(function(x){ return x.fecha===p[0]&&x.hora===p[1]; })[0]; if(d&&agenda){ ultima=bonitoDia(d)+' '+d.hora; agendaListo(d,false); } }
+  burbuja.addEventListener('click', agendaClic);
   function iniciar(){
     clearInterval(rotar); globo.style.display='none';
     micB.classList.add('visible'); motor();
@@ -242,7 +360,7 @@
     conversando=false; dudas=null; try{ rec&&rec.stop(); }catch(_){}
     var t='Se desactivará la conversación. ¡Cuídate mucho! 🌸';
     mostrar(t+'\n\nCuando quieras volver a hablar, tócame otra vez.', null, true, false, '', true);
-    var cerrarTodo=function(){ setTimeout(function(){ burbuja.className='aura-caja'; micB.className=''; estadoB.className=''; hablando(false); btn.classList.remove('aura-oye'); avisoPausa=false; ultima=''; preguntados={}; }, 1800); };
+    agenda=null; var cerrarTodo=function(){ setTimeout(function(){ burbuja.className='aura-caja'; micB.className=''; estadoB.className=''; hablando(false); btn.classList.remove('aura-oye'); avisoPausa=false; ultima=''; preguntados={}; }, 1800); };
     if(conVoz) hablar(t, cerrarTodo); else { if(synth) synth.cancel(); cerrarTodo(); }
   }
   /* ventana completa (Ver más) */
