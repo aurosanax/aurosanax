@@ -4,7 +4,7 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='29';
+  var V='31';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -391,6 +391,7 @@
   function esAgendar(n,r){ if(r&&NO_AGENDA.indexOf(r.id)>=0) return false; if(/(cambiar|cancel|anular|mover|reprogram|no (voy|puedo) ir)/.test(n)) return false; return (r&&(r.id==='agendar'||r.id==='horario'))||QUIERE.test(n); }
   function servicioDe(n){ for(var i=0;i<SERVICIOS.length;i++) if(SERVICIOS[i][2].test(n)) return SERVICIOS[i]; return null; }
   var NUM={una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,mediodia:12};
+  var NUMH={trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20};
   var DSEM={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
   function isoD(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   /* devuelve {fecha?, hora?, primera?} a partir del texto normalizado */
@@ -407,11 +408,14 @@
     else if(/ hoy /.test(t2)) o.fecha=isoD(hoy);
     else { for(var k in DSEM){ if(t2.indexOf(' '+k+' ')>=0){ o.dsem=DSEM[k]; break; } }
       var m=/ (el |dia )?(\d{1,2}) de (diciembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre) /.exec(t2)||/ (el|dia) (\d{1,2}) /.exec(t2); if(m) o.dmes=+m[2]; }
+    /* «16 horas», «dieciséis horas», «16 h», «16 y 30» (formato de 24 horas) */
+    t=t.replace(/ (trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce) (horas|hrs|h) /g,function(_,w,u){ return ' '+(NUMH[w]||NUM[w])+' '+u+' '; });
+    t=t.replace(/ (\d{1,2}) (y|con) (\d{2}) (horas|hrs|h) /g,' $1:$3 ').replace(/ (\d{1,2}) (horas|hrs|h) (y|con) (media|cuarto) /g,' a las $1 y $4 ').replace(/ (\d{1,2})(?::(\d{2}))? (horas|hrs|h) /g,function(_,a,b){ return ' a las '+a+(b?':'+b:'')+' '; });
     var h=/ (a las|a la|las|tipo|como a las|alas|para las) (\d{1,2})(?::(\d{2}))? /.exec(t)||/ (\d{1,2}):(\d{2}) /.exec(t);
     var hh=null, mm=0;
     if(h){ if(h[1]&&/\d/.test(h[1])){ hh=+h[1]; mm=+h[2]; } else { hh=+h[2]; mm=h[3]?+h[3]:0; } }
     else { var w=/ (a las|a la|las|alas|para las) (una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce) /.exec(t); if(w) hh=NUM[w[2]]; else if(/ mediodia /.test(t)) hh=12; }
-    if(hh!==null){ if(/ y media /.test(t)) mm=30; else if(/ y cuarto /.test(t)) mm=15;
+    if(hh!==null){ if(/ y media /.test(t)) mm=30; else if(/ y cuarto /.test(t)) mm=15; else if(!mm){ var ym=new RegExp(' '+hh+' (y|con) (\\d{2}) ').exec(t); if(ym) mm=+ym[2]; }
       if(pm&&hh<12) hh+=12; else if(!am&&hh>=1&&hh<=7) hh+=12; o.hora=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'); }
     return o;
   }
@@ -510,7 +514,11 @@
     if(agenda.paso==='hora'){ var o=leerDiaHora(n);
       if(agenda.sugerido&&/^(si|sí|ok|dale|esa|esa esta bien|perfecto|me sirve|bueno|listo)( |$)/.test(n)){ agendaListo(agenda.sugerido,porVoz); return true; }
       if((o.todo||o.semana!==undefined||o.mes!==undefined)&&!o.hora&&!o.fecha&&o.dsem===undefined&&!o.dmes){ agendaMes(porVoz,o); return true; }
-      return agendaElegir(o,porVoz); }
+      if(agendaElegir(o,porVoz)) return true;
+      /* no entendió la hora: NO reiniciar la cita, volver a preguntar solo la hora */
+      if(/\d|hora|tarde|manana|noche|las |una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce/.test(n)||n.split(' ').length<=4){ agenda.fallosHora=(agenda.fallosHora||0)+1;
+        var Lh=agenda.libres||[], vh=(agenda.ctx?Lh.filter(function(d){ return d.fecha===agenda.ctx; }):Lh).slice(0,8); mostrar('No te entendí bien la hora 🙏 Toca una de estas, o dímela así: «a las 4 de la tarde».', horasHTML(vh.length?vh:Lh.slice(0,8)), true); hablar('No te entendí bien la hora. Dímela así: a las cuatro de la tarde. O toca una hora.', seguirEscuchando(porVoz)); return true; }
+      return false; }
     if(agenda.paso==='datos'){ datosResponder(q,porVoz); return true; }
     if(agenda.paso==='listo'){ if(/(otra hora|otro horario|cambiar la hora|cambiar hora)/.test(n)){ agenda.paso='hora'; agendaHoras(porVoz,{}); return true; }
       if(agenda.datos&&agenda.datos.nombres){ if(/^(si|ir|reservar|listo|dale|continuar|correcto|esta bien)/.test(n)){ datosIr(); return true; } if(/(corregir|cambiar|mal|error)/.test(n)){ agenda.datos={}; datosPreguntar('cedula',porVoz); return true; } }
