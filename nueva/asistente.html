@@ -125,11 +125,17 @@ let conversacion=false, vozLista=false, oyoAlgo=false, avisoDado=false;
 function avisoSilencio(){ ponerEstado('pausado','⏸️ <b>Micrófono en pausa</b> · toca 🎤 para seguir'); mic.classList.add('pausa'); if(!avisoDado){ avisoDado=true; burbuja('aura','⏸️ Dejé de escucharte porque hubo un silencio. Cuando quieras seguir, toca el micrófono 🎤 de arriba.'); } }
 const EMBEBIDA = /modo=widget/.test(location.search);
 function avisar(estado){ try{ if(window.parent!==window) window.parent.postMessage({aura:estado},'*'); }catch(e){} }
+/* vigilante: si el celular no avisa que terminó de hablar, la muñeca deja de mover la boca igual */
+let vigilante=null;
+function vigilarVoz(luego){ clearInterval(vigilante); let quieto=0; vigilante=setInterval(()=>{ if(!synth || !synth.speaking){ if(++quieto>=2){ clearInterval(vigilante); avisar('callada'); if(luego){ const f=luego; luego=null; f(); } } } else quieto=0; }, 300); return ()=>{ const f=luego; luego=null; return f; }; }
 function desbloquearVoz(){ if(vozLista||!synth) return; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; synth.speak(u); vozLista=true; }catch(e){} }
 function hablar(t, luego){
   if(!synth){ if(luego) luego(); return; }
   try{ synth.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang = vozES ? vozES.lang : 'es-US'; if(vozES) u.voice=vozES; u.rate=1; u.pitch=1.05;
-    u.onstart=()=>avisar('hablando'); u.onend=()=>{ avisar('callada'); if(luego) luego(); }; u.onerror=()=>avisar('callada'); synth.speak(u);}catch(e){ if(luego) luego(); }
+    let hecho=false; const fin=()=>{ if(hecho) return; hecho=true; clearInterval(vigilante); avisar('callada'); if(luego) luego(); };
+    u.onstart=()=>avisar('hablando'); u.onend=fin; u.onerror=fin; synth.speak(u);
+    setTimeout(()=>{ clearInterval(vigilante); let quieto=0; vigilante=setInterval(()=>{ if(!synth.speaking){ if(++quieto>=2) fin(); } else quieto=0; },300); }, 600);
+  }catch(e){ avisar('callada'); if(luego) luego(); }
 }
 const RS = window.SpeechRecognition || window.webkitSpeechRecognition;
 const mic = document.getElementById('mic'), estado = document.getElementById('estado');

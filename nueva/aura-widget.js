@@ -72,10 +72,11 @@
   panel.innerHTML='<div class="tope">'+carita('auraCaraPanel')+'<span>Aura · tu asistente</span><button type="button" aria-label="Cerrar">✕</button></div>';
   var marco=null;
   function abrir(){
-    if(!marco){ marco=document.createElement('iframe'); marco.title='Aura'; marco.allow='microphone; autoplay'; marco.src='asistente.html?modo=widget&auto=1&v=1'; panel.appendChild(marco); }
+    if(!marco){ marco=document.createElement('iframe'); marco.title='Aura'; marco.allow='microphone; autoplay'; marco.src='asistente.html?modo=widget&auto=1&v=2'; panel.appendChild(marco); }
     panel.classList.add('abierto'); btn.style.display='none'; globo.style.display='none';
   }
   function cerrar(){
+    [document.getElementById('auraCara'),document.getElementById('auraCaraPanel'),btn].forEach(function(c){c&&c.classList.remove('aura-habla');});
     panel.classList.remove('abierto'); btn.style.display='';
     try{ marco && marco.contentWindow.postMessage({aura:'pausar'},'*'); }catch(e){}
   }
