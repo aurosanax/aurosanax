@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.2 (04/12/2026)
+/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.3 (04/12/2026)
    Respuestas aprobables por la doctora, sin IA externa, sin servidor, sin hoja. */
 :root{--rosa:#a82f68;--rosa2:#c83d82;--vino:#7d1f4c;--oro:#c9a24f;--fondo:#fff7fb;--tinta:#2f2a2d;--suave:#6f6268;--borde:#f2d4e3}
 *{box-sizing:border-box}
@@ -69,73 +69,19 @@ main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:16px;display:flex;f
   <div id="chat" aria-live="polite"></div>
   <p class="nota">Aura da información general y no reemplaza una consulta médica. Ante una emergencia llama al 911.</p>
 </main>
+<script src="aura-base.js?v=3"></script>
+<script src="aura-motor.js?v=3"></script>
 <script>
 {
 /* ---------- BASE DE RESPUESTAS (aprobables por la doctora) ---------- */
 const WA = 'https://wa.me/593984567660?text=';
-const BASE = [
- {id:'cesarea-recuperacion', s:'Obstetricia', p:['recuperacion cesarea','cuanto dura recuperacion cesarea','cuanto tiempo me recupero cesarea','despues de la cesarea','reposo cesarea'],
-  r:'La recuperación de una cesárea suele tomar entre 4 y 6 semanas. Los primeros días se camina poco a poco, se cuida la herida y se evita cargar peso. Cada mamá es distinta, por eso en el control postparto revisamos tu herida y te decimos cuándo retomar tus actividades.'},
- {id:'cesarea-miedo', s:'Obstetricia', p:['miedo cesarea','tengo miedo a la cesarea','me da miedo la operacion','es peligrosa la cesarea','duele la cesarea'],
-  r:'Es normal sentir miedo. La cesárea se hace con anestesia, así que durante la operación no sientes dolor, y después te damos medicación para estar cómoda. En los controles te explicamos cada paso para que llegues tranquila a conocer a tu bebé.'},
- {id:'cesarea-o-parto', s:'Obstetricia', p:['cesarea o parto normal','puedo tener parto normal','quien decide cesarea','cuando se hace cesarea','parto natural'],
-  r:'Si es parto normal o cesárea se decide en los controles, según cómo estén tú y tu bebé. Hay razones médicas para una cesárea, como la posición del bebé o algunas condiciones de la mamá. Lo conversamos contigo con tiempo.'},
- {id:'control-prenatal', s:'Obstetricia', p:['control prenatal','cada cuanto controles embarazo','primer control embarazo','estoy embarazada que hago','cuando ir al ginecologo embarazo'],
-  r:'Lo ideal es hacer tu primer control apenas sepas que estás embarazada. Luego los controles son más o menos una vez al mes y se vuelven más seguidos al final del embarazo. En cada control revisamos tu salud y el crecimiento de tu bebé.'},
- {id:'ecografia', s:'Obstetricia', p:['ecografia embarazo','cuando hago ecografia','ver al bebe','latido del bebe','eco'],
-  r:'Durante el embarazo se hacen varias ecografías para ver el crecimiento y el bienestar de tu bebé. En tu control te indicamos cuáles te tocan según tus semanas.'},
- {id:'papanicolaou', s:'Ginecología', p:['papanicolaou','cada cuanto papanicolaou','citologia','examen del cuello uterino','pap'],
-  r:'El Papanicolaou ayuda a detectar a tiempo cambios en el cuello del útero. Se recomienda de forma periódica desde que inicias tu vida sexual; la frecuencia depende de tu edad y tus resultados anteriores. Es rápido y lo hacemos en consulta.'},
- {id:'colposcopia', s:'Ginecología', p:['colposcopia','que es colposcopia','papanicolaou salio alterado','resultado anormal'],
-  r:'La colposcopía es un examen en el que miramos el cuello del útero con un equipo de aumento. Se indica, por ejemplo, cuando el Papanicolaou sale alterado. No es una cirugía y se hace en el consultorio.'},
- {id:'vph', s:'Vacuna VPH', p:['vph','virus del papiloma','vacuna vph','vacuna papiloma','a que edad vacuna vph'],
-  r:'El VPH es un virus muy común y algunos tipos pueden causar cambios en el cuello del útero. La vacuna ayuda a prevenirlo y es más efectiva si se aplica antes del inicio de la vida sexual, aunque también hay beneficios después. En consulta te decimos si te corresponde.'},
- {id:'menopausia', s:'Menopausia', p:['menopausia','calores','bochornos','sintomas menopausia','terapia hormonal'],
-  r:'En la menopausia pueden aparecer calores, cambios de sueño, sequedad íntima o cambios de ánimo. Hay opciones para sentirte mejor, con y sin hormonas. En consulta evaluamos tu caso y elegimos juntas lo más seguro para ti.'},
- {id:'estetica-intima', s:'Ginecología estética', p:['estetica intima','laser intimo','rejuvenecimiento vaginal','tensado vaginal','incontinencia leve','laser co2'],
-  r:'La ginecología estética y funcional ayuda con molestias como sequedad, laxitud o escapes leves de orina, con tratamientos como el láser. Primero hacemos una valoración para saber si es adecuado para ti.'},
- {id:'regenerativa', s:'Medicina regenerativa', p:['medicina regenerativa','prp','plasma rico en plaquetas','regenerativa'],
-  r:'La medicina regenerativa usa recursos de tu propio cuerpo, como el plasma rico en plaquetas, para apoyar la recuperación de tejidos. Te explicamos en consulta en qué casos puede ayudarte.'},
- {id:'sueroterapia', s:'Ortomolecular', p:['sueroterapia','sueros','vitaminas intravenosas','ortomolecular','cansancio'],
-  r:'La medicina ortomolecular y la sueroterapia buscan apoyar tu bienestar con nutrientes. Antes de cualquier suero hacemos una valoración para elegir lo adecuado para ti.'},
- {id:'ubicacion', s:'', p:['donde estan','direccion','ubicacion','como llego','donde queda','donde quedan','ubicados','como llegar','mapa'],
-  r:'Estamos en el Edificio Ágora 21, en Guayaquil. Atendemos con cita previa. Te dejo los botones para abrir la ruta y agendar.'},
- {id:'agendar', s:'', p:['agendar cita','sacar cita','quiero una cita','reservar','turno'],
-  r:'¡Claro! Puedes agendar en línea, eligiendo el día y la hora que te queden mejor, o escribirnos por WhatsApp y te ayudamos.'},
- {id:'precio', s:'', p:['cuanto cuesta','precio','valor de la consulta','costos','paquetes'],
-  r:'Los valores dependen del servicio o paquete. Escríbenos por WhatsApp y te enviamos la información actualizada al momento.'}
-];
-const URGENCIA = ['sangrado abundante','sangro mucho','hemorragia','dolor muy fuerte','no siento al bebe','no se mueve el bebe','rompi fuente','se me rompio la fuente','convulsion','desmayo','fiebre alta','vision borrosa','dolor de cabeza fuerte'];
 const RESP_URG = 'Lo que me cuentas puede ser una urgencia. Por favor acude de inmediato al servicio de emergencias más cercano o llama al 911. Si eres paciente nuestra, escríbenos también por WhatsApp para avisarnos.';
 const NO_SE = 'Esa pregunta la vemos mejor en consulta, para darte una respuesta segura y pensada para ti. ¿Te ayudo a agendar o prefieres escribirnos por WhatsApp?';
-const SUGERIDAS = ['¿Cuánto dura la recuperación de una cesárea?','¿Cada cuánto me hago el Papanicolaou?','¿A qué edad es la vacuna del VPH?','¿Dónde están ubicados?'];
+const SUGERIDAS = ['¿Cómo agendo una cita?','¿Cuánto dura la recuperación de una cesárea?','¿Cada cuánto me hago el Papanicolaou?','¿Dónde están ubicados?','¿Cuánto cuesta la consulta?'];
 
-/* ---------- ENTENDER LA PREGUNTA ---------- */
-const VACIAS = new Set('el la los las un una unos unas de del al a y o que en mi me te se es son por para con como cual cuales cuanto cuanta cuando donde quiero tengo hay le lo su sus yo tu mas muy pero si no ya hola buenas buenos dias tardes noches aura favor puedo debo hago ustedes usted'.split(' '));
-const norm = t => String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
-const raiz = w => w.length>5 ? w.replace(/(es|s)$/,'') : w;
-const palabras = t => norm(t).split(' ').filter(w=>w && !VACIAS.has(w)).map(raiz);
-const INDICE = BASE.map(b => ({b, frases:b.p.map(palabras)}));
-function buscar(q){
-  const n = norm(q);
-  if (URGENCIA.some(u => n.includes(norm(u)))) return {urgente:true};
-  if (/\bno\b.*\b(muev|movi|patea)/.test(n) && /bebe/.test(n)) return {urgente:true};
-  if (/(sangr|hemorrag)/.test(n) && /(mucho|abundante|embaraz|fuerte)/.test(n)) return {urgente:true};
-  if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey)\b/.test(n) && n.split(' ').length<=3) return {saludo:true};
-  const w = palabras(q); if(!w.length) return null;
-  let mejor=null, pts=0;
-  for (const it of INDICE){
-    for (const f of it.frases){
-      const comun = f.filter(x => w.includes(x)).length;
-      if (!comun) continue;
-      const ratio = comun / Math.max(f.length, 1);
-      if (ratio < 0.6 && comun < 2) continue;
-      const s = ratio + comun*0.15;
-      if (s > pts){ pts = s; mejor = it.b; }
-    }
-  }
-  return pts >= 0.6 ? mejor : null;
-}
+/* ---------- ENTENDER LA PREGUNTA (motor en aura-motor.js, respuestas en aura-base.js) ---------- */
+const MOTOR = AuraMotor(window.AURA_BASE, window.AURA_URGENCIA, window.AURA_SINONIMOS);
+const buscar = q => MOTOR.buscar(q);
 
 /* ---------- VOZ ---------- */
 const synth = window.speechSynthesis; let vozES=null;
@@ -194,9 +140,11 @@ function preguntar(q, porVoz){
   let texto, servicio='', cls='aura';
   if (r && r.urgente){ texto=RESP_URG; cls='aura urgente'; }
   else if (r && r.saludo){ texto='¡Hola! Qué gusto saludarte. Puedes preguntarme sobre embarazo, cesárea, Papanicolaou, VPH, menopausia o nuestros servicios. ¿En qué te ayudo?'; }
-  else if (r){ texto=r.r; servicio=r.s; }
+  else if (r){ texto=r.r; servicio=(r.s==='-'?'':r.s); }
   else { texto=NO_SE; }
-  setTimeout(()=>{ const d=burbuja(cls, texto); acciones(d, servicio, texto);
+  setTimeout(()=>{ const d=burbuja(cls, texto);
+    if (r && r.urgente){ const a=document.createElement('div'); a.className='acciones'; a.innerHTML='<a class="a-cita" href="tel:911">📞 Llamar al 911</a><a class="a-wa" target="_blank" rel="noopener" href="'+WA+encodeURIComponent('Hola, es una urgencia, vengo del asistente Aura.')+'">💬 Avisar por WhatsApp</a>'; d.appendChild(a); }
+    else if(!(r && (r.id==='gracias'||r.id==='adios'))) acciones(d, servicio, texto);
     estado.textContent='🔊 Aura está respondiendo… (toca el micrófono para pausar)';
     hablar(texto, ()=>{ if(conversacion && porVoz && !/urgente/.test(cls)){ estado.textContent='Te escucho… haz otra pregunta'; setTimeout(escuchar, 400); } else { conversacion=false; estado.textContent='Toca el micrófono para otra pregunta'; } }); }, 350);
 }
