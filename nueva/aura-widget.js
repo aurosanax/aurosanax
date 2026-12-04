@@ -1,10 +1,10 @@
-/* AUROSANAX · Aura · MUÑECA INTERACTIVA 1.1 (04/12/2026) · BORRADOR
+/* AUROSANAX · Aura · MUÑECA INTERACTIVA 1.2 (04/12/2026) · BORRADOR
    Modo burbuja: la muñeca escucha y responde con voz en un globito, sin abrir ventana.
    «Ver más» abre la ventana completa. Mensajes guía para aprender a usarla.
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='6';
+  var V='7';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -93,6 +93,21 @@
     ['💡 Puedes preguntarme','«¿Dónde están ubicados?» o «¿Cómo agendo una cita?»'],
     ['🤰 ¿Estás embarazada?','Pregúntame: «¿Cuánto dura la recuperación de una cesárea?»'],
     ['✕ Para terminar','Solo di: «Gracias Aura, nada más»']];
+  /* según la página: ejemplos y sugerencias del tema */
+  var PAG={
+    'obstetricia':['🤰 Estás en Embarazo','«¿Cuánto dura la recuperación de una cesárea?» o «¿Qué vitaminas tomo?»',['cesarea-recuperacion','control-prenatal','vitaminas-embarazo']],
+    'ginecologia':['🌸 Estás en Ginecología','«¿Cada cuánto me hago el Papanicolaou?» o «Tengo flujo raro»',['papanicolaou','chequeo','anticonceptivos']],
+    'menopausia-hormonal':['🌿 Estás en Menopausia','«Tengo calores y sudores» o «¿La terapia hormonal es segura?»',['menopausia','terapia-hormonal','sequedad']],
+    'estetica-funcional':['✨ Estás en Estética íntima','«¿Qué es el láser íntimo?» o «Se me escapa la orina»',['laser-intimo','incontinencia','laser-sesiones']],
+    'labioplastia':['✨ Estás en Labioplastia','«¿Cómo es la labioplastia?» o «¿Cuánto dura la recuperación?»',['labioplastia','laser-intimo','precio']],
+    'regenerativa':['🧬 Estás en Medicina regenerativa','«¿Qué es el plasma rico en plaquetas?»',['prp','capilar','ozono']],
+    'ortomolecular':['💧 Estás en Ortomolecular','«¿Para qué sirve la sueroterapia?»',['sueroterapia','nutricion','ozono']],
+    'vacunacion-vph':['💉 Estás en Vacuna VPH','«¿A qué edad se pone la vacuna?» o «¿Qué es el VPH?»',['vacuna-vph','vph','papanicolaou']],
+    'nutricion-pediatria':['🍎 Estás en Nutrición y Pediatría','«¿Atienden niños?» o «Quiero una dieta»',['pediatria','nutricion','vacunas-ninos']],
+    'nosotros':['👩‍⚕️ Conoce a la doctora','«¿Quién es la doctora?» o «¿Dónde están ubicados?»',['doctora','ubicacion','servicios']]
+  };
+  var pagina=(location.pathname.split('/').pop()||'index').replace(/\.html$/,''), CTX=PAG[pagina]||null;
+  if(CTX) PASOS.splice(1,1,[CTX[0],'Pregúntame, por ejemplo: '+CTX[1]]);
   var paso=0, rotar=null;
   function pintarGlobo(){ var p=PASOS[paso%PASOS.length]; globo.innerHTML='<button class="x" type="button" aria-label="Ocultar">✕</button><b>'+p[0]+'</b>'+p[1]+'<span class="aura-paso">'+(paso%PASOS.length+1)+' de '+PASOS.length+' · toca aquí para empezar</span>'; }
   pintarGlobo(); rotar=setInterval(function(){ paso++; pintarGlobo(); }, 6000);
@@ -139,9 +154,9 @@
   var preguntados={}, BASICOS=['agendar','precio','ubicacion','horario','seguros','primera-consulta'];
   function sugerir(r){
     var B=window.AURA_BASE||[]; if(r&&r.id) preguntados[r.id]=1;
-    var lista=B.filter(function(b){ return r&&r.s&&r.s!=='-'&&b.s===r.s&&!preguntados[b.id]; });
+    var lista=(!r&&CTX)?B.filter(function(b){ return CTX[2].indexOf(b.id)>=0&&!preguntados[b.id]; }):B.filter(function(b){ return r&&r.s&&r.s!=='-'&&b.s===r.s&&!preguntados[b.id]; });
     for(var i=lista.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=lista[i]; lista[i]=lista[j]; lista[j]=t; }
-    lista=lista.slice(0,2);
+    lista=lista.slice(0,(!r&&CTX)?3:2);
     BASICOS.forEach(function(id){ if(lista.length<2&&!preguntados[id]){ var b=B.find(function(x){return x.id===id;}); if(b&&lista.indexOf(b)<0) lista.push(b); } });
     if(!lista.length) return '';
     return '<div class="sug"><span>💡 También puedes preguntarme:</span>'+lista.map(function(b){ return '<button type="button" data-sug="'+esc(bonito(b.p[0]))+'">'+esc(bonito(b.p[0]))+'</button>'; }).join('')+'</div>';
