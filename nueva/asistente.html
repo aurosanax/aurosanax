@@ -240,6 +240,8 @@ window.__aura = {buscar};
 function ponerEstado(tipo, html){ estado.className=tipo||''; estado.innerHTML=html; }
 if (EMBEBIDA) document.body.classList.add('embebida');
 const AUTO = /auto=1/.test(location.search);
+const QINI = new URLSearchParams(location.search).get('q');
+if (QINI) setTimeout(()=>preguntar(QINI), 300);
 if (AUTO){
   const t='¡Hola! Soy Aura 🌸 Ya te estoy escuchando: hazme tu pregunta. Para terminar di «Gracias Aura, nada más».';
   burbuja('aura', t);
