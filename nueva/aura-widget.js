@@ -4,7 +4,7 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='22';
+  var V='23';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -160,14 +160,19 @@
   var reintento=0, RS=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, oyendo=false, conversando=false, oyo=false, avisoPausa=false;
   if(RS){ rec=new RS(); rec.lang=IOS?'es-MX':'es-EC'; rec.interimResults=true;
     rec.maxAlternatives=5;
-    var tFinIOS=null, yaFinal=false;
-    rec.onstart=function(){ yaFinal=false; };
+    var tFinIOS=null, yaFinal=false, vigIOS=null, ultParcial='', tCambio=0, tVoz=0;
+    function cerrarFrase(t){ clearInterval(vigIOS); vigIOS=null; if(yaFinal||!t) return; yaFinal=true; try{ rec.abort(); }catch(_){ try{ rec.stop(); }catch(__){} } oyendo=false; preguntar(t,true); }
+    rec.onstart=function(){ yaFinal=false; ultParcial=''; tCambio=0; tVoz=0;
+      /* iPhone: Safari a veces nunca marca la frase como «final» y repite el mismo texto sin parar.
+         Si el texto no cambia en 1,2 s (o pasan 10 s hablando), se da por terminada la frase. */
+      if(IOS){ clearInterval(vigIOS); vigIOS=setInterval(function(){ if(!ultParcial||yaFinal) return; var ahora=Date.now(); if(ahora-tCambio>1200||ahora-tVoz>10000) cerrarFrase(ultParcial); },250); } };
     rec.onresult=function(e){ oyo=true; var r=e.results[e.results.length-1];
-      if(IOS&&!r.isFinal){ var trans=mejorAlternativa(r); clearTimeout(tFinIOS); tFinIOS=setTimeout(function(){ if(oyendo&&!yaFinal){ yaFinal=true; try{ rec.stop(); }catch(_){} preguntar(trans,true); } },1600); }
-      if(r.isFinal){ clearTimeout(tFinIOS); if(yaFinal) return; yaFinal=true; }
+      if(yaFinal) return;
+      if(IOS&&!r.isFinal){ var trans=mejorAlternativa(r); if(trans!==ultParcial){ ultParcial=trans; tCambio=Date.now(); if(!tVoz) tVoz=tCambio; } }
+      if(r.isFinal){ clearInterval(vigIOS); yaFinal=true; }
       if(typeof agenda!=='undefined'&&agenda&&agenda.paso==='datos'&&(agenda.dpaso==='cedula'||agenda.dpaso==='cel')&&!(agenda.datos&&agenda.datos.conf)){ var dg=((agenda.datos&&agenda.datos.buf)||'')+aDigitos(r[0].transcript); estado('oye','🟢 Oigo: '+(dg||'…')+'  ('+Math.min(dg.length,10)+' de 10)'); var pt=burbuja.querySelector('#auraPts'); if(pt) pt.innerHTML=puntos(Math.min(dg.length,10)); }
       else estado('oye','🟢 «'+r[0].transcript.slice(-30)+'»'); if(r.isFinal){ try{rec.stop();}catch(_){} preguntar(mejorAlternativa(r),true); } };
-    rec.onend=function(){ oyendo=false; micB.classList.remove('oye'); btn.classList.remove('aura-oye');
+    rec.onend=function(){ if(IOS&&!yaFinal&&ultParcial){ cerrarFrase(ultParcial); return; } clearInterval(vigIOS); oyendo=false; micB.classList.remove('oye'); btn.classList.remove('aura-oye');
       if(conversando && !oyo && !(synth&&synth.speaking)){ if(!IOS && pendiente() && reintento<((typeof agenda!=='undefined'&&agenda&&agenda.paso==='datos')?3:1)){ reintento++; setTimeout(function(){ if(conversando&&!oyendo) escuchar(); },250); oyo=false; return; } conversando=false; pausa(null,true); }
       if(oyo) reintento=0; oyo=false;
       setTimeout(function(){ if(!oyendo && !(synth&&synth.speaking) && burbuja.classList.contains('abierta') && estAct[0]==='oye'){ var pe=pendiente(); estado('pausa', pe?'🎤 Micrófono apagado · toca «Hablar» y dime '+pe:'🎤 Micrófono apagado · toca «Hablar» para seguir'); micB.classList.add('pausa','llama'); } },700); };
