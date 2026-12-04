@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.3 (04/12/2026)
+/* AUROSANAX · Asistente de voz «Aura» · BORRADOR 0.4 (04/12/2026)
    Respuestas aprobables por la doctora, sin IA externa, sin servidor, sin hoja. */
 :root{--rosa:#a82f68;--rosa2:#c83d82;--vino:#7d1f4c;--oro:#c9a24f;--fondo:#fff7fb;--tinta:#2f2a2d;--suave:#6f6268;--borde:#f2d4e3}
 *{box-sizing:border-box}
@@ -47,6 +47,7 @@ main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:16px;display:flex;f
 .a-oir{background:#fff;color:var(--vino);border:1px solid var(--borde)}
 .nota{font-size:.75rem;color:var(--suave);text-align:center;margin:6px 0 18px}
 @media (prefers-reduced-motion:reduce){#mic.escuchando{animation:none}}
+body.embebida header{display:none}body.embebida .hola h1{font-size:1.4rem}body.embebida .borrador{font-size:.7rem;padding:4px}
 </style>
 </head>
 <body>
@@ -59,7 +60,7 @@ main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:16px;display:flex;f
   </section>
   <div class="mic-zona">
     <button id="mic" aria-label="Hablar con Aura">🎤</button>
-    <div id="estado">Toca el micrófono una vez y conversa: Aura te escucha, te responde con voz y vuelve a escucharte</div>
+    <div id="estado">Toca el micrófono y conversa. Para terminar di: «Gracias Aura, nada más»</div>
   </div>
   <form class="escribir" id="formTexto" autocomplete="off">
     <input id="texto" placeholder="…o escribe tu pregunta aquí" aria-label="Escribe tu pregunta">
@@ -69,8 +70,8 @@ main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:16px;display:flex;f
   <div id="chat" aria-live="polite"></div>
   <p class="nota">Aura da información general y no reemplaza una consulta médica. Ante una emergencia llama al 911.</p>
 </main>
-<script src="aura-base.js?v=3"></script>
-<script src="aura-motor.js?v=3"></script>
+<script src="aura-base.js?v=4"></script>
+<script src="aura-motor.js?v=4"></script>
 <script>
 {
 /* ---------- BASE DE RESPUESTAS (aprobables por la doctora) ---------- */
@@ -92,11 +93,13 @@ function elegirVoz(){
 }
 if (synth){ elegirVoz(); synth.onvoiceschanged = elegirVoz; }
 let conversacion=false, vozLista=false;
+const EMBEBIDA = /modo=widget/.test(location.search);
+function avisar(estado){ try{ if(window.parent!==window) window.parent.postMessage({aura:estado},'*'); }catch(e){} }
 function desbloquearVoz(){ if(vozLista||!synth) return; try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; synth.speak(u); vozLista=true; }catch(e){} }
 function hablar(t, luego){
   if(!synth){ if(luego) luego(); return; }
   try{ synth.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang = vozES ? vozES.lang : 'es-US'; if(vozES) u.voice=vozES; u.rate=1; u.pitch=1.05;
-    u.onend=()=>{ if(luego) luego(); }; synth.speak(u);}catch(e){ if(luego) luego(); }
+    u.onstart=()=>avisar('hablando'); u.onend=()=>{ avisar('callada'); if(luego) luego(); }; u.onerror=()=>avisar('callada'); synth.speak(u);}catch(e){ if(luego) luego(); }
 }
 const RS = window.SpeechRecognition || window.webkitSpeechRecognition;
 const mic = document.getElementById('mic'), estado = document.getElementById('estado');
@@ -133,8 +136,16 @@ function acciones(div, servicio, texto){
   if(servicio===''&&/Ágora/.test(texto)){ const m=document.createElement('a'); m.className='a-wa'; m.target='_blank'; m.rel='noopener'; m.href='https://www.google.com/maps/search/?api=1&query=-2.1562765,-79.8921168'; m.textContent='📍 Cómo llegar'; a.insertBefore(m, oir); }
   div.appendChild(a);
 }
+const DESPEDIDA = /(gracias|chao|adios|hasta luego).{0,20}(aura|nada mas|eso es todo|eso seria todo)|^(nada mas|eso es todo|eso seria todo|apagate|desactivate|termina(r)? la conversacion)/;
 function preguntar(q, porVoz){
   q = String(q||'').trim(); if(!q) return;
+  const qn = MOTOR.norm(q);
+  if (DESPEDIDA.test(qn)){
+    burbuja('yo', q); conversacion=false; try{ rec && rec.stop(); }catch(e){}
+    const t='Se desactivará la conversación. Gracias por escribirme, ¡cuídate mucho! 🌸';
+    setTimeout(()=>{ burbuja('aura', t); estado.textContent='Conversación terminada. Toca el micrófono si quieres volver a hablar.'; hablar(t, ()=>avisar('cerrar')); }, 300);
+    return;
+  }
   burbuja('yo', q);
   const r = buscar(q);
   let texto, servicio='', cls='aura';
@@ -152,6 +163,8 @@ document.getElementById('formTexto').addEventListener('submit', e => { e.prevent
 const chips=document.getElementById('chips');
 SUGERIDAS.forEach(s=>{ const b=document.createElement('button'); b.type='button'; b.textContent=s; b.onclick=()=>{ desbloquearVoz(); preguntar(s); }; chips.appendChild(b); });
 window.__aura = {buscar};
+if (EMBEBIDA) document.body.classList.add('embebida');
+window.addEventListener('message', e=>{ if(e.data && e.data.aura==='pausar'){ conversacion=false; try{ rec && rec.stop(); }catch(_){} if(synth) synth.cancel(); avisar('callada'); } });
 }
 </script>
 </body>
