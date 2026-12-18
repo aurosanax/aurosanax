@@ -260,5 +260,6 @@ document.getElementById('manosLibres').addEventListener('change', e=>{ desbloque
 window.addEventListener('message', e=>{ if(e.data && e.data.aura==='pausar'){ conversacion=false; try{ rec && rec.stop(); }catch(_){} if(synth) synth.cancel(); avisar('callada'); } });
 }
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1b04e0f3ac694b9cbb5249f872f5cfa5"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
