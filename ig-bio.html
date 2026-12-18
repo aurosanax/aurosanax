@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUROSANAX</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#a82f68">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<noscript><meta http-equiv="refresh" content="1;url=./"></noscript>
+<style>
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;background:#fff8fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#2f2a2d;text-align:center}
+main{padding:24px}
+img{width:110px;height:auto;display:block;margin:0 auto 14px}
+.n{font-size:15px;font-weight:600;letter-spacing:.32em;color:#a82f68;margin:0 0 22px;text-indent:.32em}
+.b{width:120px;height:3px;border-radius:3px;background:#f2c8dc;margin:0 auto 14px;overflow:hidden}
+.b i{display:block;height:100%;width:40%;background:#c83d82;border-radius:3px;animation:v 1s ease-in-out infinite}
+@keyframes v{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+p.t{font-size:13px;color:#5d5559;margin:0}
+a{color:#a82f68;font-size:12px;text-decoration:none;display:inline-block;margin-top:14px;opacity:.85}
+@media (prefers-reduced-motion:reduce){.b i{animation:none;width:100%}}
+</style>
+</head>
+<body>
+<main>
+<img src="img/logo.webp" alt="AUROSANAX" width="110" height="124" style="margin-bottom:22px">
+<div class="b" aria-hidden="true"><i></i></div>
+<p class="t">Abriendo…</p>
+<a href="./" id="c">Continuar</a>
+</main>
+<script>
+(function(){
+try{sessionStorage.setItem('auroOrigen',JSON.stringify({source:'instagram',medium:'bio'}));}catch(e){}
+var ido=false;
+function ir(){if(ido)return;ido=true;location.replace('./');}
+function listo(){setTimeout(ir,700);}
+if(document.readyState==='complete'){listo();}else{window.addEventListener('load',listo);}
+setTimeout(ir,2500);
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1b04e0f3ac694b9cbb5249f872f5cfa5"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
