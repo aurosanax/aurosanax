@@ -4,7 +4,7 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='32';
+  var V='36';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
@@ -357,7 +357,7 @@
   }
   function responder(r, porVoz){
     var texto, servicio='', urg=false;
-    if(r&&r.urgente){ urg=true; texto='Lo que me cuentas puede ser una urgencia. Por favor acude de inmediato al servicio de emergencias más cercano o llama al 911.'; }
+    if(r&&r.urgente){ urg=true; texto=r.animo?'Siento mucho que estés pasando por esto. No tienes que pasar por esto sin apoyo: llama ahora al 911 o pídele a alguien de confianza que se quede contigo. Aquí también estamos: puedes escribirnos por WhatsApp.':'Lo que me cuentas puede ser una urgencia. Por favor acude de inmediato al servicio de emergencias más cercano o llama al 911.'; }
     else if(r&&r.saludo){ texto='¡Hola! Qué gusto saludarte. Pregúntame sobre embarazo, cesárea, Papanicolaou, VPH, menopausia o nuestros servicios.'; }
     else if(r){ texto=r.r; servicio=r.s==='-'?'':r.s; }
     else texto='Esa pregunta la vemos mejor en consulta, para darte una respuesta segura. ¿Te ayudo a agendar o prefieres escribirnos por WhatsApp? También puedes preguntarme de otra forma.';

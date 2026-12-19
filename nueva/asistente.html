@@ -90,8 +90,8 @@ main{padding-bottom:150px}
   <div id="chat" aria-live="polite"></div>
   <p class="nota">Aura da información general y no reemplaza una consulta médica. Ante una emergencia llama al 911.</p>
 </main>
-<script src="aura-base.js?v=19"></script>
-<script src="aura-motor.js?v=19"></script>
+<script src="aura-base.js?v=36"></script>
+<script src="aura-motor.js?v=36"></script>
 <script>
 {
 /* ---------- BASE DE RESPUESTAS (aprobables por la doctora) ---------- */
@@ -206,7 +206,7 @@ function preguntar(q, porVoz){
 }
 function responder(r, porVoz){
   let texto, servicio='', cls='aura';
-  if (r && r.urgente){ texto=RESP_URG; cls='aura urgente'; }
+  if (r && r.urgente){ texto=r.animo?'Siento mucho que estés pasando por esto. No tienes que pasar por esto sin apoyo: llama ahora al 911 o pídele a alguien de confianza que se quede contigo. Aquí también estamos: puedes escribirnos por WhatsApp.':RESP_URG; cls='aura urgente'; }
   else if (r && r.saludo){ texto='¡Hola! Qué gusto saludarte. Puedes preguntarme sobre embarazo, cesárea, Papanicolaou, VPH, menopausia o nuestros servicios. ¿En qué te ayudo?'; }
   else if (r){ texto=r.r; servicio=(r.s==='-'?'':r.s); }
   else { texto=NO_SE; }
