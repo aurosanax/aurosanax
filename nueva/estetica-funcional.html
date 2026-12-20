@@ -68,6 +68,53 @@
   <div class="pasos"><div class="paso"><b>Valoración</b><span>Confidencial y sin apuro</span></div><div class="paso"><b>Opciones</b><span>Te explicamos alternativas</span></div><div class="paso"><b>Tratamiento</b><span>Plan a tu medida</span></div><div class="paso"><b>Control</b><span>Seguimiento de tu evolución</span></div></div>
 </div></section>
 
+<section class="seccion suave" id="mira-el-cambio"><div class="contenedor" style="max-width:620px">
+  <div class="centro"><span class="eyebrow">Simulación</span><h2>✨ Mira el cambio</h2><p>Desliza la barra para comparar.</p></div>
+  <style>
+  .rj{--cw:520px;position:relative;width:100%;max-width:520px;margin:18px auto 0;aspect-ratio:1/1;border-radius:20px;overflow:hidden;box-shadow:var(--sombra-2);touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#eee}
+  .rj img{display:block;pointer-events:none;-webkit-user-drag:none;object-fit:cover}
+  .rj .rj-base{position:absolute;left:0;top:0;width:100%;height:100%}
+  .rj .rj-capa{position:absolute;left:0;top:0;height:100%;width:50%;overflow:hidden}
+  .rj .rj-capa img{width:var(--cw);height:100%;max-width:none}
+  .rj .rj-barra{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.5);pointer-events:none}
+  .rj .rj-tir{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;color:var(--fucsia-oscuro);font-size:18px;font-weight:700;pointer-events:none}
+  .rj .rj-et{position:absolute;top:12px;padding:4px 12px;border-radius:99px;background:rgba(125,31,76,.78);color:#fff;font-size:.8rem;font-weight:600;letter-spacing:.04em;z-index:2}
+  .rj .rj-et.a{left:12px}.rj .rj-et.d{right:12px}
+  .rj input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;z-index:3}
+  .rj-modo{display:block;margin:12px auto 0;padding:9px 20px;border-radius:99px;border:1px solid var(--fucsia-oscuro);background:#fff;color:var(--fucsia-oscuro);font:600 .9rem Montserrat,system-ui,sans-serif;cursor:pointer}
+  .rj-aviso{max-width:520px;margin:14px auto 0;padding:10px 14px;border-radius:12px;border:1px solid var(--borde);background:#fff;font-size:.86rem;text-align:center;color:var(--suave)}
+  .rj-aviso b{color:var(--fucsia-oscuro)}
+  .rj-cta{text-align:center;margin-top:20px}
+  </style>
+  <div class="rj" id="rjCmp">
+    <img class="rj-base" src="img/rejuvenecimiento-despues.webp" width="900" height="900" loading="lazy" alt="Después: piel lisa y luminosa (simulación)">
+    <div class="rj-capa" id="rjCapa"><img src="img/rejuvenecimiento-antes.webp" width="900" height="900" loading="lazy" alt="Antes: piel con arrugas y líneas de expresión (simulación)"></div>
+    <span class="rj-et a">ANTES</span><span class="rj-et d">DESPUÉS</span>
+    <div class="rj-barra" id="rjBarra"></div><div class="rj-tir" id="rjTir">⇆</div>
+    <input type="range" id="rjRng" min="0" max="100" step="0.1" value="50" aria-label="Deslizar para comparar antes y después">
+  </div>
+  <button class="rj-modo" id="rjModo" type="button">✋ Pasar a manual</button>
+  <div class="rj-aviso"><b>Simulación ilustrativa.</b> Imagen de una persona ficticia generada con inteligencia artificial, no es un resultado real. Los resultados varían según cada persona.</div>
+  <div class="rj-cta"><a class="btn btn-principal" href="formulariocita.html">Agenda tu valoración</a></div>
+  <script>
+  (function(){
+    var c=document.getElementById('rjCmp'),r=document.getElementById('rjRng'),k=document.getElementById('rjCapa'),b=document.getElementById('rjBarra'),t=document.getElementById('rjTir'),bt=document.getElementById('rjModo');
+    var auto=!matchMedia('(prefers-reduced-motion: reduce)').matches,fase=0,ult=performance.now(),idle=null,visible=false;
+    function pos(v){r.value=v;k.style.width=v+'%';b.style.left=v+'%';t.style.left=v+'%';}
+    function medir(){c.style.setProperty('--cw',c.clientWidth+'px');}
+    function boton(){bt.textContent=auto?'✋ Pasar a manual':'▶ Automático';}
+    function paso(n){var dt=n-ult;ult=n;if(auto&&visible){fase+=dt/1400;pos(50+42*Math.sin(fase));}requestAnimationFrame(paso);}
+    function aFase(v){fase=Math.asin(Math.max(-1,Math.min(1,(v-50)/42)));}
+    function manual(){auto=false;boton();clearTimeout(idle);idle=setTimeout(function(){aFase(+r.value);auto=true;boton();},6000);}
+    r.addEventListener('input',function(){pos(+r.value);manual();});
+    r.addEventListener('pointerdown',manual);
+    bt.addEventListener('click',function(){clearTimeout(idle);auto=!auto;if(auto)aFase(+r.value);boton();});
+    if('IntersectionObserver' in window){new IntersectionObserver(function(e){visible=e[0].isIntersecting;}).observe(c);}else{visible=true;}
+    window.addEventListener('resize',medir);medir();pos(50);boton();requestAnimationFrame(paso);
+  })();
+  </script>
+</div></section>
+
 <section class="seccion"><div class="contenedor" style="max-width:820px">
   <div class="centro"><span class="eyebrow">Preguntas frecuentes</span><h2>Lo que más nos preguntan</h2></div>
   <div class="faq"><details><summary>¿Todas las mujeres son candidatas?</summary><p>No necesariamente. La indicación depende de la valoración médica, de tus síntomas, tu anatomía y tus expectativas.</p></details><details><summary>¿Cuántas sesiones necesito?</summary><p>Depende del tratamiento y de cada caso. El número de sesiones se define después de la valoración.</p></details><details><summary>¿La consulta es confidencial?</summary><p>Sí. La atención es privada, respetuosa y confidencial.</p></details><details><summary>¿Hay tiempo de recuperación?</summary><p>Varía según el procedimiento: algunos permiten seguir con tu rutina el mismo día y otros requieren unos días de cuidado. Te lo explicamos antes de decidir.</p></details></div>
