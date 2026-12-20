@@ -173,3 +173,36 @@ window.AURA_SINONIMOS = {
   ecografia:'eco', ecografias:'eco', ultrasonido:'eco',
   operacion:'cesarea'
 };
+
+/* =====================================================================
+   EXTENSIONES 0.4 (19/12/2026) · SOLO AGREGAR: no se cambió ninguna frase ni respuesta anterior.
+   BORRADOR: los textos nuevos deben ser revisados y aprobados por la doctora antes de pasar a la principal.
+   ===================================================================== */
+(function(){
+  var B=window.AURA_BASE, ext=function(id,frases){ var t=B.find(function(b){return b.id===id;}); if(t) frases.forEach(function(f){ if(t.p.indexOf(f)<0) t.p.push(f); }); };
+  /* frases nuevas para temas que ya existen */
+  ext('cambiar-cita',['no puedo ir a mi cita','no puedo asistir a mi cita','no puedo venir a mi cita','cancelar mi cita','quiero cancelar mi cita','anular mi cita','cancelar la cita','tengo que cancelar la cita','no voy a poder venir a mi cita']);
+  ext('seguros',['iess','aceptan el iess','trabajan con el iess','issfa','isspol','seguro social','seguro privado','medicina prepagada','prepagada']);
+  ext('precio',['planes para embarazadas','paquete de embarazo','paquete de parto','paquete de cesarea','plan de embarazo','paquetes de maternidad']);
+  /* temas nuevos (van al final: en un empate siempre gana el tema anterior) */
+  B.push(
+   {id:'sintomas-embarazo', s:'Obstetricia', p:['dolor de barriga embarazada','me duele la barriga estando embarazada','me duele la barriga embarazada','me duele el vientre embarazada','dolor abdominal en el embarazo','colicos en el embarazo','dolor de estomago embarazada','calambres en el embarazo','punzadas en el embarazo','dolor en el embarazo','me duele el abdomen estoy embarazada'],
+    r:'Un dolor en la barriga durante el embarazo hay que tomarlo en serio. Si es fuerte o constante, o viene con sangrado, pérdida de líquido, fiebre o si tu bebé se mueve menos, acude ya a emergencias o llama al 911. Si es leve y pasajero, escríbenos por WhatsApp para orientarte y agenda una revisión.'},
+   {id:'aborto-perdida', s:'Obstetricia', p:['aborto','hacen aborto','quiero abortar','interrumpir el embarazo','tuve un aborto','perdi mi embarazo','aborto espontaneo','perdida del embarazo','perdi al bebe','legrado','amenaza de aborto'],
+    r:'Es un tema delicado y te atendemos con respeto y total confidencialidad. Si tienes sangrado fuerte, dolor intenso o fiebre, acude a emergencias o llama al 911. Para conversarlo con la doctora, escríbenos por WhatsApp o agenda una consulta.'},
+   {id:'ecografia-ginecologica', s:'Ginecología', p:['ecografia transvaginal','eco transvaginal','tienen ecografia transvaginal','ecografia pelvica','ecografia ginecologica','ecografia de ovarios','ecografia del utero'],
+    r:'Sobre ecografías ginecológicas (pélvica o transvaginal), escríbenos por WhatsApp y te confirmamos cómo se realizan y cómo prepararte. Si quieres que la doctora te revise, agenda una consulta.'},
+   {id:'llegar-detalle', s:'', p:['tienen parqueadero','hay parqueadero','hay estacionamiento','tienen estacionamiento','donde parqueo','donde puedo parquear','tienen parqueo','en que piso esta el consultorio','en que piso queda','a que piso subo','como llego en bus','como llego en carro','que bus tomo','como llego en taxi','cual es la entrada del edificio'],
+    r:'Para saber dónde parquear, a qué piso subir o cómo llegar en bus o en carro al Edificio Ágora 21, escríbenos por WhatsApp y te enviamos la indicación exacta. Toca «Cómo llegar» para ver la ruta en el mapa.'},
+   {id:'consulta-virtual', s:'', p:['consulta virtual','consulta en linea','consulta online','atienden por videollamada','atienden por zoom','telemedicina','consulta por videollamada','cita virtual','atienden a distancia'],
+    r:'Sobre consultas virtuales o por videollamada, escríbenos por WhatsApp y te confirmamos si están disponibles para tu caso. Para un examen físico, la consulta es en el consultorio.'},
+   {id:'sangrado-relaciones', s:'Ginecología', p:['sangrado despues de las relaciones','sangro despues de tener relaciones','sangrado con las relaciones','me sale sangre al tener relaciones','sangrado postcoital','sangro cuando tengo relaciones'],
+    r:'Un sangrado después de las relaciones no es lo esperado y conviene revisarlo; suele tener causas tratables. Agenda una consulta para evaluarte. Si el sangrado es abundante o tienes dolor fuerte, acude a emergencias.'},
+   {id:'regla-abundante', s:'Ginecología', p:['regla abundante','menstruacion muy abundante','coagulos en la regla','regla muy larga','mi regla dura mucho','menstruacion con coagulos'],
+    r:'Una regla muy abundante, con coágulos grandes o que dura más de lo habitual merece revisión: puede causar anemia y suele tener tratamiento. Agenda una consulta. Si empapas una toalla cada hora o te sientes mareada, acude a emergencias.'}
+  );
+  /* más frases de urgencia (solo las que no se confunden con otras preguntas) */
+  ['no puedo respirar','me falta el aire','falta de aire','me ahogo','perdi el conocimiento','no respira','esta morado','no quiero vivir','quiero morir','quiero morirme','suicidio','suicidarme','matarme','acabar con mi vida','terminar con mi vida'].forEach(function(u){ if(window.AURA_URGENCIA.indexOf(u)<0) window.AURA_URGENCIA.push(u); });
+  /* palabras de la calle */
+  Object.assign(window.AURA_SINONIMOS,{prenada:'embarazo',prenadas:'embarazo',keda:'queda',kedan:'queda',embarasada:'embarazo'});
+})();

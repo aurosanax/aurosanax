@@ -1,4 +1,4 @@
-/* AUROSANAX · Aura · MOTOR DE ENTENDIMIENTO 0.3 (04/12/2026)
+/* AUROSANAX · Aura · MOTOR DE ENTENDIMIENTO 0.4 (19/12/2026; 0.3 + desempate por palabra rara, relleno que no decide y flag «animo»)
    Entiende la pregunta aunque falten letras o tildes: normaliza, usa sinónimos,
    compara palabras parecidas (distancia de edición) y da más peso a las palabras raras. */
 (function(g){
@@ -22,7 +22,14 @@
     const SINF = {}; Object.keys(SIN).forEach(k=>SINF[fon(k)]=fon(SIN[k]));
     const VACF = new Set([...VACIAS].map(fon)), CLAF = new Set([...CLAVE].map(fon));
     const canon = w => SINF[w] || w;
-    function toks(t, conClave){ return norm(t).split(' ').map(fon).filter(w=>w && (!VACF.has(w) || (conClave && CLAF.has(w)))).map(w=>raiz(canon(w))); }
+    /* 0.4 (19/12) · frases de angustia emocional: Aura da un mensaje propio, cálido (solo cambia el texto, no el flujo) */
+    const ANIMO = /(quiero morir|quiero morirme|no quiero vivir|quitarme la vida|acabar con mi vida|terminar con mi vida|suicid|matarme|hacerme dano)/;
+    /* 0.4 · palabras de relleno: por sí solas no deciden un tema («¿hacen botox?» no es «qué servicios tienen») */
+    const GEN = new Set(['hacen','hace','tienen','tiene','ofrecen','manejan','realizan'].map(x=>raiz(canon(fon(x)))));
+    const RELL = new Set(['pregunta','preguntas','duda','dudas','hoy','ahorita','manana','tarde','temprano','noche'].map(x=>raiz(canon(fon(x)))));
+    /* 0.4: «no puedo quedar embarazada» (no logro, no consigo) es otra cosa que «no quiero quedar embarazada»: «puedo» y «quiero» son palabras de relleno, así que se marca antes */
+    const INF = t => t.replace(/\bno (puedo|logro|consigo|pude) (quedar|quedarme)\b/g,'infertil quedar');
+    function toks(t, conClave){ return INF(norm(t)).split(' ').map(fon).filter(w=>w && (!VACF.has(w) || (conClave && CLAF.has(w)))).map(w=>raiz(canon(w))); }
     const URGF = (URG||[]).map(u=>norm(u).split(' ').map(fon));
     const VOCU = [...new Set(URGF.flat())];
     function cerca(w,v){ const d0 = w.length<=3?0:(w.length<=6?1:2); return Math.abs(w.length-v.length)<=d0 && lev(w,v)<=d0; }
@@ -38,6 +45,7 @@
     }
     // índice y pesos (palabras raras pesan más)
     const IDX = BASE.map(b=>({b, fr:b.p.map(x=>toks(x,true)).filter(f=>f.length)}));
+    IDX.forEach(it=>{ it.raw=[]; it.b.p.forEach(x=>{ if(toks(x,true).length) it.raw.push(norm(x)); }); });   /* 0.4: texto de cada frase, para desempatar por parecido */
     const df = {}; let N=0; IDX.forEach(it=>{ const vistos=new Set(); it.fr.forEach(f=>f.forEach(w=>vistos.add(w))); vistos.forEach(w=>df[w]=(df[w]||0)+1); N++; });
     const VOC = Object.keys(df);
     const peso = w => Math.log(1 + N/((df[w]||0)+0.5));
@@ -56,30 +64,35 @@
     function buscar(q){
       const n = norm(q).replace(/^(oye |hola |disculpa |una pregunta |hola aura |aura )*(doctora|doctorita|doc|dra|doctor|aura)\b ?/,'').trim() || norm(q);
       if (!n) return null;
-      if (esUrgente(n)) return {urgente:true};
+      if (esUrgente(n)) return {urgente:true, animo:ANIMO.test(n)};
       const palabras = n.split(' ');
       if (palabras.length<=3 && /^(hola|holi|buenas|buenos dias|buenas tardes|buenas noches|hey|ola)\b/.test(n)) return {saludo:true};
-      const esCort = x=>CORTESIA.has(x)||CORTESIA.has(x+'s')||CORTESIA.has(x+'es');
+      const esCort = x=>x!=='no' && (CORTESIA.has(x)||CORTESIA.has(x+'s')||CORTESIA.has(x+'es'));   /* 0.4: «no» ya no se borra como si fuera «nos» (antes «no puedo ir a mi cita» se leía «ir a mi cita») */
       const crudos = toks(n,true);
-      const contenido = [...new Set(crudos.filter(x=>!esCort(x)).map(corregir))].filter(x=>!esCort(x));
+      let contenido = [...new Set(crudos.filter(x=>!esCort(x)).map(corregir))].filter(x=>!esCort(x));
+      if (contenido.length===1 && contenido[0]==='no') contenido=[];   /* «no, gracias» sigue siendo cortesía */
       const soloCortesia = !contenido.length;
       let w = soloCortesia ? [...new Set(crudos)] : contenido;
       if ((w.includes('cuesta') || /\bcuanto\b.*\b(vale|valen|sale|cobran)\b/.test(n)) && !/(iphone|celular|carro|casa|pizza)/.test(n)){ const pr=BASE.find(b=>b.id==='precio'); if(pr) return Object.assign({puntaje:1}, pr); }
       if (!w.length) return null;
-      let mejor=null, pts=0; const porTema={};
+      let mejor=null, pts=0, mejorHit=0, mejorToks=[], mejorD=1e9; const porTema={};
       for (const it of IDX){
         if ((it.b.s==='-') !== soloCortesia) continue;   // gracias/adiós solo si no hay otra pregunta
-        for (const f of it.fr){
+        for (let fi=0; fi<it.fr.length; fi++){ const f=it.fr[fi];
           let tot=0, hit=0, nhit=0;
           for (const x of f){ const p=peso(x); tot+=p; if (w.includes(x)){ hit+=p; nhit++; } }
           if (!nhit) continue;
           const cobertura = hit/tot;                         // cuánto de la frase está en la pregunta
           const precision = nhit/Math.max(w.length,1);        // cuánto de la pregunta explica la frase
           const s = cobertura*0.75 + precision*0.25 + (nhit>=2?0.05:0);
-          if (s>pts){ pts=s; mejor=it.b; }
+          let dd=1e9, empate=Math.abs(s-pts)<=1e-9 && pts>0;
+          if (empate && s>=1-1e-9 && Math.abs(hit-mejorHit)<=1e-9) dd=lev(n, it.raw[fi]);   /* el parecido solo desempata cuando la frase coincide completa */
+          if (s>pts+1e-9 || (empate && hit>mejorHit+1e-9) || (empate && s>=1-1e-9 && Math.abs(hit-mejorHit)<=1e-9 && dd<mejorD)){ pts=s; mejor=it.b; mejorHit=hit; mejorD=(dd<1e9?dd:lev(n,it.raw[fi])); mejorToks=f.filter(x=>w.includes(x)); }   /* 0.4: en empate gana la palabra más rara y, si sigue el empate, la frase más parecida a lo escrito */
           if (!porTema[it.b.id] || s>porTema[it.b.id].s) porTema[it.b.id]={s, b:it.b};
         }
       }
+      /* 0.4: si el tema solo coincide por palabras de relleno y la pregunta trae una palabra desconocida, no se adivina */
+      if (pts>=0.55 && !soloCortesia && mejorToks.length && mejorToks.every(x=>GEN.has(x)) && w.some(x=>!df[x] && x.length>=4 && !RELL.has(x))) return null;
       if (pts>=0.55) return Object.assign({puntaje:+pts.toFixed(2)}, mejor);
       const cand = Object.values(porTema).filter(x=>x.s>=0.38 && x.b.s!=='-').sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.b);
       if (cand.length) return {dudas:cand};
