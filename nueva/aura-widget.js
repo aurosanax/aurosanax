@@ -140,7 +140,7 @@
   /* ---------- motor (se carga al primer toque) ---------- */
   var M=null, cargando=null;
   function cargar(src){ return new Promise(function(ok,mal){ var s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=mal; document.head.appendChild(s); }); }
-  function motor(){ if(M) return Promise.resolve(M); if(!cargando) cargando=cargar('aura-base.js?v='+V).then(function(){ return cargar('aura-motor.js?v='+V); }).then(function(){ return cargar('aura-horarios.js?v='+V).catch(function(){}); }).then(function(){ M=window.AuraMotor(window.AURA_BASE,window.AURA_URGENCIA,window.AURA_SINONIMOS); return M; }); return cargando; }
+  function motor(){ if(M) return Promise.resolve(M); if(!cargando) cargando=cargar('aura-base.js?v='+V).then(function(){ return cargar('aura-motor.js?v='+V); }).then(function(){ return cargar('aura-horarios.js?v='+V).catch(function(){}); }).then(function(){ return cargar('aura-memoria.js?v=1').catch(function(){}); }).then(function(){ M=window.AuraMotor(window.AURA_BASE,window.AURA_URGENCIA,window.AURA_SINONIMOS); return M; }); return cargando; }
 
   /* ---------- voz ---------- */
   var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -345,9 +345,10 @@
       if(agenda&&agenda.paso){ if(agendaResponder(q,n,porVoz)) return; if(agenda&&agenda.paso==='listo'&&(QUIERE.test(n)||/(cita|turno|agend|reserv)/.test(n))&&!/(otra|nueva|otro) (cita|turno|hora|horario|dia)/.test(n)){ mostrar('Tu horario ya está elegido: '+agenda.resumen+' 👇 Ahora solo faltan tus datos.', '<button type="button" class="p" data-dictar>🎤 Dictarle mis datos a Aura</button><a href="'+agenda.url+'">✍️ Escribirlos yo en el formulario</a><button type="button" data-otro>🔄 Elegir otra hora</button>', true); return; } }
       if(dudas){ var k=/\b(1|uno|primera|primero)\b/.test(n)?0:/\b(2|dos|segunda|segundo)\b/.test(n)?1:/\b(3|tres|tercera|tercero)\b/.test(n)?2:-1; if(k>=0&&dudas[k]){ var d=dudas[k]; dudas=null; responder(d,porVoz); return; } dudas=null; }
       var r=M.buscar(q);
-      if(!(r&&r.urgente) && esAgendar(n, r&&r.id?r:null)){ agenda=null; agendaInicio(n,porVoz,r&&r.id==='horario'); return; }
+      if(window.AuraMemoria) r=AuraMemoria.aplicar(n,r);
+      if(!(r&&r.urgente) && esAgendar(n, r&&r.id?r:null)){ agenda=null; agendaInicio(r&&r.cita?n+' '+r.cita:n,porVoz,r&&r.id==='horario'); return; }
       if(agenda) agenda=null;
-      if(r&&r.dudas){ dudas=r.dudas;
+      if(r&&r.dudas){ dudas=r.dudas; if(window.AuraMemoria) AuraMemoria.olvidar();
         var ops=r.dudas.map(function(d,i){ return '<button type="button" data-op="'+i+'">'+(i+1)+') '+esc(etiqueta(d.id))+'</button>'; }).join('')+'<a class="w" target="_blank" rel="noopener" href="'+WA+encodeURIComponent('Hola, vengo de Aura y tengo una pregunta: '+q)+'">Ninguna: WhatsApp</a>';
         mostrar('No estoy segura de haberte entendido. ¿Quisiste decir…? Toca una opción o dime el número.', ops);
         hablar('No estoy segura de haberte entendido. ¿Quisiste decir: '+r.dudas.map(function(d,i){return (i+1)+', '+etiqueta(d.id);}).join('; ')+'?', function(){ if(conversando&&porVoz) setTimeout(escucharAuto,400); else pausa('🎤 Micrófono apagado · toca «Hablar» o elige una opción'); });
@@ -357,6 +358,7 @@
   }
   function responder(r, porVoz){
     var texto, servicio='', urg=false;
+    if(window.AuraMemoria) AuraMemoria.anotar(r);
     if(r&&r.urgente){ urg=true; texto=r.animo?'Siento mucho que estés pasando por esto. No tienes que pasar por esto sin apoyo: llama ahora al 911 o pídele a alguien de confianza que se quede contigo. Aquí también estamos: puedes escribirnos por WhatsApp.':'Lo que me cuentas puede ser una urgencia. Por favor acude de inmediato al servicio de emergencias más cercano o llama al 911.'; }
     else if(r&&r.saludo){ texto='¡Hola! Qué gusto saludarte. Pregúntame sobre embarazo, cesárea, Papanicolaou, VPH, menopausia o nuestros servicios.'; }
     else if(r){ texto=r.r; servicio=r.s==='-'?'':r.s; }
@@ -754,7 +756,7 @@
     conversando=true; hablar('¡Hola! Soy Aura. Ya te estoy escuchando, hazme tu pregunta.', function(){ escuchar(); });
   }
   function terminar(conVoz){
-    conversando=false; dudas=null; try{ rec&&rec.stop(); }catch(_){}
+    conversando=false; dudas=null; if(window.AuraMemoria) AuraMemoria.olvidar(); try{ rec&&rec.stop(); }catch(_){}
     var t='Se desactivará la conversación. ¡Cuídate mucho! 🌸';
     mostrar(t+'\n\nCuando quieras volver a hablar, tócame otra vez.', null, true, false, '', true);
     agenda=null; var cerrarTodo=function(){ setTimeout(function(){ burbuja.className='aura-caja'; micB.className=''; estadoB.className=''; hablando(false); btn.classList.remove('aura-oye'); avisoPausa=false; ultima=''; preguntados={}; }, 1800); };
