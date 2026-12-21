@@ -241,3 +241,21 @@ picture.vertical{display:block}
 .ubicacion-llamado a{color:inherit;text-decoration:underline}
 @media (max-width:640px){.mapa iframe{height:280px}}
 @media print{.barra-app,.wa-flotante,.menu-movil,header .btn{display:none!important}body{padding-bottom:0!important}}
+
+/* ===== Pulido premium 20/12 (solo borrador): solo celular, mismos colores y letras ===== */
+h1,h2,h3{text-wrap:balance}
+.lead,.tarjeta p,.paso span{text-wrap:pretty}
+.paso span{display:block;line-height:1.45}
+@media(max-width:640px){
+  body{line-height:1.55}
+  .seccion{padding:40px 0}
+  .medica{background:none;border:0;box-shadow:none;padding:0;gap:16px}
+  .sellos .sello{border:0;box-shadow:none;background:none}
+  .sellos .sello+.sello{border-left:1px solid var(--borde);border-radius:0}
+}
+@media(max-width:960px){
+  #auraBtn{zoom:.74;bottom:118px!important}
+}
+@media(max-width:640px){
+  .medica .chips{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:300px;margin-left:auto;margin-right:auto;text-align:center}
+}
