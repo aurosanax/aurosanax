@@ -201,9 +201,12 @@
     .calendar-day-mini .qty b{font-size:11px;font-weight:800}
     .calendar-day-mini .qty i{font-style:normal;font-size:8.5px;font-weight:600}
     .calendar-day-mini.available{min-height:58px}
-    #id_medico{text-overflow:ellipsis;padding-right:34px}
+    .medico-caja{position:relative}
+    #id_medico{color:transparent;width:100%}
+    #id_medico option{color:#212529}
+    .medico-nombre{position:absolute;left:0;right:0;top:0;min-height:52px;display:flex;align-items:center;padding:8px 38px 8px 14px;font-weight:600;font-size:16px;line-height:1.3;color:#3d2a35;pointer-events:none}
     @media(max-width:520px){ .auro-serv-card{gap:10px!important} .auro-serv-card .txt{flex:1;min-width:0;text-align:left} .auro-serv-card .txt b{font-size:15px;line-height:1.25} .auro-serv-card .acc{white-space:nowrap;font-size:12px} .auro-serv-card .ico{flex:none} }
-    @media(max-width:400px){ .calendar-grid-mini{gap:3px} .calendar-nav{gap:4px} #id_medico{font-size:16px;padding-left:10px} }
+    @media(max-width:400px){ .calendar-grid-mini{gap:3px} .calendar-nav{gap:4px} }
   </style>
 </head>
 <body>
@@ -2065,13 +2068,14 @@ async function apiGet(accion, params){
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1b04e0f3ac694b9cbb5249f872f5cfa5"}'></script><!-- End Cloudflare Web Analytics -->
 <script>
-/* En pantallas angostas la lista muestra «Dra. Nombre Apellido»; el nombre completo se sigue usando en la reserva. */
+/* El nombre del médico viene de Configuración y se muestra COMPLETO (en dos renglones si hace falta). */
 (function(){
   var sel=document.getElementById('id_medico'); if(!sel) return;
-  function corto(t){ var p=t.trim().split(/\s+/), tit=/^(dra?|lic|od|obst)\.?$/i.test(p[0])?p.shift():''; if(p.length<4) return t; return (tit?tit+' ':'')+p[0]+' '+p[p.length-2]; }
-  function ajustar(){ var angosto=window.innerWidth<600;
-    [].forEach.call(sel.options,function(o){ if(!o.value) return; var full=o.getAttribute('data-full')||o.textContent; o.setAttribute('data-full',full); var t=angosto?corto(full):full; if(o.textContent!==t) o.textContent=t; }); }
-  new MutationObserver(ajustar).observe(sel,{childList:true}); window.addEventListener('resize',ajustar); ajustar();
+  var caja=document.createElement('div'); caja.className='medico-caja'; sel.parentNode.insertBefore(caja,sel); caja.appendChild(sel);
+  var ver=document.createElement('span'); ver.className='medico-nombre'; ver.setAttribute('aria-hidden','true'); caja.appendChild(ver);
+  function pintar(){ var o=sel.options[sel.selectedIndex], t=o?o.textContent:''; if(ver.textContent!==t) ver.textContent=t;
+    var h=Math.max(52,ver.offsetHeight)+'px'; if(ver.offsetHeight && sel.style.height!==h) sel.style.height=h; }
+  sel.addEventListener('change',pintar); window.addEventListener('resize',pintar); setInterval(pintar,300); pintar();
 })();
 </script>
 </body>
