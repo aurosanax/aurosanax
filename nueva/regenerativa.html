@@ -134,8 +134,8 @@
     function pos(v){r.value=v;k.style.width=v+'%';b.style.left=v+'%';t.style.left=v+'%';}
     function medir(){c.style.setProperty('--cw',c.clientWidth+'px');}
     function boton(){bt.textContent=auto?'✋ Pasar a manual':'▶ Automático';}
-    function paso(n){var dt=n-ult;ult=n;if(auto&&visible){fase+=dt/1400;pos(50+42*Math.sin(fase));}requestAnimationFrame(paso);}
-    function aFase(v){fase=Math.asin(Math.max(-1,Math.min(1,(v-50)/42)));}
+    function paso(n){var dt=n-ult;ult=n;if(auto&&visible){fase+=dt/1400;pos(50+18*Math.sin(fase));}requestAnimationFrame(paso);}
+    function aFase(v){fase=Math.asin(Math.max(-1,Math.min(1,(v-50)/18)));}
     function manual(){auto=false;boton();clearTimeout(idle);idle=setTimeout(function(){aFase(+r.value);auto=true;boton();},6000);}
     r.addEventListener('input',function(){pos(+r.value);manual();});
     r.addEventListener('pointerdown',manual);
