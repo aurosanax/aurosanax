@@ -69,7 +69,7 @@
 </div></section>
 
 <section class="seccion" id="mira-el-cambio"><div class="contenedor" style="max-width:620px">
-  <div class="centro"><span class="eyebrow">Simulación</span><h2>✨ Mira el cambio</h2><p>Desliza la barra para comparar.</p></div>
+  <div class="centro"><span class="eyebrow">Simulación</span><h2>Mira el cambio</h2><p class="rj-texto">Las líneas de expresión aparecen con los años, el sol y los gestos. En la consulta se valora tu piel y se indica lo más adecuado para ti.</p></div>
   <style>
   .rj{--cw:520px;position:relative;width:100%;max-width:520px;margin:18px auto 0;aspect-ratio:1/1;border-radius:20px;overflow:hidden;box-shadow:var(--sombra-2);touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#eee}
   .rj img{display:block;pointer-events:none;-webkit-user-drag:none;object-fit:cover}
@@ -82,8 +82,9 @@
   .rj .rj-et.a{left:12px}.rj .rj-et.d{right:12px}
   .rj input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;z-index:3}
   .rj-modo{display:block;margin:12px auto 0;padding:9px 20px;border-radius:99px;border:1px solid var(--fucsia-oscuro);background:#fff;color:var(--fucsia-oscuro);font:600 .9rem Montserrat,system-ui,sans-serif;cursor:pointer}
-  .rj-aviso{max-width:520px;margin:14px auto 0;padding:10px 14px;border-radius:12px;border:1px solid var(--borde);background:#fff;font-size:.86rem;text-align:center;color:var(--suave)}
-  .rj-aviso b{color:var(--fucsia-oscuro)}
+  .rj-texto{max-width:30em;margin:0 auto;line-height:1.65;color:var(--suave);text-align:center;text-wrap:balance}
+  .rj-aviso{margin:16px auto 0;text-align:center;font-size:.78rem;font-style:italic;color:var(--suave)}
+  .rj-aviso::before{content:"";display:block;width:44px;height:1px;margin:0 auto 10px;background:#d9b77a}
   .rj-cta{text-align:center;margin-top:20px}
   </style>
   <div class="rj" id="rjCmp">
@@ -94,7 +95,7 @@
     <input type="range" id="rjRng" min="0" max="100" step="0.1" value="50" aria-label="Deslizar para comparar antes y después">
   </div>
   <button class="rj-modo" id="rjModo" type="button">✋ Pasar a manual</button>
-  <div class="rj-aviso"><b>Simulación ilustrativa.</b> Imagen de una persona ficticia generada con inteligencia artificial, no es un resultado real. Los resultados varían según cada persona.</div>
+  <p class="rj-aviso">Imagen ilustrativa, no es un caso real.</p>
   <div class="rj-cta"><a class="btn btn-principal" href="formulariocita.html">Agenda tu valoración</a></div>
   <script>
   (function(){
@@ -116,7 +117,7 @@
 </div></section>
 
 <section class="seccion" id="mira-el-cambio-varices" style="padding-top:0"><div class="contenedor" style="max-width:620px">
-  <div class="centro"><span class="eyebrow">Simulación</span><h2>Várices</h2><p>Desliza la barra para comparar.</p></div>
+  <div class="centro"><span class="eyebrow">Simulación</span><h2>Várices</h2><p class="rj-texto">Son venas que se hacen visibles en las piernas. En la consulta se revisa tu caso y se te explica qué opción te conviene.</p></div>
   <div class="rj" id="rjCmpV">
     <img class="rj-base" src="img/varices-despues.webp" width="900" height="900" loading="lazy" alt="Después: pierna con venas mucho más tenues (simulación)">
     <div class="rj-capa" id="rjCapaV"><img src="img/varices-antes.webp" width="900" height="900" loading="lazy" alt="Antes: pierna con várices finas o arañitas (simulación)"></div>
@@ -125,7 +126,7 @@
     <input type="range" id="rjRngV" min="0" max="100" step="0.1" value="50" aria-label="Deslizar para comparar antes y después">
   </div>
   <button class="rj-modo" id="rjModoV" type="button">✋ Pasar a manual</button>
-  <div class="rj-aviso"><b>Simulación ilustrativa.</b> Imagen de una persona ficticia generada con inteligencia artificial, no es un resultado real. Los resultados varían según cada persona.</div>
+  <p class="rj-aviso">Imagen ilustrativa, no es un caso real.</p>
   <div class="rj-cta"><a class="btn btn-principal" href="formulariocita.html">Agenda tu valoración</a></div>
   <script>
   (function(){
