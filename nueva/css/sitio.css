@@ -265,14 +265,6 @@ h1,h2,h3{text-wrap:balance}
 .datos-contacto li{align-items:center}
 .lista-check li::before{content:"";left:2px;top:10px;width:8px;height:4px;border:solid var(--fucsia);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg);box-sizing:content-box}
 @media(max-width:640px){
-  .rejilla{grid-template-columns:1fr 1fr;gap:12px}
-  .rejilla>.tarjeta:last-child:nth-child(odd){grid-column:1/-1}
-  .tarjeta{border-radius:18px;box-shadow:0 10px 22px rgba(168,47,104,.13)}
-  .tarjeta .cuerpo{padding:10px 10px 12px}
-  .tarjeta h3{font-size:.86rem;line-height:1.25;hyphens:manual}
-  .tarjeta p{font-size:.76rem;line-height:1.4;margin-bottom:10px}
-  .tarjeta .acciones{flex-direction:column;gap:6px}
-  .tarjeta .btn{width:100%;box-sizing:border-box;justify-content:center;text-align:center;padding:8px 6px;font-size:.8rem}
   .es-inicio .portada h1{font-size:1.65rem;line-height:1.18}
   .portada .botones .btn-principal{width:100%;box-sizing:border-box;justify-content:center;text-align:center;font-size:1.05rem;padding-top:15px;padding-bottom:15px}
   .portada .botones .btn-wa{border-width:1px;padding:8px 22px;font-size:.9rem}
