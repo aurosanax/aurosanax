@@ -259,3 +259,24 @@ h1,h2,h3{text-wrap:balance}
 @media(max-width:640px){
   .medica .chips{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:300px;margin-left:auto;margin-right:auto;text-align:center}
 }
+
+/* ===== Pulido premium 2 (20/12, solo borrador) ===== */
+.ico-l{width:20px;height:20px;fill:none;stroke:var(--fucsia);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex:none}
+.datos-contacto li{align-items:center}
+.lista-check li::before{content:"";left:2px;top:10px;width:8px;height:4px;border:solid var(--fucsia);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg);box-sizing:content-box}
+@media(max-width:640px){
+  .rejilla{grid-template-columns:1fr 1fr;gap:12px}
+  .rejilla>.tarjeta:last-child:nth-child(odd){grid-column:1/-1}
+  .tarjeta{border-radius:18px;box-shadow:0 10px 22px rgba(168,47,104,.13)}
+  .tarjeta .cuerpo{padding:10px 10px 12px}
+  .tarjeta h3{font-size:.86rem;line-height:1.25;hyphens:manual}
+  .tarjeta p{font-size:.76rem;line-height:1.4;margin-bottom:10px}
+  .tarjeta .acciones{flex-direction:column;gap:6px}
+  .tarjeta .btn{width:100%;box-sizing:border-box;justify-content:center;text-align:center;padding:8px 6px;font-size:.8rem}
+  .es-inicio .portada h1{font-size:1.65rem;line-height:1.18}
+  .portada .botones .btn-principal{width:100%;box-sizing:border-box;justify-content:center;text-align:center;font-size:1.05rem;padding-top:15px;padding-bottom:15px}
+  .portada .botones .btn-wa{border-width:1px;padding:8px 22px;font-size:.9rem}
+  .portada .sellos{gap:0;border-top:1px solid #d9b77a;border-bottom:1px solid #d9b77a;padding:6px 0}
+  .portada .sellos .sello{min-height:54px;padding:4px 2px}
+  .portada .sellos .sello+.sello{border-left-color:#ead9b6}
+}
