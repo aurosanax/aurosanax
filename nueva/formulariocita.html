@@ -194,8 +194,20 @@
     .center-contact-item i{margin-top:1px;color:#fde68a}
 
   </style>
+  <style>
+    /* PREMIUM celular (21/12): turnos en dos renglones y nombre del médico completo */
+    .calendar-day-mini .qty{display:flex;flex-direction:column;align-items:center;gap:1px;padding:0;letter-spacing:0;line-height:1}
+    .calendar-day-mini .qty:empty{display:none}
+    .calendar-day-mini .qty b{font-size:11px;font-weight:800}
+    .calendar-day-mini .qty i{font-style:normal;font-size:8.5px;font-weight:600}
+    .calendar-day-mini.available{min-height:58px}
+    #id_medico{text-overflow:ellipsis;padding-right:34px}
+    @media(max-width:520px){ .auro-serv-card{gap:10px!important} .auro-serv-card .txt{flex:1;min-width:0;text-align:left} .auro-serv-card .txt b{font-size:15px;line-height:1.25} .auro-serv-card .acc{white-space:nowrap;font-size:12px} .auro-serv-card .ico{flex:none} }
+    @media(max-width:400px){ .calendar-grid-mini{gap:3px} .calendar-nav{gap:4px} #id_medico{font-size:16px;padding-left:10px} }
+  </style>
 </head>
 <body>
+<div id="tiraBorrador" style="text-align:center;background:#fff3cd;color:#6b5200;border-bottom:1px solid #e9c46a;padding:4px 10px;font:700 11px/1.4 Montserrat,system-ui,sans-serif">🧪 BORRADOR · no es la web oficial</div>
   <div class="page">
     <div class="shell">
       <aside class="hero">
@@ -789,7 +801,7 @@ async function apiGet(accion, params){
           iso === selected ? 'selected' : '',
           iso === today ? 'today' : ''
         ].join(' ');
-        const texto = disponible ? total + ' turno' + (total === 1 ? '' : 's') : '';
+        const texto = disponible ? '<b>' + total + '</b><i>turno' + (total === 1 ? '' : 's') + '</i>' : '';
         html += disponible
           ? `<div class="${css}" role="button" tabindex="0" onclick="seleccionarDiaMini('${iso}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();seleccionarDiaMini('${iso}');}"><span class="num">${day}</span><span class="qty">${texto}</span></div>`
           : `<div class="${css}"><span class="num">${day}</span><span class="qty">${texto}</span></div>`;
@@ -1965,7 +1977,6 @@ async function apiGet(accion, params){
       renderHorasDisponibles();
     }
   </script>
-<div style="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;background:#fff3cd;color:#6b5200;border:1px solid #e9c46a;border-radius:999px;padding:4px 12px;font:700 11px Montserrat,system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.12);white-space:nowrap">🧪 BORRADOR · no es la web oficial</div>
 <script>
 /* AURA PASO 3 · BORRADOR (04/12/2026) · bloque agregado al final: si la página llega desde Aura con
    ?fecha=AAAA-MM-DD&hora=HH:MM, deja marcados ese día y esa hora (solo si siguen libres).
@@ -2053,5 +2064,15 @@ async function apiGet(accion, params){
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1b04e0f3ac694b9cbb5249f872f5cfa5"}'></script><!-- End Cloudflare Web Analytics -->
+<script>
+/* En pantallas angostas la lista muestra «Dra. Nombre Apellido»; el nombre completo se sigue usando en la reserva. */
+(function(){
+  var sel=document.getElementById('id_medico'); if(!sel) return;
+  function corto(t){ var p=t.trim().split(/\s+/), tit=/^(dra?|lic|od|obst)\.?$/i.test(p[0])?p.shift():''; if(p.length<4) return t; return (tit?tit+' ':'')+p[0]+' '+p[p.length-2]; }
+  function ajustar(){ var angosto=window.innerWidth<600;
+    [].forEach.call(sel.options,function(o){ if(!o.value) return; var full=o.getAttribute('data-full')||o.textContent; o.setAttribute('data-full',full); var t=angosto?corto(full):full; if(o.textContent!==t) o.textContent=t; }); }
+  new MutationObserver(ajustar).observe(sel,{childList:true}); window.addEventListener('resize',ajustar); ajustar();
+})();
+</script>
 </body>
 </html>
