@@ -90,6 +90,7 @@ main{padding-bottom:150px}
   <p class="nota">Aura da información general y no reemplaza una consulta médica. Ante una emergencia llama al 911.</p>
 </main>
 <script src="aura-base.js?v=36"></script>
+<script src="aura-memoria.js?v=1"></script>
 <script src="aura-motor.js?v=36"></script>
 <script>
 {
@@ -190,10 +191,12 @@ function preguntar(q, porVoz){
     if (n>=0 && dudasActuales[n]){ const elegida=dudasActuales[n]; dudasActuales=null; burbuja('yo', q); responder(elegida, porVoz); return; }
     dudasActuales=null;
   }
-  const r = buscar(q);
+  let r = buscar(q);
+  if (window.AuraMemoria) r = AuraMemoria.aplicar(qn, r);
   burbuja('yo', q);
   if (r && r.dudas){
     dudasActuales=r.dudas;
+    if (window.AuraMemoria) AuraMemoria.olvidar();
     const t='No estoy segura de haberte entendido. ¿Quisiste decir…? '+r.dudas.map((d,i)=>(i+1)+') '+ETIQUETA(d.id)).join('  ')+'. Dime el número, o si no es ninguna, escríbenos por WhatsApp.';
     setTimeout(()=>{ const d=burbuja('aura','No estoy segura de haberte entendido. ¿Quisiste decir…?'); const a=document.createElement('div'); a.className='acciones';
       r.dudas.forEach((x,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='a-oir'; b.textContent=(i+1)+') '+ETIQUETA(x.id); b.onclick=()=>{ dudasActuales=null; burbuja('yo', ETIQUETA(x.id)); responder(x,false); }; a.appendChild(b); });
@@ -204,6 +207,7 @@ function preguntar(q, porVoz){
   responder(r, porVoz);
 }
 function responder(r, porVoz){
+  if (window.AuraMemoria) AuraMemoria.anotar(r);
   let texto, servicio='', cls='aura';
   if (r && r.urgente){ texto=r.animo?'Siento mucho que estés pasando por esto. No tienes que pasar por esto sin apoyo: llama ahora al 911 o pídele a alguien de confianza que se quede contigo. Aquí también estamos: puedes escribirnos por WhatsApp.':RESP_URG; cls='aura urgente'; }
   else if (r && r.saludo){ texto='¡Hola! Qué gusto saludarte. Puedes preguntarme sobre embarazo, cesárea, Papanicolaou, VPH, menopausia o nuestros servicios. ¿En qué te ayudo?'; }

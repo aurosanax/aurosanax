@@ -135,12 +135,12 @@
   if(CTX) PASOS.splice(1,1,[CTX[0],'Pregúntame, por ejemplo: '+CTX[1]]);
   var paso=0, rotar=null;
   function pintarGlobo(){ var p=PASOS[paso%PASOS.length]; globo.innerHTML='<button class="x" type="button" aria-label="Ocultar">✕</button><b>'+p[0]+'</b>'+p[1]+'<span class="aura-paso">'+(paso%PASOS.length+1)+' de '+PASOS.length+' · toca aquí para empezar</span>'; }
-  pintarGlobo(); rotar=setInterval(function(){ paso++; pintarGlobo(); }, 6000);
+  globo.style.display='none'; /* 1.5: sin letreros solos; Aura habla solo al tocarla */
 
   /* ---------- motor (se carga al primer toque) ---------- */
   var M=null, cargando=null;
   function cargar(src){ return new Promise(function(ok,mal){ var s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=mal; document.head.appendChild(s); }); }
-  function motor(){ if(M) return Promise.resolve(M); if(!cargando) cargando=cargar('aura-base.js?v='+V).then(function(){ return cargar('aura-motor.js?v='+V); }).then(function(){ return cargar('aura-horarios.js?v='+V).catch(function(){}); }).then(function(){ M=window.AuraMotor(window.AURA_BASE,window.AURA_URGENCIA,window.AURA_SINONIMOS); return M; }); return cargando; }
+  function motor(){ if(M) return Promise.resolve(M); if(!cargando) cargando=cargar('aura-base.js?v='+V).then(function(){ return cargar('aura-motor.js?v='+V); }).then(function(){ return cargar('aura-horarios.js?v='+V).catch(function(){}); }).then(function(){ return cargar('aura-memoria.js?v=1').catch(function(){}); }).then(function(){ M=window.AuraMotor(window.AURA_BASE,window.AURA_URGENCIA,window.AURA_SINONIMOS); return M; }); return cargando; }
 
   /* ---------- voz ---------- */
   var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -345,9 +345,10 @@
       if(agenda&&agenda.paso){ if(agendaResponder(q,n,porVoz)) return; if(agenda&&agenda.paso==='listo'&&(QUIERE.test(n)||/(cita|turno|agend|reserv)/.test(n))&&!/(otra|nueva|otro) (cita|turno|hora|horario|dia)/.test(n)){ mostrar('Tu horario ya está elegido: '+agenda.resumen+' 👇 Ahora solo faltan tus datos.', '<button type="button" class="p" data-dictar>🎤 Dictarle mis datos a Aura</button><a href="'+agenda.url+'">✍️ Escribirlos yo en el formulario</a><button type="button" data-otro>🔄 Elegir otra hora</button>', true); return; } }
       if(dudas){ var k=/\b(1|uno|primera|primero)\b/.test(n)?0:/\b(2|dos|segunda|segundo)\b/.test(n)?1:/\b(3|tres|tercera|tercero)\b/.test(n)?2:-1; if(k>=0&&dudas[k]){ var d=dudas[k]; dudas=null; responder(d,porVoz); return; } dudas=null; }
       var r=M.buscar(q);
-      if(!(r&&r.urgente) && esAgendar(n, r&&r.id?r:null)){ agenda=null; agendaInicio(n,porVoz,r&&r.id==='horario'); return; }
+      if(window.AuraMemoria) r=AuraMemoria.aplicar(n,r);
+      if(!(r&&r.urgente) && esAgendar(n, r&&r.id?r:null)){ agenda=null; agendaInicio(r&&r.cita?n+' '+r.cita:n,porVoz,r&&r.id==='horario'); return; }
       if(agenda) agenda=null;
-      if(r&&r.dudas){ dudas=r.dudas;
+      if(r&&r.dudas){ dudas=r.dudas; if(window.AuraMemoria) AuraMemoria.olvidar();
         var ops=r.dudas.map(function(d,i){ return '<button type="button" data-op="'+i+'">'+(i+1)+') '+esc(etiqueta(d.id))+'</button>'; }).join('')+'<a class="w" target="_blank" rel="noopener" href="'+WA+encodeURIComponent('Hola, vengo de Aura y tengo una pregunta: '+q)+'">Ninguna: WhatsApp</a>';
         mostrar('No estoy segura de haberte entendido. ¿Quisiste decir…? Toca una opción o dime el número.', ops);
         hablar('No estoy segura de haberte entendido. ¿Quisiste decir: '+r.dudas.map(function(d,i){return (i+1)+', '+etiqueta(d.id);}).join('; ')+'?', function(){ if(conversando&&porVoz) setTimeout(escucharAuto,400); else pausa('🎤 Micrófono apagado · toca «Hablar» o elige una opción'); });
@@ -357,6 +358,7 @@
   }
   function responder(r, porVoz){
     var texto, servicio='', urg=false;
+    if(window.AuraMemoria) AuraMemoria.anotar(r);
     if(r&&r.urgente){ urg=true; texto=r.animo?'Siento mucho que estés pasando por esto. No tienes que pasar por esto sin apoyo: llama ahora al 911 o pídele a alguien de confianza que se quede contigo. Aquí también estamos: puedes escribirnos por WhatsApp.':'Lo que me cuentas puede ser una urgencia. Por favor acude de inmediato al servicio de emergencias más cercano o llama al 911.'; }
     else if(r&&r.saludo){ texto='¡Hola! Qué gusto saludarte. Pregúntame sobre embarazo, cesárea, Papanicolaou, VPH, menopausia o nuestros servicios.'; }
     else if(r){ texto=r.r; servicio=r.s==='-'?'':r.s; }
@@ -754,7 +756,7 @@
     conversando=true; hablar('¡Hola! Soy Aura. Ya te estoy escuchando, hazme tu pregunta.', function(){ escuchar(); });
   }
   function terminar(conVoz){
-    conversando=false; dudas=null; try{ rec&&rec.stop(); }catch(_){}
+    conversando=false; dudas=null; if(window.AuraMemoria) AuraMemoria.olvidar(); try{ rec&&rec.stop(); }catch(_){}
     var t='Se desactivará la conversación. ¡Cuídate mucho! 🌸';
     mostrar(t+'\n\nCuando quieras volver a hablar, tócame otra vez.', null, true, false, '', true);
     agenda=null; var cerrarTodo=function(){ setTimeout(function(){ burbuja.className='aura-caja'; micB.className=''; estadoB.className=''; hablando(false); btn.classList.remove('aura-oye'); avisoPausa=false; ultima=''; preguntados={}; }, 1800); };
@@ -773,11 +775,45 @@
   window.addEventListener('message',function(e){ var d=e.data||{}; if(d.aura==='cerrar') setTimeout(cerrarPanel,600); });
 
   /* toques */
-  btn.onclick=function(){ if(burbuja.classList.contains('abierta')){ if(oyendo){ try{rec.stop();}catch(_){} conversando=false; } else { conversando=true; escuchar(); } } else iniciar(); };
+  /* ---------- 1.5: la muñeca se puede mover y recuerda su sitio ---------- */
+  var CLAVE='auraPos', pos=null, arr=null, movio=false, stPos=document.createElement('style'); document.head.appendChild(stPos);
+  try{ pos=JSON.parse(localStorage.getItem(CLAVE)); }catch(e){}
+  if(!pos||!isFinite(pos.x)||!isFinite(pos.y)) pos=null;
+  function lim(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  /* en celular la página achica la muñeca (zoom); aquí se fija el mismo tamaño */
+  function ancho_(){ return window.innerWidth<961?58:96; }
+  function alto_(){ return window.innerWidth<961?106:176; }
+  function colocar(){
+    if(!pos){ stPos.textContent=''; return; }
+    var W=document.documentElement.clientWidth, H=window.innerHeight, w=ancho_(), h=alto_();
+    var x=Math.round(lim(pos.x,0,1)*(W-w)), y=Math.round(lim(pos.y,0,1)*(H-h));
+    y=lim(y,4,H-h-(W<961?78:8)); x=lim(x,2,W-w-2);
+    var der=x+w/2>W/2, abajo=y+h/2>H/2;
+    var mx=lim(x+w/2-26,8,W-60), my=y-60; if(my<8) my=y+h+8;
+    var ancho=Math.min(290,W-24), bx=der?x-ancho-4:x+w+4; bx=lim(bx,8,W-ancho-8);
+    var tapa=(bx<x+w&&bx+ancho>x); /* pantalla angosta: el globito va encima o debajo */
+    var by, v;
+    if(abajo){ by=tapa?H-y+66:Math.max(84,H-y-h); v='top:auto!important;bottom:'+by+'px!important;max-height:'+Math.max(160,Math.min(440,H-by-10))+'px!important'; }
+    else { by=tapa?y+h+66:Math.max(8,y); v='bottom:auto!important;top:'+by+'px!important;max-height:'+Math.max(160,Math.min(440,H-by-84))+'px!important'; }
+    stPos.textContent='#auraBtn{zoom:1!important;width:'+w+'px!important;height:'+h+'px!important;left:'+x+'px!important;top:'+y+'px!important;right:auto!important;bottom:auto!important}'
+      +'#auraMic,#auraOido{left:'+mx+'px!important;top:'+my+'px!important;right:auto!important;bottom:auto!important}'
+      +'#auraEstado{top:'+(my+12)+'px!important;bottom:auto!important;'+(mx>W/2?'right:'+(W-mx+10)+'px!important;left:auto!important;max-width:'+(mx-18)+'px!important':'left:'+(mx+62)+'px!important;right:auto!important;max-width:'+(W-mx-70)+'px!important')+'}'
+      +'#auraBurbuja{left:'+bx+'px!important;right:auto!important;width:'+ancho+'px!important;'+v+'}';
+  }
+  btn.style.touchAction='none'; btn.style.userSelect='none'; btn.style.webkitUserSelect='none'; btn.style.webkitTouchCallout='none';
+  btn.addEventListener('pointerdown',function(e){ if(e.button) return; var r=btn.getBoundingClientRect(); movio=false; arr={dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY}; try{ btn.setPointerCapture(e.pointerId); }catch(_){} });
+  btn.addEventListener('pointermove',function(e){ if(!arr) return; if(!movio&&Math.abs(e.clientX-arr.x0)+Math.abs(e.clientY-arr.y0)<10) return; movio=true;
+    var W=document.documentElement.clientWidth-ancho_(), H=window.innerHeight-alto_();
+    pos={x:lim((e.clientX-arr.dx)/(W||1),0,1), y:lim((e.clientY-arr.dy)/(H||1),0,1)}; colocar(); });
+  function soltar(){ if(!arr) return; arr=null; if(movio){ try{ localStorage.setItem(CLAVE,JSON.stringify(pos)); }catch(_){} setTimeout(function(){ movio=false; },350); } }
+  btn.addEventListener('pointerup',soltar); btn.addEventListener('pointercancel',soltar);
+  btn.addEventListener('click',function(e){ if(movio){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
+  window.addEventListener('resize',colocar);
+  btn.onclick=function(){ if(movio){ movio=false; return; } if(burbuja.classList.contains('abierta')){ if(oyendo){ try{rec.stop();}catch(_){} conversando=false; } else { conversando=true; escuchar(); } } else iniciar(); };
   micB.onclick=function(){ if(IOS){ escucharIOS(); return; } reintento=0; if(oyendo){ conversando=false; try{rec.stop();}catch(_){} pausa('⏸️ Pausaste · toca 🎤'); } else { if(synth) synth.cancel(); conversando=true; escuchar(); } };
   globo.onclick=function(e){ if(e.target.classList.contains('x')){ clearInterval(rotar); globo.style.display='none'; return; } iniciar(); };
 
-  function poner(){ [globo,burbuja,estadoB,micB,btn,panel].forEach(function(x){ document.body.appendChild(x); }); }
+  function poner(){ [globo,burbuja,estadoB,micB,btn,panel].forEach(function(x){ document.body.appendChild(x); }); colocar(); }
   if(document.body) poner(); else document.addEventListener('DOMContentLoaded',poner);
   window.__auraPrueba={preguntar:preguntar, iniciar:iniciar, ultimaVoz:function(){ return ultimaVoz; }, silencio:function(){ conversando=false; pausa(null,true); }};
 })();
