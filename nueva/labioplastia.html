@@ -102,7 +102,7 @@
 (function(){
 var R=document.getElementById('lpx'),q=function(i){return document.getElementById(i)},num=function(s){return s.match(/-?\d+/g).map(Number)};
 var H={amplio:[55,385,98,440,92,500,86,560,44,545,26,585,16,610,8,622,0,626],
-final:[31,385,34,430,33,485,32,540,25,570,17,595,10,612,5,622,0,626],
+final:[54,385,62,430,60,485,56,540,44,570,30,595,18,612,9,622,0,626],
 arriba:[62,362,104,398,90,450,76,502,42,505,36,545,30,590,10,620,0,626],
 abajo:[34,385,42,420,48,470,54,505,102,515,90,570,78,625,20,622,0,626]};
 ["amplio","arriba","abajo"].forEach(function(n){H[n]=H[n].map(function(x,i){return i%2||i>11?x:Math.round(x*1.15)})});
@@ -112,7 +112,8 @@ var C=[[forma(H.amplio,H.amplio),'Caso 1: los dos labios menores sobresalen de f
 [forma(H.amplio,H.final),'Caso 2: un lado sobresale más que el otro. Se trabaja sobre todo ese lado.'],
 [forma(H.arriba,H.arriba),'Caso 3: el exceso está arriba, cerca del capuchón.'],
 [forma(H.abajo,H.abajo),'Caso 4: el exceso está en la parte baja.']];
-var caso=0,a=C[0][0].slice(),b=forma(H.final,H.final);
+var BF=forma(H.final,H.final),BB=C.map(function(c){return BF.map(function(x,i){if(i%2)return x;var o=c[0][i],m=.82*x+.18*o;return Math.abs(m)>Math.abs(o)?o:m;});});
+var caso=0,a=C[0][0].slice(),b=BB[0].slice();
 var T=['1 · Antes','2 · Marcado','3 · El cambio','4 · Después'],
 I=['Cuando los labios menores sobresalen mucho, pueden causar roce o molestias.','En la valoración se planifica cuánto retirar. La línea dorada muestra el nuevo borde.','Se retira el exceso, cuidando la zona.','Así se ve en el esquema. Los cuidados y controles los indica tu médica.'],
 Z=['Labios mayores: los pliegues externos. En este procedimiento no se recortan.','Labios menores: los pliegues internos. Es la parte que se puede reducir.','Clítoris y su capuchón: zona muy sensible que se protege.'];
@@ -124,8 +125,8 @@ function boton(){q('xa').textContent=auto?'❚❚ Pausa':'▶ Automático';}
 function cuadro(n){
  if(auto&&vis&&n-ini>3000){if(paso===3)ver((caso+1)%4);else ir(paso+1);}
  var mk=paso>=2?1:0,ml=paso>=1?1:0;k+=(mk-k)*.045;linea+=(ml-linea)*.04;
- var i=0;for(var j=0;j<a.length;j++)a[j]+=(C[caso][0][j]-a[j])*.12;var d="M-24 352C-55 385-98 440-92 500C-86 560-44 545-26 585C-16 610-8 622 0 626C8 622 16 610 26 585C44 545 86 560 92 500C98 440 55 385 24 352Z".replace(/-?\d+/g,function(){var v=a[i]+(b[i]-a[i])*k;i++;return ' '+v.toFixed(1)});
- q('xp').setAttribute('d',d);
+ var i=0;for(var j=0;j<a.length;j++){a[j]+=(C[caso][0][j]-a[j])*.12;b[j]+=(BB[caso][j]-b[j])*.12;}var d="M-24 352C-55 385-98 440-92 500C-86 560-44 545-26 585C-16 610-8 622 0 626C8 622 16 610 26 585C44 545 86 560 92 500C98 440 55 385 24 352Z".replace(/-?\d+/g,function(){var v=a[i]+(b[i]-a[i])*k;i++;return ' '+v.toFixed(1)});
+ q('xp').setAttribute('d',d);q('xl').setAttribute('d','M'+b[0]+' '+b[1]+'C'+b.slice(2).join(' ')+'Z');
  var F=function(v){var s='M'+v[0]+' '+v[1];for(var m=2;m<v.length;m+=6)s+='C'+v.slice(m,m+6).join(' ');return s+'Z'};
  q('xe').setAttribute('d',d+' '+F(b));q('xe').style.opacity=paso===1?.95*linea:paso===2?.95*(1-k):0;
  q('xg').setAttribute('d',F(C[caso][0]));q('xg').style.opacity=paso===3?.55*k:0;q('xv').setAttribute('rx',11-4*k);q('xcr').setAttribute('height',300*linea);q('xl').style.opacity=1-k*.8;q('xq').setAttribute('cx',-68+36*k);
