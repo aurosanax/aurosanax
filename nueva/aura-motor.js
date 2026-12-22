@@ -73,6 +73,10 @@
       if (contenido.length===1 && contenido[0]==='no') contenido=[];   /* «no, gracias» sigue siendo cortesía */
       const soloCortesia = !contenido.length;
       let w = soloCortesia ? [...new Set(crudos)] : contenido;
+      /* 22/12 · solo AGREGA: cirugía íntima (precio propio y consultas largas) */
+      if (/(labioplast|labios menores|cirugia( estetica)? intima|zona vulvar)/.test(n)){
+        const id = palabras.length>20 ? 'labio-combinada' : (/(cuesta|precio|valor|costo|cuanto (vale|sale|cobran))/.test(n) ? 'labio-precio' : '');
+        const lb = id && BASE.find(b=>b.id===id); if(lb) return Object.assign({puntaje:1}, lb); }
       if ((w.includes('cuesta') || /\bcuanto\b.*\b(vale|valen|sale|cobran)\b/.test(n)) && !/(iphone|celular|carro|casa|pizza)/.test(n)){ const pr=BASE.find(b=>b.id==='precio'); if(pr) return Object.assign({puntaje:1}, pr); }
       if (!w.length) return null;
       let mejor=null, pts=0, mejorHit=0, mejorToks=[], mejorD=1e9; const porTema={};

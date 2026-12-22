@@ -4,7 +4,7 @@
    Uso: <script src="aura-widget.js" defer></script> (usa aura-base.js y aura-motor.js de la misma carpeta) */
 (function(){
   if (window.__auraWidget) return; window.__auraWidget = true;
-  var V='36';
+  var V='37';
   var css = ''
    +'#auraBtn{position:fixed;right:10px;bottom:86px;z-index:9998;width:78px;height:143px;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(125,31,76,.35))}'
    +'@media(min-width:961px){#auraBtn{bottom:20px;width:96px;height:176px}}'
