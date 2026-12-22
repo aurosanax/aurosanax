@@ -346,7 +346,7 @@
       if(dudas){ var k=/\b(1|uno|primera|primero)\b/.test(n)?0:/\b(2|dos|segunda|segundo)\b/.test(n)?1:/\b(3|tres|tercera|tercero)\b/.test(n)?2:-1; if(k>=0&&dudas[k]){ var d=dudas[k]; dudas=null; responder(d,porVoz); return; } dudas=null; }
       var r=M.buscar(q);
       if(window.AuraMemoria) r=AuraMemoria.aplicar(n,r);
-      if(!(r&&r.urgente) && esAgendar(n, r&&r.id?r:null)){ agenda=null; agendaInicio(r&&r.cita?n+' '+r.cita:n,porVoz,r&&r.id==='horario'); return; }
+      if(!(r&&r.urgente) && !(r&&/^labio-/.test(r.id||'')) && esAgendar(n, r&&r.id?r:null)){ agenda=null; agendaInicio(r&&r.cita?n+' '+r.cita:n,porVoz,r&&r.id==='horario'); return; }
       if(agenda) agenda=null;
       if(r&&r.dudas){ dudas=r.dudas; if(window.AuraMemoria) AuraMemoria.olvidar();
         var ops=r.dudas.map(function(d,i){ return '<button type="button" data-op="'+i+'">'+(i+1)+') '+esc(etiqueta(d.id))+'</button>'; }).join('')+'<a class="w" target="_blank" rel="noopener" href="'+WA+encodeURIComponent('Hola, vengo de Aura y tengo una pregunta: '+q)+'">Ninguna: WhatsApp</a>';
