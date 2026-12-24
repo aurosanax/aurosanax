@@ -194,6 +194,15 @@
     .center-contact-item.show{display:flex}
     .center-contact-item i{margin-top:1px;color:#fde68a}
 
+    /* Aviso de agenda: aparece solo cuando el médico elegido no tiene turnos */
+    #avisoTurnos{display:flex;align-items:center;gap:11px;margin:0 0 18px;padding:13px 12px;border-radius:18px;border:1px solid #ecd9c0;background:linear-gradient(160deg,#fffdfb,#fdf4f6);box-shadow:0 10px 26px rgba(139,30,90,.08)}
+    #avisoTurnos[hidden]{display:none}
+    #avisoTurnos .at-i{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#fff;color:#8b1e5a;box-shadow:0 0 0 1px #dcc08a,0 0 0 4px rgba(220,192,138,.16)}
+    #avisoTurnos .at-t{flex:1;min-width:0;line-height:1.35}
+    #avisoTurnos b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:.92rem;color:#5c1239}
+    #avisoTurnos .at-t span{display:block;font-size:.76rem;color:#6d5a64}
+    #avisoTurnos a{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid #8b1e5a;background:#fff;color:#8b1e5a;font-weight:600;font-size:.79rem;text-decoration:none}
+    @media(max-width:340px){#avisoTurnos .at-i{display:none}}
   </style>
 <link rel="apple-touch-icon" href="img/app-180.png">
 <link rel="manifest" href="pagina.webmanifest">
@@ -234,9 +243,7 @@
           <p>Reserve un horario disponible. Secretaría revisará la información y confirmará los detalles de la atención.</p>
         </div>
 
-        <div id="avisoTurnos" role="note" hidden style="margin:0 0 18px;padding:14px 16px;border-radius:16px;background:#fbf1dc;border:1px solid #e6cf98;color:#4a3208;font-weight:600;font-size:.94rem;line-height:1.5">Los turnos del próximo año se abrirán pronto. Escríbanos por WhatsApp y le avisamos.
-          <a href="https://wa.me/593984567660?text=Hola%2C%20quiero%20que%20me%20avisen%20cuando%20se%20abran%20los%20turnos." target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:10px;border-radius:999px;background:#8b1e5a;color:#fff;font-weight:700;text-decoration:none"><i class="bi bi-whatsapp"></i> Avísenme por WhatsApp</a></div>
-        <script>if(new Date()<new Date(2027,0,1))document.getElementById('avisoTurnos').hidden=false;</script>
+        <div id="avisoTurnos" role="note" hidden><span class="at-i"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="4"/><path d="M8 3.5v4M16 3.5v4M4 10.5h16"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg></span><div class="at-t"><b>Nueva agenda pronto</b><span>Le avisamos cuando abra.</span></div><a id="avisoTurnosWa" onclick="auroAvisoAgenda()" href="https://wa.me/593984567660" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>Avisarme</a></div>
 
         <div class="ux-guide">
           <div class="ux-guide-title"><i class="bi bi-compass"></i> ¿Cómo reservar?</div>
@@ -271,7 +278,7 @@
               <div class="col-md-6">
                 <label class="form-label">Servicio / motivo *</label>
                 <div id="auroServiciosChips" class="auro-chips" role="group" aria-label="Servicios"></div>
-                <select id="servicio" class="form-select" required onchange="actualizarResumenSeleccion()">
+                <select id="servicio" class="form-select" required onchange="actualizarResumenSeleccion(); auroAvisoAgenda()">
                   <option value="">Seleccione primero un médico</option>
                 </select>
                 <div class="micro-help">Solo se muestran servicios asignados al médico.</div>
@@ -430,6 +437,20 @@
     let WHATSAPP_SECRETARIA = '593984567660';
 
     let disponibilidad = [];
+    let turnosRecibidos = false;
+    function auroAvisoAgenda(){
+      const caja = document.getElementById('avisoTurnos');
+      const medico = document.getElementById('id_medico')?.value || '';
+      if(!caja) return;
+      caja.hidden = !(turnosRecibidos && medico && !disponibilidad.some(d =>
+        String(d.id_medico || '') === String(medico) &&
+        String(d.estado || '').trim().toLowerCase() === 'disponible' &&
+        horarioVigenteParaFormulario(normalizarFecha(d.fecha), d.hora_inicio)));
+      const servicio = document.getElementById('servicio');
+      const nombre = servicio && servicio.value ? servicio.options[servicio.selectedIndex].text.trim() : '';
+      document.getElementById('avisoTurnosWa').href = 'https://wa.me/593984567660?text=' + encodeURIComponent(
+        'Hola, quiero que me avisen cuando se abran los turnos' + (nombre ? ' para ' + nombre : '') + '.');
+    }
     let medicos = [];
     let serviciosMedico = [];
     let serviciosPorMedicoCache = null; // AUROSANAX CITA WEB V1: servicios llegados en la carga única
@@ -904,6 +925,7 @@ async function apiGet(accion, params){
           aplicarConfiguracionSiCambio(inicio.configuracion);
           medicos = inicio.medicos;
           disponibilidad = inicio.disponibilidad;
+          turnosRecibidos = true;
           serviciosPorMedicoCache = inicio.servicios_por_medico && typeof inicio.servicios_por_medico === 'object'
             ? inicio.servicios_por_medico
             : null;
@@ -926,6 +948,7 @@ async function apiGet(accion, params){
 
           const restantes = await Promise.allSettled([cargaDisponibilidad]);
           disponibilidad = restantes[0].status === 'fulfilled' && Array.isArray(restantes[0].value) ? restantes[0].value : [];
+          turnosRecibidos = restantes[0].status === 'fulfilled' && Array.isArray(restantes[0].value);
 
           await cargaServicios;
         }
@@ -1054,6 +1077,7 @@ async function apiGet(accion, params){
     }
 
     function renderHorasDisponibles(){
+      auroAvisoAgenda();
       selectedSlot = null;
       document.getElementById('hora_inicio').value = '';
       document.getElementById('hora_fin').value = '';
