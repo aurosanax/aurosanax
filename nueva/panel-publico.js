@@ -15,6 +15,46 @@ function cambiar(a){
 }
 /* También los enlaces que Aura crea al responder. */
 document.addEventListener('click',function(e){var a=conf&&e.target.closest&&e.target.closest('a[href]'); if(a) cambiar(a)},true);
+function poner(e,t){ if(e&&t) e.textContent=t }
+function portada(c){
+  var p=(c.portadas||{})[id]; if(!p) return;
+  var h=document.querySelector('.hero'); if(!h) return;
+  poner(h.querySelector('h1'),p.titulo); poner(h.querySelector('p'),p.frase);
+  if(/^[a-z]+$/.test(p.foto||'')) h.style.backgroundImage='linear-gradient(180deg,rgba(60,10,36,0) 35%,rgba(75,14,45,.93)),url(img/'+p.foto+'-640.webp)';
+}
+function cierre(c){
+  var x=c.cierre||{}, all=document.querySelectorAll('.card a.btn[href="formulariocita.html"]'), a=all[all.length-1];
+  if(!a) return;
+  if(x.frase && a.previousSibling && a.previousSibling.nodeType===3) a.previousSibling.textContent=x.frase;
+  poner(a,x.boton);
+}
+function testimonios(c){
+  var l=c.testimonios||[], nota=document.querySelector('p.note');
+  if(!l.length||!nota||id==='inicio'||document.getElementById('testimoniosPanel')) return;
+  var s=document.createElement('section'); s.id='testimoniosPanel'; var h=document.createElement('h2'); h.textContent='Lo que cuentan'; s.appendChild(h);
+  var r=document.createElement('div'); r.className='line'; s.appendChild(r);
+  l.forEach(function(x){var d=document.createElement('div'); d.className='card'; var t=document.createElement('p'); t.textContent=x.texto; var n=document.createElement('b'); n.textContent=x.nombre; d.appendChild(t); d.appendChild(n); s.appendChild(d)});
+  nota.parentNode.insertBefore(s,nota);
+}
+/* Aura: las respuestas del panel se usan SOLO cuando Aura no tiene una propia. No reemplaza ninguna. */
+var mirando=false;
+function sinTildes(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function aura(c){
+  var res=document.getElementById('resp'), q=document.getElementById('q');
+  if(mirando||!res||!q||!(c.aura||[]).length) return; mirando=true;
+  new MutationObserver(function(){
+    var p=res.querySelector('p');
+    if(!p||p.textContent.indexOf('Aquí solo puedo ayudarle')!==0) return;
+    var escrito=' '+sinTildes(q.value).replace(/[^a-z0-9ñ]+/g,' ')+' ';
+    var x=(c.aura||[]).filter(function(a){return a.palabras.split(',').some(function(w){w=sinTildes(w).replace(/[^a-z0-9ñ]+/g,' ').trim(); return w.length>2 && escrito.indexOf(' '+w+' ')>-1})})[0];
+    if(!x) return;
+    p.textContent=x.respuesta;
+    try{ /* la misma voz que usa Aura en la guía */
+      speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(x.respuesta), es=/es[-_](EC|US|MX|419|CO)/i, v=speechSynthesis.getVoices().find(function(z){return es.test(z.lang)});
+      u.lang=v?v.lang:'es-US'; if(v) u.voice=v; u.pitch=1.05; speechSynthesis.speak(u)
+    }catch(e){}
+  }).observe(res,{childList:true});
+}
 function aplicar(c){
   conf=c;
   var m=document.querySelector('main'); if(!m) return;
@@ -27,6 +67,7 @@ function aplicar(c){
     d.appendChild(p); d.appendChild(a); document.body.appendChild(d); return;
   }
   [].forEach.call(document.querySelectorAll('a[href]'),cambiar);
+  portada(c); cierre(c); testimonios(c); aura(c);
   if(c.aviso && !document.getElementById('avisoPanel')){
     var v=document.createElement('p'); v.id='avisoPanel'; v.setAttribute('role','note'); v.textContent=c.aviso;
     v.style.cssText='margin:0;padding:11px 16px;background:#f1dcb2;color:#4a3208;text-align:center;font:600 14px/1.45 Montserrat,system-ui,sans-serif';

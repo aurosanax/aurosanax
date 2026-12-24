@@ -12,53 +12,77 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{font:400 14px/1.55 Montserrat,system-ui,sans-serif;color:#2f2a2d;background:#f6dbe8}
-.marco{max-width:430px;margin:0 auto;background:#fff8fb;min-height:100vh;min-height:100dvh}
+body{font:400 14px/1.55 Montserrat,system-ui,sans-serif;color:#2f2a2d;background:#efe2e7}
+.marco{max-width:430px;margin:0 auto;background:#fbf6f4;min-height:100vh;min-height:100dvh}
 .franja{background:#f1dcb2;color:#4a3208;font-size:13px;font-weight:600;text-align:center;padding:7px 14px}
-header{background:#5c1238;color:#fff;padding:20px 20px 22px}
-h1{font:700 24px/1.2 'Playfair Display',Georgia,serif}
-header p{font-size:13px;color:#f1dcb2;margin-top:3px}
-main{padding:16px 16px 96px}
-#prog{position:fixed;top:0;left:0;height:4px;width:0;background:#f1dcb2;transition:width .25s;z-index:5}
-.cifra{font:700 40px/1.1 'Playfair Display',Georgia,serif;color:#7d1f4c}
-.fila{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
-.barra{height:8px;border-radius:99px;background:#f7e3ee;margin:-4px 0 8px}.barra i{display:block;height:8px;border-radius:99px;background:#a82f68}
-.sw{appearance:none;-webkit-appearance:none;flex:0 0 52px;width:52px;height:44px;border:0;padding:0;background:radial-gradient(circle at 14px 22px,#fff 10px,transparent 11px) , linear-gradient(#c9bcc3,#c9bcc3) center/52px 28px no-repeat;border-radius:0;cursor:pointer;clip-path:inset(8px 0 round 99px)}
-.sw:checked{background:radial-gradient(circle at 38px 22px,#fff 10px,transparent 11px),linear-gradient(#a82f68,#a82f68) center/52px 28px no-repeat}
-.ir{width:100%;background:#fff;border:1px solid #f2c8dc;border-radius:14px;padding:14px;margin-bottom:10px;text-align:left;font:700 14px Montserrat,system-ui,sans-serif;color:#7d1f4c;min-height:56px;cursor:pointer}
-.r{background:#fff;border:1px solid #f2c8dc;border-radius:14px;padding:14px;margin-bottom:10px}
-h2{font-size:14px;color:#7d1f4c}
-.s{font-size:13px;color:#6f6068;overflow-wrap:anywhere}
+header{background:linear-gradient(160deg,#4a0d2c,#7d1f4c);color:#fff;padding:18px 20px 30px;border-radius:0 0 26px 26px}
+.id{display:flex;align-items:center;gap:12px}
+.id i{width:44px;height:44px;flex:none;border-radius:50%;background:#fff url(img/logo.png) center 7px/24px no-repeat}
+h1{font:700 21px/1.2 'Playfair Display',Georgia,serif}
+header p{font-size:13px;color:#e9c9d8}
+#panel.enInicio header{padding-bottom:74px;border-radius:0}
+.n{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px}
+.n b{display:block;font:700 52px/1 'Playfair Display',Georgia,serif}
+.n small{display:block;font-size:13px;color:#f1dcb2;margin-top:4px}
+.ch{display:flex;gap:7px;align-items:flex-end}
+.ch div{display:flex;flex-direction:column;align-items:center;gap:5px}
+.ch i{width:14px;border-radius:7px;background:rgba(255,255,255,.34)}
+.ch div:last-child i{background:#f1dcb2}
+.ch span{font-size:12px;color:#e9c9d8}
+main{padding:16px 16px 108px}
+#prog{position:fixed;top:0;left:0;height:4px;width:0;background:#d9b56a;transition:width .25s;z-index:5}
+.r{background:#fff;border:1px solid #f0e2e8;border-radius:18px;box-shadow:0 8px 22px rgba(74,13,44,.06);padding:16px;margin-bottom:12px}
+h2{font-size:14px;color:#4a0d2c}
+.h{font:700 18px 'Playfair Display',Georgia,serif;color:#4a0d2c;margin:18px 4px 10px}
+.s{font-size:13px;color:#75646d;overflow-wrap:anywhere}
 .tag{display:inline-block;font-size:13px;color:#7a5410;background:#fbf0d8;border-radius:99px;padding:1px 10px;margin-top:6px}
-.bs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.b{flex:1 1 130px;min-height:46px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:700 13px Montserrat,system-ui,sans-serif;background:#a82f68;color:#fff;border:1.5px solid #a82f68;text-decoration:none;cursor:pointer;padding:0 14px;text-align:center}
-.b.o{background:#fff;color:#a82f68}
+.bs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.b{flex:1 1 130px;min-height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 13px Montserrat,system-ui,sans-serif;background:#8b1e5a;color:#fff;border:1.5px solid #8b1e5a;text-decoration:none;cursor:pointer;padding:0 14px;text-align:center}
+.b.o{background:#fff;color:#8b1e5a;border-color:#e3c3d3}
 .b:disabled{opacity:.55;cursor:default}
-label{display:block;font-weight:700;color:#7d1f4c;margin:14px 0 6px}
-input,textarea,select{width:100%;font:400 16px Montserrat,system-ui,sans-serif;border:1.5px solid #f2c8dc;border-radius:12px;background:#fff;color:#2f2a2d;padding:12px}
+.quitar{background:none;border:0;color:#a3173c;text-decoration:underline;font:600 13px Montserrat,system-ui,sans-serif;min-height:44px;cursor:pointer;margin-top:4px}
+label{display:block;font-weight:700;color:#4a0d2c;margin:14px 0 6px}
+input,textarea,select{width:100%;font:400 16px Montserrat,system-ui,sans-serif;border:1.5px solid #ead5df;border-radius:14px;background:#fff;color:#2f2a2d;padding:12px}
 textarea{min-height:104px;resize:vertical;margin-top:8px}
-:focus-visible{outline:3px solid #a82f68;outline-offset:2px}
-.ver{display:block;margin-top:8px;background:none;border:0;color:#a82f68;font:600 13px Montserrat,system-ui,sans-serif;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid #b08a3e;outline-offset:2px}
+.ver{display:block;margin-top:8px;background:none;border:0;color:#8b1e5a;font:600 13px Montserrat,system-ui,sans-serif;min-height:44px;cursor:pointer}
 .aviso{font-size:13px;color:#9c1c40;margin-top:12px;min-height:20px;text-align:center}
-nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;height:70px;background:#fff;border-top:1px solid #f2c8dc;display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:400 13px Montserrat,system-ui,sans-serif;color:#75646d;background:none;border:0;cursor:pointer}
+.ac{position:relative;margin:-68px 0 12px;display:grid;grid-template-columns:repeat(4,1fr);padding:14px 4px;text-align:center}
+.ac button{background:none;border:0;cursor:pointer;font:600 12px/1.25 Montserrat,system-ui,sans-serif;color:#2f2a2d;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:76px}
+.ic{width:46px;height:46px;flex:none;border-radius:15px;background:#f9e9f1;color:#8b1e5a;display:flex;align-items:center;justify-content:center}
+.pr{display:flex;gap:14px;align-items:center;width:100%;text-align:left;cursor:pointer;font:inherit}
+.ring{width:60px;height:60px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ring span{width:47px;height:47px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.g{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #f0e2e8;border-radius:18px;padding:9px;margin-bottom:9px;cursor:pointer;font:inherit;color:inherit}
+.g img,.mini{width:58px;height:58px;flex:none;border-radius:13px;object-fit:cover}
+.g .t{flex:1}.g strong{display:block}.g em{font:700 22px 'Playfair Display',Georgia,serif;font-style:normal;color:#8b1e5a;padding-right:8px}
+.vista{width:100%;height:150px;object-fit:cover;border-radius:14px;margin-top:10px}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.sw{appearance:none;-webkit-appearance:none;flex:0 0 52px;width:52px;height:44px;border:0;padding:0;background:radial-gradient(circle at 14px 22px,#fff 10px,transparent 11px),linear-gradient(#c9bcc3,#c9bcc3) center/52px 28px no-repeat;border-radius:0;cursor:pointer;clip-path:inset(8px 0 round 99px)}
+.sw:checked{background:radial-gradient(circle at 38px 22px,#fff 10px,transparent 11px),linear-gradient(#8b1e5a,#8b1e5a) center/52px 28px no-repeat}
+.ir{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1px solid #f0e2e8;border-radius:18px;padding:10px 14px;margin-bottom:9px;text-align:left;font:700 14px Montserrat,system-ui,sans-serif;color:#4a0d2c;min-height:66px;cursor:pointer}
+nav{position:fixed;bottom:12px;left:12px;right:12px;max-width:406px;margin:0 auto;height:66px;background:#4a0d2c;border-radius:22px;display:flex;box-shadow:0 14px 30px rgba(74,13,44,.3)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:400 12px Montserrat,system-ui,sans-serif;color:#d9b9c9;background:none;border:0;cursor:pointer}
 nav button.extra{display:none}
-nav button[aria-current]{color:#a82f68;font-weight:700}
+nav button[aria-current]{color:#f1dcb2;font-weight:700}
 #qr{display:block;width:240px;max-width:100%;height:auto;margin:12px auto;image-rendering:pixelated}
 .centro{text-align:center}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#2f2a2d;color:#fff;font-size:13px;padding:10px 18px;border-radius:99px;white-space:nowrap}
-#entrada header{padding-top:64px;padding-bottom:30px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#2f2a2d;color:#fff;font-size:13px;padding:10px 18px;border-radius:99px;white-space:nowrap;z-index:6}
+#entrada header{padding-top:64px;padding-bottom:34px}
 #cartel{display:none}
 @media (min-width:900px){
-  .marco{max-width:900px;padding-left:200px;position:relative}
-  nav{top:0;right:auto;bottom:0;left:calc(50% - 450px);width:200px;height:auto;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid #f2c8dc;padding-top:20px}
+  .marco{max-width:960px;padding-left:220px;position:relative}
+  nav{top:0;right:auto;bottom:0;left:max(0px,calc(50% - 480px));width:220px;height:auto;margin:0;border-radius:0;flex-direction:column;justify-content:flex-start;padding-top:18px;box-shadow:none;overflow:auto}
   nav button.extra{display:flex}
   nav button.mas{display:none}
-  nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 22px;height:52px;font-size:14px}
+  nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 22px;height:46px;font-size:14px}
+  header{border-radius:0}
   main{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;padding-bottom:30px}
-  main>.r{margin:0}
-  main.una{display:block;max-width:460px}
-  main.una>.r{margin-bottom:12px}
+  main>*{margin:0}
+  main.una{display:block;max-width:500px}
+  main.una>*{margin-bottom:12px}
+  main>.ac{grid-column:1/-1;margin-top:-68px;display:grid}
+  main>.h{grid-column:1/-1;margin:8px 4px 0}
   #toast{bottom:24px}
   #entrada.marco{max-width:430px;padding-left:0}
 }
@@ -76,7 +100,7 @@ nav button[aria-current]{color:#a82f68;font-weight:700}
 <body>
 
 <div class="marco" id="entrada" hidden>
-  <header><h1>AUROSANAX</h1><p>Panel de la página web</p></header>
+  <header><div class="id"><i></i><div><h1>AUROSANAX</h1><p>Panel de la página web</p></div></div></header>
   <main class="una">
     <form id="form" autocomplete="on">
       <p class="s" id="explica"></p>
@@ -92,7 +116,7 @@ nav button[aria-current]{color:#a82f68;font-weight:700}
 
 <div class="marco" id="panel" hidden>
   <div class="franja" id="muestra" hidden>Muestra: todavía sin usuario ni clave</div>
-  <header><h1 id="titulo"></h1><p id="sub"></p></header>
+  <header><div class="id"><i></i><div><h1 id="titulo"></h1><p id="sub"></p></div></div><div class="n" id="resumen" hidden></div></header>
   <main id="cuerpo"></main>
   <nav id="menu" aria-label="Secciones"></nav>
 </div>
@@ -2426,9 +2450,16 @@ var SECCIONES = {
   contacto:['Contacto','Se cambia en todas las guías','<path d="M6 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2"/>','Contacto'],
   aviso:['Aviso o promoción','Un cartel arriba de las guías','<path d="M4 10v4h4l7 4V6l-7 4zM18 9a4 4 0 0 1 0 6"/>','Aviso'],
   guias:['Guías','Qué se muestra y qué está aprobado','<path d="M5 4h11l3 3v13H5zM9 11h6M9 15h6"/>','Guías'],
+  portada:['Portada de las guías','Título, frase y foto','<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/>','Portada'],
+  cierre:['Botón del final','La invitación de cada guía','<path d="M4 8h16v8H4zM9 12h6"/>','Botón'],
+  aura:['Preguntas de Aura','Respuestas nuevas que usted agrega','<path d="M4 5h16v11H9l-5 4zM10 9a2 2 0 1 1 2 2v1M12 14h.01"/>','Aura'],
+  testimonios:['Testimonios','Solo reales y con permiso escrito','<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>','Testimonios'],
   mas:['Más','Todo lo demás','<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>','Más']
 };
-var ORDEN = ['inicio','enlaces','qr','mensajes','contacto','aviso','guias','ajustes','mas'];
+var ORDEN = ['inicio','enlaces','qr','mensajes','portada','cierre','aura','testimonios','aviso','contacto','guias','ajustes','mas'];
+var FOTOS = {obstetricia:'Embarazo',ginecologia:'Consulta',hormonal:'Etapa hormonal',intima:'Bienestar íntimo',portada:'Portada',nutricion:'Nutrición'};
+var FOTO_GUIA = {embarazo:'obstetricia',ginecologia:'ginecologia',menopausia:'hormonal',intima:'intima'};
+var guiaElegida = 'embarazo';
 var ENBARRA = ['inicio','enlaces','qr','mas'];
 var GUIAS = ['embarazo','ginecologia','menopausia','intima'];
 var config = {}, visitas = {};
@@ -2459,10 +2490,10 @@ function guardar(d, alGuardar){
   barra(60);
   pedir(d).then(function(x){ if(x.ok){ alGuardar(x); barra(100); aviso('Guardado') } else { barra(0); aviso(x.mensaje) } }, function(){ barra(0); aviso('Sin conexión. No se guardó.') });
 }
-function guardarConfig(cambio){
+function guardarConfig(cambio,despues){
   var nueva=JSON.parse(JSON.stringify(config)); cambio(nueva);
-  if(!SCRIPT){ config=nueva; guardar({},function(){}); return }
-  guardar({accion:'config',config:nueva},function(x){config=x.config});
+  if(!SCRIPT){ config=nueva; guardar({},function(){}); if(despues) despues(); return }
+  guardar({accion:'config',config:nueva},function(x){config=x.config; if(despues) despues()});
 }
 function interruptor(texto, marcado, alCambiar){
   var l=el('label','fila'); l.style.margin='0'; l.appendChild(el('span','',texto));
@@ -2473,6 +2504,10 @@ function campo(r, rotulo, tipo, valor, alCambiar){
   var i=el('input'); i.id=id; i.type=tipo; i.value=valor||''; i.onchange=function(){alCambiar(i.value.trim())}; r.appendChild(l); r.appendChild(i); return i;
 }
 function ir(k){seccion=k; pintar(); window.scrollTo(0,0)}
+function icono(k){var s=el('span','ic'); s.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SECCIONES[k][2]+'</svg>'; return s}
+function foto(k){return 'img/'+(((config.portadas||{})[k]||{}).foto||FOTO_GUIA[k])+'-640.webp'}
+function area(r,rotulo,valor,max,alCambiar){var id='c'+rotulo.replace(/\W/g,''), l=el('label','',rotulo); l.htmlFor=id; var t=el('textarea'); t.id=id; t.value=valor||''; t.maxLength=max; t.style.marginTop='0'; if(alCambiar) t.onchange=function(){alCambiar(t.value.trim())}; r.appendChild(l); r.appendChild(t); return t}
+function quitar(alConfirmar){var b=el('button','quitar','Quitar'); b.type='button'; var listo=false; b.onclick=function(){ if(!listo){listo=true; b.textContent='Toque otra vez para quitar'; setTimeout(function(){listo=false; b.textContent='Quitar'},3000)} else alConfirmar() }; return b}
 
 function copiar(t){
   function viejo(){var a=el('textarea'); a.value=t; document.body.appendChild(a); a.select(); var ok=false; try{ok=document.execCommand('copy')}catch(e){} a.remove(); aviso(ok?'Copiado':'No se pudo copiar')}
@@ -2497,30 +2532,80 @@ function lienzo(url, lado){
 
 var VISTAS = {
   inicio:function(c){
-    var r=el('div','r'); r.appendChild(el('h2','','Visitas de los últimos 7 días'));
-    if(!SCRIPT) r.appendChild(el('p','s','Se empiezan a contar cuando esté puesto el script.'));
-    else{
-      var ids=['embarazo','ginecologia','menopausia','intima','inicio'], nombres={inicio:'Página principal'};
-      var total=ids.reduce(function(t,k){return t+(visitas[k]||0)},0), mayor=Math.max.apply(null,ids.map(function(k){return visitas[k]||0}).concat(1));
-      r.appendChild(el('p','cifra',String(total)));
-      ids.slice().sort(function(a,b){return (visitas[b]||0)-(visitas[a]||0)}).forEach(function(k){
-        var f=el('div','fila'); f.appendChild(el('span','s',nombres[k]||pagina(k).n)); f.appendChild(el('b','',String(visitas[k]||0))); r.appendChild(f);
-        var g=el('div','barra'), i=el('i'); i.style.width=Math.round(100*(visitas[k]||0)/mayor)+'%'; g.appendChild(i); r.appendChild(g);
-      });
-    }
+    var ids=['embarazo','ginecologia','menopausia','intima'];
+    var ac=el('div','r ac');
+    [['enlaces','Enviar guía'],['qr','Ver QR'],['aviso','Publicar aviso'],['portada','Editar portada']].forEach(function(x){
+      var b=el('button'); b.type='button'; b.appendChild(icono(x[0])); b.appendChild(el('span','',x[1])); b.onclick=function(){ir(x[0])}; ac.appendChild(b);
+    });
+    c.appendChild(ac);
+    var faltan=[], hechos=0;
+    if(SCRIPT) hechos++; else faltan.push(['Falta poner el script y crear su clave','ajustes']);
+    var sin=ids.filter(function(k){return !(config.aprobadas||{})[k]}); hechos+=4-sin.length;
+    if(sin.length) faltan.push(['Falta que la doctora apruebe '+(sin.length===1?'1 guía':sin.length+' guías'),'guias']);
+    if(config.whatsapp) hechos++; else faltan.push(['Falta confirmar el WhatsApp','contacto']);
+    var pct=Math.round(100*hechos/6), p=el('button','r pr'); p.type='button';
+    var an=el('div','ring'); an.style.background='conic-gradient(#b08a3e '+pct+'%,#f1e6ea 0)'; an.appendChild(el('span','',pct+'%')); p.appendChild(an);
+    var t=el('div'); t.appendChild(el('h2','',faltan.length?'Deje su página lista':'Su página está lista')); t.appendChild(el('div','s',faltan.length?faltan[0][0]:'No queda nada pendiente.')); p.appendChild(t);
+    p.onclick=function(){ir(faltan.length?faltan[0][1]:'guias')}; c.appendChild(p);
+    c.appendChild(el('h3','h','Sus guías'));
+    ids.forEach(function(k){
+      var b=el('button','g'); b.type='button'; var i=el('img'); i.src=foto(k); i.alt=''; b.appendChild(i);
+      var t=el('span','t'); t.appendChild(el('strong','',pagina(k).n));
+      t.appendChild(el('span','s',((config.ocultas||[]).indexOf(k)<0?'Visible':'Oculta')+', '+((config.aprobadas||{})[k]?'aprobada':'por aprobar')));
+      b.appendChild(t); if(SCRIPT) b.appendChild(el('em','',String(visitas[k]||0))); b.onclick=function(){ir('guias')}; c.appendChild(b);
+    });
+  },
+  portada:function(c){
+    var r=el('div','r'), l=el('label','','Guía'); l.style.marginTop='0'; l.htmlFor='cg';
+    var s=el('select'); s.id='cg'; GUIAS.forEach(function(k){var o=el('option','',pagina(k).n); o.value=k; s.appendChild(o)}); s.value=guiaElegida; s.onchange=function(){guiaElegida=s.value; pintar()};
+    r.appendChild(l); r.appendChild(s);
+    var x=(config.portadas||{})[guiaElegida]||{}, g=guiaElegida;
+    function pon(k,v,despues){guardarConfig(function(n){n.portadas=n.portadas||{}; n.portadas[g]=n.portadas[g]||{}; n.portadas[g][k]=v},despues)}
+    var i=el('img','vista'); i.src=foto(g); i.alt='Foto de la portada'; r.appendChild(i);
+    var lf=el('label','','Foto'); lf.htmlFor='cf'; var f=el('select'); f.id='cf';
+    var o0=el('option','','La de siempre'); o0.value=''; f.appendChild(o0);
+    Object.keys(FOTOS).forEach(function(k){var o=el('option','',FOTOS[k]); o.value=k; f.appendChild(o)}); f.value=x.foto||'';
+    f.onchange=function(){i.src='img/'+(f.value||FOTO_GUIA[g])+'-640.webp'; pon('foto',f.value)}; r.appendChild(lf); r.appendChild(f);
+    campo(r,'Título','text',x.titulo,function(v){pon('titulo',v)}).maxLength=70;
+    campo(r,'Frase','text',x.frase,function(v){pon('frase',v)}).maxLength=140;
+    r.appendChild(el('p','s','Vacío significa que se queda como está.'));
     c.appendChild(r);
-    var q=el('div','r'); q.appendChild(el('h2','','Deje su página lista'));
-    var faltan=[];
-    if(!SCRIPT) faltan.push(['Poner el script y crear su clave','ajustes']);
-    var sin=GUIAS.filter(function(k){return !(config.aprobadas||{})[k]});
-    if(sin.length) faltan.push(['La doctora aprueba '+(sin.length===1?'1 guía':sin.length+' guías'),'guias']);
-    if(!config.whatsapp) faltan.push(['Confirmar el WhatsApp de contacto','contacto']);
-    if(!faltan.length) q.appendChild(el('p','s','Todo listo.'));
-    faltan.forEach(function(f){var b=el('button','ir',f[0]); b.type='button'; b.style.margin='10px 0 0'; b.onclick=function(){ir(f[1])}; q.appendChild(b)});
-    c.appendChild(q);
+  },
+  cierre:function(c){
+    var x=config.cierre||{}, r=el('div','r');
+    function pon(k,v){guardarConfig(function(n){n.cierre=n.cierre||{}; n.cierre[k]=v})}
+    campo(r,'Frase de arriba','text',x.frase,function(v){pon('frase',v)}).maxLength=120;
+    campo(r,'Texto del botón','text',x.boton,function(v){pon('boton',v)}).maxLength=34;
+    r.appendChild(el('p','s','Vacío deja: «¿Tiene dudas sobre su caso?…» y «Quiero que me acompañen». El botón abre el mismo formulario.'));
+    c.appendChild(r);
+  },
+  aura:function(c){
+    var lista=config.aura||[], r=el('div','r'); r.appendChild(el('h2','','Agregar una respuesta'));
+    var p=area(r,'Palabras que escribe la persona',' '.trim(),80); p.placeholder='parqueo, estacionamiento';
+    var q=area(r,'Lo que responde Aura','',300);
+    r.appendChild(el('p','s','Se usa solo cuando Aura no tiene respuesta. Lo de salud debe revisarlo la doctora.'));
+    var bs=el('div','bs'); bs.appendChild(boton('Agregar',function(){
+      if(!p.value.trim()||!q.value.trim()){aviso('Llene los dos campos'); return}
+      if(lista.length>=10){aviso('Máximo 10 respuestas'); return}
+      guardarConfig(function(n){n.aura=(n.aura||[]).concat([{palabras:p.value.trim(),respuesta:q.value.trim()}])},pintar);
+    })); r.appendChild(bs); c.appendChild(r);
+    lista.forEach(function(x,i){var t=el('div','r'); t.appendChild(el('h2','',x.palabras)); t.appendChild(el('p','s',x.respuesta)); t.appendChild(quitar(function(){guardarConfig(function(n){n.aura.splice(i,1)},pintar)})); c.appendChild(t)});
+  },
+  testimonios:function(c){
+    var lista=config.testimonios||[], r=el('div','r'); r.appendChild(el('h2','','Agregar un testimonio'));
+    var n0=campo(r,'Nombre o iniciales','text','',function(){}); n0.maxLength=30;
+    var t0=area(r,'Lo que dijo','',220);
+    var permiso=false; r.appendChild(interruptor('Tengo su permiso por escrito',false,function(v){permiso=v}));
+    var bs=el('div','bs'); bs.appendChild(boton('Agregar',function(){
+      if(!n0.value.trim()||!t0.value.trim()){aviso('Llene los dos campos'); return}
+      if(!permiso){aviso('Falta el permiso por escrito'); return}
+      if(lista.length>=6){aviso('Máximo 6 testimonios'); return}
+      guardarConfig(function(n){n.testimonios=(n.testimonios||[]).concat([{nombre:n0.value.trim(),texto:t0.value.trim(),permiso:true}])},pintar);
+    })); r.appendChild(bs); c.appendChild(r);
+    lista.forEach(function(x,i){var t=el('div','r'); t.appendChild(el('h2','',x.nombre)); t.appendChild(el('p','s',x.texto)); t.appendChild(quitar(function(){guardarConfig(function(n){n.testimonios.splice(i,1)},pintar)})); c.appendChild(t)});
   },
   mas:function(c){
-    ['mensajes','contacto','aviso','guias','ajustes'].forEach(function(k){var b=el('button','ir',SECCIONES[k][0]); b.type='button'; b.onclick=function(){ir(k)}; c.appendChild(b)});
+    ORDEN.filter(function(k){return ENBARRA.indexOf(k)<0}).forEach(function(k){var b=el('button','ir'); b.type='button'; b.appendChild(icono(k)); b.appendChild(el('span','',SECCIONES[k][0])); b.onclick=function(){ir(k)}; c.appendChild(b)});
   },
   contacto:function(c){
     var r=el('div','r');
@@ -2622,9 +2707,21 @@ function imprimir(p,cv){
   cod.onload=function(){window.print()};
 }
 
+function resumen(ver){
+  var r=$('resumen'); r.hidden=!ver; r.textContent=''; if(!ver) return;
+  var izq=el('div'), dias=visitas.dias||[];
+  if(!SCRIPT){ izq.appendChild(el('small','','Sus visitas aparecerán aquí cuando esté puesto el script.')); r.appendChild(izq); return }
+  izq.appendChild(el('b','',String(dias.reduce(function(t,d){return t+d.total},0)))); izq.appendChild(el('small','','visitas en 7 días')); r.appendChild(izq);
+  var ch=el('div','ch'), max=Math.max.apply(null,dias.map(function(d){return d.total}).concat(1)), N=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  dias.forEach(function(d,i){var k=el('div'), b=el('i'); b.style.height=(6+Math.round(64*d.total/max))+'px'; k.title=d.total+' visitas'; k.appendChild(b); k.appendChild(el('span','',i===6?'Hoy':N[new Date(d.fecha+'T12:00:00').getDay()])); ch.appendChild(k)});
+  r.appendChild(ch);
+}
 function pintar(){
-  var d=SECCIONES[seccion], c=$('cuerpo'); c.textContent=''; c.className=seccion==='inicio'||seccion==='enlaces'||seccion==='mensajes'||seccion==='guias'?'':'una';
-  $('titulo').textContent=d[0]; $('sub').textContent=d[1]; VISTAS[seccion](c);
+  var d=SECCIONES[seccion], c=$('cuerpo'); c.textContent=''; c.className=['inicio','enlaces','mensajes','guias'].indexOf(seccion)>-1?'':'una';
+  var inicio=seccion==='inicio', h=new Date().getHours();
+  $('panel').classList.toggle('enInicio',inicio);
+  $('titulo').textContent=inicio?(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'):d[0]; $('sub').textContent=inicio?'Panel AUROSANAX':d[1];
+  resumen(inicio); VISTAS[seccion](c);
   [].forEach.call($('menu').children,function(b){ if(b.dataset.s===seccion || (b.dataset.s==='mas' && ENBARRA.indexOf(seccion)<0)) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current') });
 }
 ORDEN.forEach(function(k){
@@ -2640,7 +2737,7 @@ function abrir(){
   pintar();
   pedir({accion:'leer'}).then(function(x){ if(x.ok){mensajes=x.mensajes; config=x.config||{}; visitas=x.visitas||{}; pintar()} },function(){aviso('Sin conexión')});
 }
-function salir(){ token=''; guarda('panel_token',null); mensajes={}; config={}; visitas={}; $('panel').hidden=true; acceso() }
+function salir(){ token=''; guarda('panel_token',null); mensajes={}; config={}; visitas={}; seccion='inicio'; $('panel').hidden=true; acceso() }
 
 function acceso(){
   $('entrada').hidden=false; $('clave').value='';
