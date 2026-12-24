@@ -272,3 +272,8 @@ h1,h2,h3{text-wrap:balance}
   .portada .sellos .sello{min-height:54px;padding:4px 2px}
   .portada .sellos .sello+.sello{border-left-color:#ead9b6}
 }
+
+/* 24/12: celulares pequeños y botones fáciles de tocar */
+@media (max-width:700px){.pasos{grid-template-columns:repeat(2,minmax(0,1fr))}.paso{min-width:0}}
+@media (max-width:360px){.pasos{gap:10px}.paso{padding:16px 4px}.paso b{font-size:.78rem}}
+.filtro,.tarjeta .acciones .btn{min-height:44px}

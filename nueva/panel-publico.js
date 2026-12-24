@@ -75,7 +75,14 @@ function aplicar(c){
   }
 }
 try{var antes=JSON.parse(guardado('panel_publico')); if(antes) aplicar(antes)}catch(e){}
-fetch(SCRIPT).then(function(r){return r.json()}).then(function(c){ if(c&&c.ok){ guardado('panel_publico',JSON.stringify(c)); aplicar(c) } }).catch(function(){});
+fetch(SCRIPT).then(function(r){return r.json()}).then(function(c){
+  if(!c||!c.ok) return;
+  var antes=guardado('panel_publico'), ahora=JSON.stringify(c);
+  guardado('panel_publico',ahora);
+  /* Si ya se había pintado algo distinto, se recarga para no dejar avisos o datos viejos. */
+  if(antes && antes!==ahora && guardado('panel_publico')===ahora){ location.reload(); return }
+  aplicar(c);
+}).catch(function(){});
 /* Una visita por página y por pestaña. No se envía ningún dato de la persona. */
 if(!guardado('visto_'+id) && !guardado('panel_token')){
   guardado('visto_'+id,'1');
