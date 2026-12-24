@@ -19,6 +19,13 @@ header{background:#5c1238;color:#fff;padding:20px 20px 22px}
 h1{font:700 24px/1.2 'Playfair Display',Georgia,serif}
 header p{font-size:13px;color:#f1dcb2;margin-top:3px}
 main{padding:16px 16px 96px}
+#prog{position:fixed;top:0;left:0;height:4px;width:0;background:#f1dcb2;transition:width .25s;z-index:5}
+.cifra{font:700 40px/1.1 'Playfair Display',Georgia,serif;color:#7d1f4c}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.barra{height:8px;border-radius:99px;background:#f7e3ee;margin:-4px 0 8px}.barra i{display:block;height:8px;border-radius:99px;background:#a82f68}
+.sw{appearance:none;-webkit-appearance:none;flex:0 0 52px;width:52px;height:44px;border:0;padding:0;background:radial-gradient(circle at 14px 22px,#fff 10px,transparent 11px) , linear-gradient(#c9bcc3,#c9bcc3) center/52px 28px no-repeat;border-radius:0;cursor:pointer;clip-path:inset(8px 0 round 99px)}
+.sw:checked{background:radial-gradient(circle at 38px 22px,#fff 10px,transparent 11px),linear-gradient(#a82f68,#a82f68) center/52px 28px no-repeat}
+.ir{width:100%;background:#fff;border:1px solid #f2c8dc;border-radius:14px;padding:14px;margin-bottom:10px;text-align:left;font:700 14px Montserrat,system-ui,sans-serif;color:#7d1f4c;min-height:56px;cursor:pointer}
 .r{background:#fff;border:1px solid #f2c8dc;border-radius:14px;padding:14px;margin-bottom:10px}
 h2{font-size:14px;color:#7d1f4c}
 .s{font-size:13px;color:#6f6068;overflow-wrap:anywhere}
@@ -35,6 +42,7 @@ textarea{min-height:104px;resize:vertical;margin-top:8px}
 .aviso{font-size:13px;color:#9c1c40;margin-top:12px;min-height:20px;text-align:center}
 nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;height:70px;background:#fff;border-top:1px solid #f2c8dc;display:flex;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:400 13px Montserrat,system-ui,sans-serif;color:#75646d;background:none;border:0;cursor:pointer}
+nav button.extra{display:none}
 nav button[aria-current]{color:#a82f68;font-weight:700}
 #qr{display:block;width:240px;max-width:100%;height:auto;margin:12px auto;image-rendering:pixelated}
 .centro{text-align:center}
@@ -44,6 +52,8 @@ nav button[aria-current]{color:#a82f68;font-weight:700}
 @media (min-width:900px){
   .marco{max-width:900px;padding-left:200px;position:relative}
   nav{top:0;right:auto;bottom:0;left:calc(50% - 450px);width:200px;height:auto;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid #f2c8dc;padding-top:20px}
+  nav button.extra{display:flex}
+  nav button.mas{display:none}
   nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 22px;height:52px;font-size:14px}
   main{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;padding-bottom:30px}
   main>.r{margin:0}
@@ -88,8 +98,10 @@ nav button[aria-current]{color:#a82f68;font-weight:700}
 </div>
 
 <div id="cartel"></div>
+<div id="prog"></div>
 <div id="toast" role="status" hidden></div>
 
+<script src="panel-config.js"></script>
 <script>
 /* qrcode-generator 1.4.4 · Kazuhiko Arase · licencia MIT */
 //---------------------------------------------------------------------
@@ -2394,7 +2406,7 @@ var qrcode = function() {
 <script>
 (function(){
 'use strict';
-/* Pegar aquí la dirección /exec del script del panel. Vacío = muestra sin clave. */
+/* La dirección del script va en panel-config.js. Vacía = muestra sin clave. */
 var SCRIPT = window.PANEL_SCRIPT || '';
 var WEB = 'https://aurosanax.com/';
 var PAGINAS = [
@@ -2406,13 +2418,22 @@ var PAGINAS = [
   {id:'citas', n:'Formulario de atención', u:WEB+'formulariocita.html', m:'Puede reservar su atención aquí:'}
 ];
 var SECCIONES = {
+  inicio:['Inicio','Cómo va su página','<path d="M4 11l8-7 8 7M6 10v10h12V10"/>','Inicio'],
   enlaces:['Enlaces','Elija qué quiere compartir','<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>','Enlaces'],
   qr:['Código QR','Para imprimir o mostrar en pantalla','<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20v-1"/>','Código QR'],
   mensajes:['Mensajes','Lo que acompaña a cada enlace','<path d="M4 5h16v11H9l-5 4z"/>','Mensajes'],
-  ajustes:['Ajustes','Su acceso al panel','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>','Ajustes']
+  ajustes:['Ajustes','Su acceso al panel','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>','Ajustes'],
+  contacto:['Contacto','Se cambia en todas las guías','<path d="M6 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2"/>','Contacto'],
+  aviso:['Aviso o promoción','Un cartel arriba de las guías','<path d="M4 10v4h4l7 4V6l-7 4zM18 9a4 4 0 0 1 0 6"/>','Aviso'],
+  guias:['Guías','Qué se muestra y qué está aprobado','<path d="M5 4h11l3 3v13H5zM9 11h6M9 15h6"/>','Guías'],
+  mas:['Más','Todo lo demás','<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>','Más']
 };
+var ORDEN = ['inicio','enlaces','qr','mensajes','contacto','aviso','guias','ajustes','mas'];
+var ENBARRA = ['inicio','enlaces','qr','mas'];
+var GUIAS = ['embarazo','ginecologia','menopausia','intima'];
+var config = {}, visitas = {};
 var $ = function(id){return document.getElementById(id)};
-var mensajes = {}, token = '', seccion = 'enlaces', elegida = 'embarazo', creando = false, reloj;
+var mensajes = {}, token = '', seccion = 'inicio', elegida = 'embarazo', creando = false, reloj;
 
 function guarda(k,v){try{ if(v===null) sessionStorage.removeItem(k); else if(v!==undefined) sessionStorage.setItem(k,v); return sessionStorage.getItem(k)||''}catch(e){return ''}}
 function local(k,v){try{ if(v!==undefined) localStorage.setItem(k,v); return localStorage.getItem(k)||''}catch(e){return ''}}
@@ -2431,11 +2452,33 @@ function pedir(d){
   });
 }
 
+function barra(n){var b=$('prog'); b.style.width=n+'%'; if(n===100) setTimeout(function(){b.style.width='0'},500)}
+/* Guarda solo al cambiar. La barra llega al final cuando el guardado se confirma. */
+function guardar(d, alGuardar){
+  if(!SCRIPT){ alGuardar({}); local('panel_config',JSON.stringify(config)); local('panel_mensajes',JSON.stringify(mensajes)); aviso('Guardado en este equipo'); return }
+  barra(60);
+  pedir(d).then(function(x){ if(x.ok){ alGuardar(x); barra(100); aviso('Guardado') } else { barra(0); aviso(x.mensaje) } }, function(){ barra(0); aviso('Sin conexión. No se guardó.') });
+}
+function guardarConfig(cambio){
+  var nueva=JSON.parse(JSON.stringify(config)); cambio(nueva);
+  if(!SCRIPT){ config=nueva; guardar({},function(){}); return }
+  guardar({accion:'config',config:nueva},function(x){config=x.config});
+}
+function interruptor(texto, marcado, alCambiar){
+  var l=el('label','fila'); l.style.margin='0'; l.appendChild(el('span','',texto));
+  var c=el('input','sw'); c.type='checkbox'; c.setAttribute('role','switch'); c.checked=marcado; c.onchange=function(){alCambiar(c.checked)}; l.appendChild(c); return l;
+}
+function campo(r, rotulo, tipo, valor, alCambiar){
+  var id='c'+rotulo.replace(/\W/g,''), l=el('label','',rotulo); l.htmlFor=id;
+  var i=el('input'); i.id=id; i.type=tipo; i.value=valor||''; i.onchange=function(){alCambiar(i.value.trim())}; r.appendChild(l); r.appendChild(i); return i;
+}
+function ir(k){seccion=k; pintar(); window.scrollTo(0,0)}
+
 function copiar(t){
   function viejo(){var a=el('textarea'); a.value=t; document.body.appendChild(a); a.select(); var ok=false; try{ok=document.execCommand('copy')}catch(e){} a.remove(); aviso(ok?'Copiado':'No se pudo copiar')}
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(function(){aviso('Copiado')},viejo); else viejo();
 }
-function botonWA(p){var a=el('a','b','Enviar WhatsApp'); a.href='https://wa.me/?text='+encodeURIComponent(completo(p)); a.target='_blank'; a.rel='noopener'; return a}
+function botonWA(p){var a=el('a','b','Enviar por WhatsApp'); a.href='https://wa.me/?text='+encodeURIComponent(completo(p)); a.target='_blank'; a.rel='noopener'; return a}
 function boton(t,f,sec){var b=el('button','b'+(sec?' o':''),t); b.type='button'; b.onclick=f; return b}
 function tarjeta(p,conEtiqueta){
   var r=el('div','r'); r.appendChild(el('h2','',p.n));
@@ -2453,6 +2496,63 @@ function lienzo(url, lado){
 }
 
 var VISTAS = {
+  inicio:function(c){
+    var r=el('div','r'); r.appendChild(el('h2','','Visitas de los últimos 7 días'));
+    if(!SCRIPT) r.appendChild(el('p','s','Se empiezan a contar cuando esté puesto el script.'));
+    else{
+      var ids=['embarazo','ginecologia','menopausia','intima','inicio'], nombres={inicio:'Página principal'};
+      var total=ids.reduce(function(t,k){return t+(visitas[k]||0)},0), mayor=Math.max.apply(null,ids.map(function(k){return visitas[k]||0}).concat(1));
+      r.appendChild(el('p','cifra',String(total)));
+      ids.slice().sort(function(a,b){return (visitas[b]||0)-(visitas[a]||0)}).forEach(function(k){
+        var f=el('div','fila'); f.appendChild(el('span','s',nombres[k]||pagina(k).n)); f.appendChild(el('b','',String(visitas[k]||0))); r.appendChild(f);
+        var g=el('div','barra'), i=el('i'); i.style.width=Math.round(100*(visitas[k]||0)/mayor)+'%'; g.appendChild(i); r.appendChild(g);
+      });
+    }
+    c.appendChild(r);
+    var q=el('div','r'); q.appendChild(el('h2','','Deje su página lista'));
+    var faltan=[];
+    if(!SCRIPT) faltan.push(['Poner el script y crear su clave','ajustes']);
+    var sin=GUIAS.filter(function(k){return !(config.aprobadas||{})[k]});
+    if(sin.length) faltan.push(['La doctora aprueba '+(sin.length===1?'1 guía':sin.length+' guías'),'guias']);
+    if(!config.whatsapp) faltan.push(['Confirmar el WhatsApp de contacto','contacto']);
+    if(!faltan.length) q.appendChild(el('p','s','Todo listo.'));
+    faltan.forEach(function(f){var b=el('button','ir',f[0]); b.type='button'; b.style.margin='10px 0 0'; b.onclick=function(){ir(f[1])}; q.appendChild(b)});
+    c.appendChild(q);
+  },
+  mas:function(c){
+    ['mensajes','contacto','aviso','guias','ajustes'].forEach(function(k){var b=el('button','ir',SECCIONES[k][0]); b.type='button'; b.onclick=function(){ir(k)}; c.appendChild(b)});
+  },
+  contacto:function(c){
+    var r=el('div','r');
+    campo(r,'WhatsApp (con 593)','tel',config.whatsapp,function(v){guardarConfig(function(n){n.whatsapp=v.replace(/\D/g,'')})});
+    campo(r,'Usuario de Instagram','text',config.instagram,function(v){guardarConfig(function(n){n.instagram=v.replace(/^@/,'')})});
+    r.appendChild(el('p','s','Si deja un campo vacío, se usa el que la página ya tiene.'));
+    c.appendChild(r);
+  },
+  aviso:function(c){
+    var a=config.aviso||{}, r=el('div','r');
+    function pon(k,v){guardarConfig(function(n){n.aviso=n.aviso||{}; n.aviso[k]=v})}
+    r.appendChild(interruptor('Mostrar el aviso',!!a.activo,function(v){pon('activo',v)}));
+    var i=campo(r,'Texto del aviso','text',a.texto,function(v){pon('texto',v)}); i.maxLength=160;
+    campo(r,'Se apaga solo después del (opcional)','date',a.hasta,function(v){pon('hasta',v)});
+    r.appendChild(el('p','s','No ponga horarios personales ni datos de pacientes.'));
+    c.appendChild(r);
+  },
+  guias:function(c){
+    GUIAS.forEach(function(k){
+      var p=pagina(k), r=tarjeta(p,false), ocultas=config.ocultas||[], ap=(config.aprobadas||{})[k];
+      r.appendChild(interruptor('Visible en la página',ocultas.indexOf(k)<0,function(v){
+        guardarConfig(function(n){n.ocultas=(n.ocultas||[]).filter(function(x){return x!==k}); if(!v) n.ocultas.push(k)});
+      }));
+      var et=el('p','s',ap?'Aprobada el '+ap:'');
+      r.appendChild(interruptor('Aprobada por la doctora',!!ap,function(v){
+        var d=new Date(), dia=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+        et.textContent=v?'Aprobada el '+dia:'';
+        guardarConfig(function(n){n.aprobadas=n.aprobadas||{}; if(v) n.aprobadas[k]=dia; else delete n.aprobadas[k]});
+      }));
+      r.appendChild(et); c.appendChild(r);
+    });
+  },
   enlaces:function(c){
     PAGINAS.forEach(function(p){
       var r=tarjeta(p,true); r.appendChild(el('p','s',p.u.replace('https://','')));
@@ -2479,16 +2579,13 @@ var VISTAS = {
   mensajes:function(c){
     PAGINAS.forEach(function(p){
       var r=tarjeta(p,false), t=el('textarea'); t.value=texto(p); t.maxLength=600; t.setAttribute('aria-label','Mensaje de '+p.n); r.appendChild(t);
-      r.appendChild(el('p','s','El enlace se agrega solo al final.'));
+      r.appendChild(el('p','s','Se guarda solo. El enlace se agrega al final.'));
       var bs=el('div','bs');
-      var g=boton('Guardar',function(){
+      t.onchange=function(){
         var v=t.value.trim()||p.m;
-        if(!SCRIPT){ mensajes[p.id]=v; local('panel_mensajes',JSON.stringify(mensajes)); aviso('Guardado en este equipo'); return }
-        g.disabled=true; g.textContent='Guardando…';
-        pedir({accion:'guardar',pagina:p.id,texto:v}).then(function(x){ if(x.ok){mensajes[p.id]=v; aviso('Guardado')} else aviso(x.mensaje) },function(){aviso('Sin conexión. No se guardó.')})
-          .then(function(){g.disabled=false; g.textContent='Guardar'});
-      });
-      bs.appendChild(g);
+        if(!SCRIPT){ mensajes[p.id]=v; guardar({},function(){}); return }
+        guardar({accion:'guardar',pagina:p.id,texto:v},function(){mensajes[p.id]=v});
+      };
       bs.appendChild(boton('Copiar mensaje',function(){copiar((t.value.trim()||p.m)+' '+p.u)},true));
       r.appendChild(bs); c.appendChild(r);
     });
@@ -2526,12 +2623,12 @@ function imprimir(p,cv){
 }
 
 function pintar(){
-  var d=SECCIONES[seccion], c=$('cuerpo'); c.textContent=''; c.className=seccion==='qr'||seccion==='ajustes'?'una':'';
+  var d=SECCIONES[seccion], c=$('cuerpo'); c.textContent=''; c.className=seccion==='enlaces'||seccion==='mensajes'||seccion==='guias'?'':'una';
   $('titulo').textContent=d[0]; $('sub').textContent=d[1]; VISTAS[seccion](c);
-  [].forEach.call($('menu').children,function(b){ if(b.dataset.s===seccion) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current') });
+  [].forEach.call($('menu').children,function(b){ if(b.dataset.s===seccion || (b.dataset.s==='mas' && ENBARRA.indexOf(seccion)<0)) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current') });
 }
-Object.keys(SECCIONES).forEach(function(k){
-  var b=el('button'); b.type='button'; b.dataset.s=k;
+ORDEN.forEach(function(k){
+  var b=el('button'); b.type='button'; if(ENBARRA.indexOf(k)<0) b.className='extra'; if(k==='mas') b.className='mas'; b.dataset.s=k;
   b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SECCIONES[k][2]+'</svg>'+SECCIONES[k][3];
   b.onclick=function(){seccion=k; pintar(); window.scrollTo(0,0)};
   $('menu').appendChild(b);
@@ -2539,11 +2636,11 @@ Object.keys(SECCIONES).forEach(function(k){
 
 function abrir(){
   $('entrada').hidden=true; $('panel').hidden=false; $('muestra').hidden=!!SCRIPT;
-  if(!SCRIPT){ try{mensajes=JSON.parse(local('panel_mensajes')||'{}')}catch(e){mensajes={}} pintar(); return }
+  if(!SCRIPT){ try{mensajes=JSON.parse(local('panel_mensajes')||'{}'); config=JSON.parse(local('panel_config')||'{}')}catch(e){mensajes={}; config={}} pintar(); return }
   pintar();
-  pedir({accion:'leer'}).then(function(x){ if(x.ok){mensajes=x.mensajes; pintar()} },function(){aviso('Sin conexión')});
+  pedir({accion:'leer'}).then(function(x){ if(x.ok){mensajes=x.mensajes; config=x.config||{}; visitas=x.visitas||{}; pintar()} },function(){aviso('Sin conexión')});
 }
-function salir(){ token=''; guarda('panel_token',null); mensajes={}; $('panel').hidden=true; acceso() }
+function salir(){ token=''; guarda('panel_token',null); mensajes={}; config={}; visitas={}; $('panel').hidden=true; acceso() }
 
 function acceso(){
   $('entrada').hidden=false; $('clave').value='';
