@@ -2623,7 +2623,7 @@ function imprimir(p,cv){
 }
 
 function pintar(){
-  var d=SECCIONES[seccion], c=$('cuerpo'); c.textContent=''; c.className=seccion==='enlaces'||seccion==='mensajes'||seccion==='guias'?'':'una';
+  var d=SECCIONES[seccion], c=$('cuerpo'); c.textContent=''; c.className=seccion==='inicio'||seccion==='enlaces'||seccion==='mensajes'||seccion==='guias'?'':'una';
   $('titulo').textContent=d[0]; $('sub').textContent=d[1]; VISTAS[seccion](c);
   [].forEach.call($('menu').children,function(b){ if(b.dataset.s===seccion || (b.dataset.s==='mas' && ENBARRA.indexOf(seccion)<0)) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current') });
 }
