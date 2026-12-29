@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#5c1238">
-<title>Panel de la página · AUROSANAX</title>
+<title>Panel de la página</title>
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -17,7 +17,7 @@ body{font:400 14px/1.55 Montserrat,system-ui,sans-serif;color:#2f2a2d;background
 .franja{background:#f1dcb2;color:#4a3208;font-size:13px;font-weight:600;text-align:center;padding:7px 14px}
 header{background:linear-gradient(160deg,#4a0d2c,#7d1f4c);color:#fff;padding:18px 20px 30px;border-radius:0 0 26px 26px}
 .id{display:flex;align-items:center;gap:12px}
-.id i{width:54px;height:60px;flex:none;border-radius:13px;background:#fff url(img/logo.png) center/44px no-repeat}
+.id i{width:54px;height:60px;flex:none;border-radius:13px;background:#fff var(--logo) center/44px no-repeat}
 h1{font:700 21px/1.2 'Playfair Display',Georgia,serif}
 header p{font-size:13px;color:#e9c9d8}
 #panel.enInicio header{padding-bottom:74px;border-radius:0}
@@ -96,11 +96,11 @@ nav button[aria-current]{color:#f1dcb2;font-weight:700}
   #cartel p{font-size:17px}
 }
 /* Puerta de entrada */
-#entrada:not([hidden]){display:block;max-width:none;min-height:100vh;min-height:100dvh;margin:0;padding:0;color:#fff;background:#22051a url(img/obstetricia-640.webp) center top/auto 420px no-repeat;position:relative;isolation:isolate}
+#entrada:not([hidden]){display:block;max-width:none;min-height:100vh;min-height:100dvh;margin:0;padding:0;color:#fff;background:#22051a var(--portada) center top/auto 420px no-repeat;position:relative;isolation:isolate}
 #entrada::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(58,8,34,.5) 0,rgba(58,8,34,.82) 180px,#3a0822 400px,#22051a 100%)}
 @media (min-width:700px){#entrada:not([hidden]){background-size:cover}#entrada::before{background:linear-gradient(180deg,rgba(58,8,34,.72),#22051a)}}
 #entrada main{display:block;max-width:430px;margin:0 auto;padding:44px 22px 40px;text-align:center;background:none}
-#entrada .logo{width:112px;height:122px;margin:0 auto;border-radius:30px;background:#fff url(img/logo.png) center/88px no-repeat;box-shadow:0 0 0 1.5px #d9b56a,0 0 0 7px rgba(217,181,106,.16),0 22px 46px rgba(0,0,0,.45)}
+#entrada .logo{width:112px;height:122px;margin:0 auto;border-radius:30px;background:#fff var(--logo) center/88px no-repeat;box-shadow:0 0 0 1.5px #d9b56a,0 0 0 7px rgba(217,181,106,.16),0 22px 46px rgba(0,0,0,.45)}
 #entrada h1{margin:24px 0 0;font:700 27px/1.3 'Playfair Display',Georgia,serif;color:#fff}
 #entrada .sub{margin:4px 0 0;color:#f1dcb2;font-size:14px}
 #entrada form{margin:24px 0 0;padding:20px 16px 8px;background:#fff;border:0;border-radius:28px;box-shadow:0 24px 50px rgba(0,0,0,.4);color:#2f2a2d;text-align:left}
@@ -128,7 +128,7 @@ nav button[aria-current]{color:#f1dcb2;font-weight:700}
 
 <div class="marco" id="entrada" hidden>
   <main>
-    <div class="logo"></div><h1>Bienvenida</h1><p class="sub">Su panel privado AUROSANAX</p>
+    <div class="logo"></div><h1>Bienvenida</h1><p class="sub">Su panel privado <span id="marcaEntrada"></span></p>
     <form id="form" autocomplete="on">
       <p class="s" id="explica"></p>
       <div class="f" id="campoCodigo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9a4 4 0 1 0-3 3.9L10 15H8v2H6v3H3v-3l6-6"/><circle cx="15.5" cy="8.5" r=".8"/></svg><label for="codigo">Código de instalación</label><input id="codigo" placeholder="Código de instalación" autocomplete="off" autocapitalize="characters"></div>
@@ -153,6 +153,7 @@ nav button[aria-current]{color:#f1dcb2;font-weight:700}
 <div id="toast" role="status" hidden></div>
 
 <script src="panel-config.js"></script>
+<script src="panel-medico.js"></script>
 <script>
 /* qrcode-generator 1.4.4 · Kazuhiko Arase · licencia MIT */
 //---------------------------------------------------------------------
@@ -2459,15 +2460,14 @@ var qrcode = function() {
 'use strict';
 /* La dirección del script va en panel-config.js. Vacía = muestra sin clave. */
 var SCRIPT = window.PANEL_SCRIPT || '';
-var WEB = 'https://aurosanax.com/';
-var PAGINAS = [
-  {id:'principal', n:'Página principal', u:WEB, m:'Conozca AUROSANAX, centro de salud para la mujer:'},
-  {id:'embarazo', n:'Mi embarazo', u:WEB+'mi-embarazo.html', m:'Te comparto esta guía para el embarazo. Explica clarito qué hacer en cada etapa:'},
-  {id:'ginecologia', n:'Ginecología y prevención', u:WEB+'guia-ginecologia.html', m:'Te comparto esta guía de salud de la mujer y prevención:'},
-  {id:'menopausia', n:'Menopausia', u:WEB+'nueva/guia-menopausia.html', b:true, m:'Te comparto esta guía sobre la menopausia. Explica clarito lo que uno siente y qué hacer:'},
-  {id:'intima', n:'Estética íntima', u:WEB+'nueva/guia-estetica-intima.html', b:true, m:'Te comparto esta guía de bienestar íntimo:'},
-  {id:'citas', n:'Formulario de atención', u:WEB+'formulariocita.html', m:'Puede reservar su atención aquí:'}
-];
+var M = window.MEDICO, WEB = M.web;
+var PAGINAS = M.paginas.map(function(x){return {id:x.id, n:x.n, u:WEB+x.ruta, m:x.m, b:x.b}});
+(function(){
+  function foto(u){return 'url("'+new URL(u,location.href).href+'")'}
+  var r=document.documentElement.style; r.setProperty('--logo',foto(M.logo)); r.setProperty('--portada',foto(M.portada));
+  document.title='Panel de la página · '+M.marca;
+  var e=document.getElementById('marcaEntrada'); if(e) e.textContent=M.marca;
+})();
 var SECCIONES = {
   inicio:['Inicio','Cómo va su página','<path d="M4 11l8-7 8 7M6 10v10h12V10"/>','Inicio'],
   enlaces:['Enlaces','Elija qué quiere compartir','<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>','Enlaces'],
@@ -2485,13 +2485,13 @@ var SECCIONES = {
 };
 var ORDEN = ['inicio','enlaces','qr','mensajes','portada','cierre','aura','testimonios','aviso','contacto','guias','ajustes','mas'];
 var FOTOS = {obstetricia:'Embarazo',ginecologia:'Consulta',hormonal:'Etapa hormonal',intima:'Bienestar íntimo',portada:'Portada',nutricion:'Nutrición'};
-var FOTO_GUIA = {embarazo:'obstetricia',ginecologia:'ginecologia',menopausia:'hormonal',intima:'intima'};
-var guiaElegida = 'embarazo';
+var FOTO_GUIA = {}; M.paginas.forEach(function(x){if(x.foto) FOTO_GUIA[x.id]=x.foto});
+var guiaElegida = M.paginas.filter(function(x){return x.foto})[0].id;
 var ENBARRA = ['inicio','enlaces','qr','mas'];
-var GUIAS = ['embarazo','ginecologia','menopausia','intima'];
+var GUIAS = M.paginas.filter(function(x){return x.foto}).map(function(x){return x.id});
 var config = {}, visitas = {};
 var $ = function(id){return document.getElementById(id)};
-var mensajes = {}, token = '', seccion = 'inicio', elegida = 'embarazo', creando = false, reloj;
+var mensajes = {}, token = '', seccion = 'inicio', elegida = M.paginas[1].id, creando = false, reloj;
 
 function guarda(k,v){try{ if(v===null) sessionStorage.removeItem(k); else if(v!==undefined) sessionStorage.setItem(k,v); return sessionStorage.getItem(k)||''}catch(e){return ''}}
 function local(k,v){try{ if(v!==undefined) localStorage.setItem(k,v); return localStorage.getItem(k)||''}catch(e){return ''}}
@@ -2559,7 +2559,7 @@ function lienzo(url, lado){
 
 var VISTAS = {
   inicio:function(c){
-    var ids=['embarazo','ginecologia','menopausia','intima'];
+    var ids=GUIAS;
     var ac=el('div','r ac');
     [['enlaces','Enviar guía'],['qr','Ver QR'],['aviso','Publicar aviso'],['portada','Editar portada']].forEach(function(x){
       var b=el('button'); b.type='button'; b.appendChild(icono(x[0])); b.appendChild(el('span','',x[1])); b.onclick=function(){ir(x[0])}; ac.appendChild(b);
@@ -2568,7 +2568,7 @@ var VISTAS = {
     var faltan=[], hechos=0;
     if(SCRIPT) hechos++; else faltan.push(['Falta poner el script y crear su clave','ajustes']);
     var sin=ids.filter(function(k){return !(config.aprobadas||{})[k]}); hechos+=4-sin.length;
-    if(sin.length) faltan.push(['Falta que la doctora apruebe '+(sin.length===1?'1 guía':sin.length+' guías'),'guias']);
+    if(sin.length) faltan.push(['Falta que '+M.profesional+' apruebe '+(sin.length===1?'1 guía':sin.length+' guías'),'guias']);
     if(config.whatsapp) hechos++; else faltan.push(['Falta confirmar el WhatsApp','contacto']);
     var pct=Math.round(100*hechos/6), p=el('button','r pr'); p.type='button';
     var an=el('div','ring'); an.style.background='conic-gradient(#b08a3e '+pct+'%,#f1e6ea 0)'; an.appendChild(el('span','',pct+'%')); p.appendChild(an);
@@ -2610,7 +2610,7 @@ var VISTAS = {
     var lista=config.aura||[], r=el('div','r'); r.appendChild(el('h2','','Agregar una respuesta'));
     var p=area(r,'Palabras que escribe la persona',' '.trim(),80); p.placeholder='parqueo, estacionamiento';
     var q=area(r,'Lo que responde Aura','',300);
-    r.appendChild(el('p','s','Se usa solo cuando Aura no tiene respuesta. Lo de salud debe revisarlo la doctora.'));
+    r.appendChild(el('p','s','Se usa solo cuando Aura no tiene respuesta. Lo de salud debe revisarlo '+M.profesional+'.'));
     var bs=el('div','bs'); bs.appendChild(boton('Agregar',function(){
       if(!p.value.trim()||!q.value.trim()){aviso('Llene los dos campos'); return}
       if(lista.length>=10){aviso('Máximo 10 respuestas'); return}
@@ -2657,7 +2657,7 @@ var VISTAS = {
         guardarConfig(function(n){n.ocultas=(n.ocultas||[]).filter(function(x){return x!==k}); if(!v) n.ocultas.push(k)});
       }));
       var et=el('p','s',ap?'Aprobada el '+ap:'');
-      r.appendChild(interruptor('Aprobada por la doctora',!!ap,function(v){
+      r.appendChild(interruptor('Aprobada por '+M.profesional,!!ap,function(v){
         var d=new Date(), dia=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
         et.textContent=v?'Aprobada el '+dia:'';
         guardarConfig(function(n){n.aprobadas=n.aprobadas||{}; if(v) n.aprobadas[k]=dia; else delete n.aprobadas[k]});
@@ -2727,7 +2727,7 @@ var VISTAS = {
 
 function imprimir(p,cv){
   var k=$('cartel'); k.textContent='';
-  var logo=el('img','logo'); logo.src='img/logo.png'; logo.alt='';
+  var logo=el('img','logo'); logo.src=M.logo; logo.alt='';
   var cod=el('img','cod'); cod.src=cv.toDataURL('image/png'); cod.alt='';
   k.appendChild(logo); k.appendChild(el('h1','',p.n)); k.appendChild(el('p','','Apunte la cámara de su celular'));
   k.appendChild(cod); k.appendChild(el('p','',p.u.replace('https://','')));
@@ -2747,7 +2747,7 @@ function pintar(){
   var d=SECCIONES[seccion], c=$('cuerpo'); c.textContent=''; c.className=['inicio','enlaces','mensajes','guias'].indexOf(seccion)>-1?'':'una';
   var inicio=seccion==='inicio', h=new Date().getHours();
   $('panel').classList.toggle('enInicio',inicio);
-  $('titulo').textContent=inicio?(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'):d[0]; $('sub').textContent=inicio?'Panel AUROSANAX':d[1];
+  $('titulo').textContent=inicio?(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'):d[0]; $('sub').textContent=inicio?'Panel '+M.marca:d[1];
   resumen(inicio); VISTAS[seccion](c);
   [].forEach.call($('menu').children,function(b){ if(b.dataset.s===seccion || (b.dataset.s==='mas' && ENBARRA.indexOf(seccion)<0)) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current') });
 }
