@@ -87,6 +87,8 @@ nav button[aria-current]{color:#f1dcb2;font-weight:700}
   #entrada.marco{max-width:430px;padding-left:0}
 }
 /* Acabado premium */
+#panel .cab.portada{height:auto;aspect-ratio:1200/630}
+.pub{margin-top:14px;padding-top:12px;border-top:1px solid #f2dfe8}.pub>b{font-size:13px;color:#4a0d2c}.pub .bs{margin-top:8px}.pub .bs .b{flex:1 1 130px;display:flex;align-items:center;justify-content:center;text-decoration:none}.pub .s{margin-top:10px}
 .r{border-color:#ecdde4;border-radius:20px;box-shadow:0 1px 2px rgba(74,13,44,.05),0 14px 34px rgba(74,13,44,.07)}
 .r.con{overflow:hidden}
 .cab{display:block;width:calc(100% + 32px);margin:-16px -16px 14px;height:128px;object-fit:cover;object-position:center 25%}
@@ -2517,7 +2519,7 @@ var qrcode = function() {
 /* La dirección del script va en panel-config.js. Vacía = muestra sin clave. */
 var SCRIPT = window.PANEL_SCRIPT || '';
 var M = window.MEDICO, WEB = M.web;
-var PAGINAS = M.paginas.map(function(x){return {id:x.id, n:x.n, u:WEB+x.ruta, m:x.m, b:x.b, img:x.foto||x.img}});
+var PAGINAS = M.paginas.map(function(x){return {id:x.id, n:x.n, u:WEB+x.ruta, m:x.m, b:x.b, img:x.foto||x.img, pub:x.pub}});
 (function(){
   function foto(u){return 'url("'+new URL(u,location.href).href+'")'}
   var r=document.documentElement.style; r.setProperty('--logo',foto(M.logo)); r.setProperty('--portada',foto(M.portada));
@@ -2725,7 +2727,16 @@ var VISTAS = {
   enlaces:function(c){
     PAGINAS.forEach(function(p){
       var r=tarjeta(p,true); r.appendChild(el('p','s',p.u.replace('https://','')));
-      var bs=el('div','bs'); bs.appendChild(botonWA(p)); bs.appendChild(boton('Copiar enlace',function(){copiar(p.u)},true)); r.appendChild(bs); c.appendChild(r);
+      var bs=el('div','bs'); bs.appendChild(botonWA(p)); bs.appendChild(boton('Copiar enlace',function(){copiar(p.u)},true)); r.appendChild(bs);
+      if(p.pub){
+        var f=r.querySelector('.cab'); if(f){f.src='img/compartir-'+p.id+'.jpg'; f.classList.add('portada')}
+        var h=el('div','pub'); h.appendChild(el('b','','Para publicar'));
+        var b2=el('div','bs'); b2.appendChild(boton('Copiar para estado',function(){copiar(p.pub+' '+p.u)},true));
+        var d=el('a','b o','Descargar imagen'); d.href='img/historia-'+p.id+'.jpg'; d.download=M.marca+'-'+p.id+'.jpg'; b2.appendChild(d); h.appendChild(b2);
+        h.appendChild(el('p','s','Estado de WhatsApp: toque el lápiz y pegue. Historia de Instagram: suba la imagen y ponga el sticker Enlace.'));
+        r.appendChild(h);
+      }
+      c.appendChild(r);
     });
   },
   qr:function(c){
