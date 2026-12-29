@@ -7,11 +7,11 @@ window.MEDICO = {
   portada: 'img/obstetricia-640.webp',  /* foto de la pantalla de entrada */
   web: 'https://aurosanax.com/',
   paginas: [ /* foto: la marca como guía (img/FOTO-640.webp) · b: true = todavía solo en borrador */
-    {id:'principal', n:'Página principal', ruta:'', m:'Conozca AUROSANAX, centro de salud para la mujer:'},
+    {id:'principal', img:'portada', n:'Página principal', ruta:'', m:'Conozca AUROSANAX, centro de salud para la mujer:'},
     {id:'embarazo', foto:'obstetricia', n:'Mi embarazo', ruta:'mi-embarazo.html', m:'Te comparto esta guía para el embarazo. Explica clarito qué hacer en cada etapa:'},
     {id:'ginecologia', foto:'ginecologia', n:'Ginecología y prevención', ruta:'guia-ginecologia.html', m:'Te comparto esta guía de salud de la mujer y prevención:'},
     {id:'menopausia', foto:'hormonal', n:'Menopausia', ruta:'nueva/guia-menopausia.html', b:true, m:'Te comparto esta guía sobre la menopausia. Explica clarito lo que uno siente y qué hacer:'},
     {id:'intima', foto:'intima', n:'Estética íntima', ruta:'nueva/guia-estetica-intima.html', b:true, m:'Te comparto esta guía de bienestar íntimo:'},
-    {id:'citas', n:'Formulario de atención', ruta:'formulariocita.html', m:'Puede reservar su atención aquí:'}
+    {id:'citas', img:'complementarios', n:'Formulario de atención', ruta:'formulariocita.html', m:'Puede reservar su atención aquí:'}
   ]
 };
