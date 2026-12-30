@@ -2577,12 +2577,19 @@ function barra(n){var b=$('prog'); b.style.width=n+'%'; if(n===100) setTimeout(f
 function guardar(d, alGuardar){
   if(!SCRIPT){ alGuardar({}); local('panel_config',JSON.stringify(config)); local('panel_mensajes',JSON.stringify(mensajes)); aviso('Guardado en este equipo'); return }
   barra(60);
-  pedir(d).then(function(x){ if(x.ok){ alGuardar(x); barra(100); aviso('Guardado') } else { barra(0); aviso(x.mensaje) } }, function(){ barra(0); aviso('Sin conexión. No se guardó.') });
+  pedir(d).then(function(x){ if(x.ok){ var m=alGuardar(x); barra(100); aviso(typeof m==='string'?m:'Guardado') } else { barra(0); aviso(x.mensaje) } }, function(){ barra(0); aviso('Sin conexión. No se guardó.') });
 }
 function guardarConfig(cambio,despues){
   var nueva=JSON.parse(JSON.stringify(config)); cambio(nueva);
   if(!SCRIPT){ config=nueva; guardar({},function(){}); if(despues) despues(); return }
-  guardar({accion:'config',config:nueva},function(x){config=x.config; if(despues) despues()});
+  guardar({accion:'config',config:nueva},function(x){
+    config=x.config;
+    /* Si la hoja descarta una marca (lista de guías vieja), no decir «Guardado». */
+    var botada=['aprobadas','portadas'].some(function(c){return Object.keys(nueva[c]||{}).some(function(k){return !(config[c]||{})[k]})})
+      ||(nueva.ocultas||[]).some(function(k){return (config.ocultas||[]).indexOf(k)<0});
+    if(botada){ pintar(); return 'No se guardó: falta actualizar la hoja del panel' }
+    if(despues) despues();
+  });
 }
 function interruptor(texto, marcado, alCambiar){
   var l=el('label','fila'); l.style.margin='0'; l.appendChild(el('span','',texto));
