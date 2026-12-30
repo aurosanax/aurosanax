@@ -4,7 +4,7 @@
   var s=window.speechSynthesis; if(!s) return;
   var cambios=[
     /* Como se dice en Ecuador, de corrido. */
-    [/\bVPH\b/g,'vepeache'],
+    [/\bVPH\b/gi,'ve pe ache'], /* junto («vepeache») algunas voces lo leen en inglés */
     [/\bCO[₂2](?![\wÁÉÍÓÚÑáéíóúñ])/g,'ceodós'],
     [/\bHIFU\b/g,'jifu'],
     [/\bOMS\b/g,'Organización Mundial de la Salud'],
