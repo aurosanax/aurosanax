@@ -64,6 +64,8 @@
     function buscar(q){
       const n = norm(q).replace(/^(oye |hola |disculpa |una pregunta |hola aura |aura )*(doctora|doctorita|doc|dra|doctor|aura)\b ?/,'').trim() || norm(q);
       if (!n) return null;
+      /* 30/12 · solo AGREGA: la angustia recibe apoyo aunque no venga con otra urgencia */
+      if (/(quiero morir|no quiero vivir|no tengo ganas de vivir|quitarme la vida|acabar con mi vida|terminar con mi vida|suicid|matarme|quiero hacerme dano)/.test(n)) return {urgente:true, animo:true};
       if (esUrgente(n)) return {urgente:true, animo:ANIMO.test(n)};
       const palabras = n.split(' ');
       if (palabras.length<=3 && /^(hola|holi|buenas|buenos dias|buenas tardes|buenas noches|hey|ola)\b/.test(n)) return {saludo:true};
@@ -73,6 +75,10 @@
       if (contenido.length===1 && contenido[0]==='no') contenido=[];   /* «no, gracias» sigue siendo cortesía */
       const soloCortesia = !contenido.length;
       let w = soloCortesia ? [...new Set(crudos)] : contenido;
+      /* 22/12 · solo AGREGA: cirugía íntima (precio propio y consultas largas) */
+      if (/(labioplast|labios menores|cirugia( estetica)? intima|zona vulvar)/.test(n)){
+        const id = palabras.length>20 ? 'labio-combinada' : (/(cuesta|precio|valor|costo|cuanto (vale|sale|cobran))/.test(n) ? 'labio-precio' : '');
+        const lb = id && BASE.find(b=>b.id===id); if(lb) return Object.assign({puntaje:1}, lb); }
       if ((w.includes('cuesta') || /\bcuanto\b.*\b(vale|valen|sale|cobran)\b/.test(n)) && !/(iphone|celular|carro|casa|pizza)/.test(n)){ const pr=BASE.find(b=>b.id==='precio'); if(pr) return Object.assign({puntaje:1}, pr); }
       if (!w.length) return null;
       let mejor=null, pts=0, mejorHit=0, mejorToks=[], mejorD=1e9; const porTema={};

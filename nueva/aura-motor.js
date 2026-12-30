@@ -64,6 +64,8 @@
     function buscar(q){
       const n = norm(q).replace(/^(oye |hola |disculpa |una pregunta |hola aura |aura )*(doctora|doctorita|doc|dra|doctor|aura)\b ?/,'').trim() || norm(q);
       if (!n) return null;
+      /* 30/12 · solo AGREGA: la angustia recibe apoyo aunque no venga con otra urgencia */
+      if (/(quiero morir|no quiero vivir|no tengo ganas de vivir|quitarme la vida|acabar con mi vida|terminar con mi vida|suicid|matarme|quiero hacerme dano)/.test(n)) return {urgente:true, animo:true};
       if (esUrgente(n)) return {urgente:true, animo:ANIMO.test(n)};
       const palabras = n.split(' ');
       if (palabras.length<=3 && /^(hola|holi|buenas|buenos dias|buenas tardes|buenas noches|hey|ola)\b/.test(n)) return {saludo:true};

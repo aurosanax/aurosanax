@@ -206,3 +206,11 @@ window.AURA_SINONIMOS = {
   /* palabras de la calle */
   Object.assign(window.AURA_SINONIMOS,{prenada:'embarazo',prenadas:'embarazo',keda:'queda',kedan:'queda',embarasada:'embarazo'});
 })();
+
+/* 22/12 · solo AGREGA: consultas completas sobre cirugía íntima */
+window.AURA_BASE.push(
+{id:'labio-combinada', s:'Ginecología estética', p:['cirugia estetica intima femenina','informacion sobre una cirugia intima','cirugia intima combinada','reducir labios menores y exceso de piel','exceso de piel en la zona vulvar','corregir los pliegues de la vulva','pliegues que sobresalen','que se vea mas recogida la zona intima','cirugia vulvar','quisiera informacion sobre cirugia estetica intima reducir labios menores exceso de piel zona vulvar apariencia recogida cirugia combinada cuanto cuesta agendar valoracion'],
+ r:'Con gusto. Sí valoramos casos de labioplastia. Como cada anatomía es distinta, la doctora te examina en consulta y te explica qué se puede hacer, si conviene combinar procedimientos, la recuperación, los riesgos y el costo. La atención es privada y confidencial. ¿Te gustaría agendar tu valoración?'},
+{id:'labio-precio', s:'Ginecología estética', p:['cuanto cuesta la labioplastia','precio de la labioplastia','valor de la cirugia de labios menores','cuanto vale la cirugia intima','cuanto cuesta reducir los labios menores','cuanto cuesta labioplastia','labioplastia precio','precio labioplastia','que valor tiene la labioplastia'],
+ r:'El valor de la labioplastia depende de lo que necesite tu caso, por eso se define después de la valoración con la doctora. Puedes agendarla en línea o escribirnos por WhatsApp.'}
+);

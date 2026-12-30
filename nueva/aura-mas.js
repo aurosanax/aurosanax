@@ -11,7 +11,7 @@ function mostrar(t,botones,urg){res.className=urg?'urg2':'';res.textContent='';v
   (botones||[]).forEach(function(x){var a=document.createElement('a');a.className='btn'+(x[2]?' out':'');a.textContent=x[0];a.href=x[1];res.appendChild(a)});
   decir(t);try{res.scrollIntoView({block:'nearest'})}catch(e){}}
 var ESCRIBIR=[['Escribir por WhatsApp',WA]], CITA=['Agendar mi cita','formulariocita.html'];
-var ANGUSTIA=/(quiero morir|quiero morirme|me quiero morir|no quiero vivir|no tengo ganas de vivir|quitarme la vida|acabar con mi vida|terminar con mi vida|suicid|matarme|hacerme dano)/;
+var ANGUSTIA=/(quiero morir|quiero morirme|me quiero morir|no quiero vivir|no tengo ganas de vivir|quitarme la vida|acabar con mi vida|terminar con mi vida|suicid|matarme|quiero hacerme dano)/;
 var SALUDO=/^(hola|holi|ola|buenas|buenos dias|buenas tardes|buenas noches|hey)( (aura|doctora|doctorita|dra|doctor|buenos dias|buenas tardes|buenas noches))*$/;
 var GRACIAS=/^(ok |listo |bueno )?((muchas|mil) )?gracias( (aura|doctora|doctorita|por todo|muy amable))*$/;
 var ADIOS=/^(chao|adios|hasta luego|hasta pronto|nos vemos|bye)( (aura|doctora|gracias))*$/;
@@ -41,6 +41,8 @@ form.addEventListener('submit',function(e){
   else if(SALUDO.test(n)) fijo=['¡Hola! Soy Aura. Cuénteme qué le gustaría saber de esta guía, o toque uno de los temas.'];
   else if(GRACIAS.test(n)) fijo=['Con mucho gusto. Aquí estoy si necesita algo más.'];
   else if(ADIOS.test(n)) fijo=['Que le vaya muy bien. Cuídese mucho.'];
+  /* «¿Me puede hacer daño?» es una duda sobre el tratamiento, no una emergencia. */
+  if(!fijo && /\b(puede|podria|va a) hacerme dano\b/.test(n)){q.value=n.replace(/hacerme dano/,'ser peligroso');setTimeout(function(){q.value=escrito},0)}
   if(fijo){e.preventDefault();e.stopImmediatePropagation();q.blur();mostrar(fijo[0],fijo[1],fijo[2]);return}
   setTimeout(function(){
     var p=res.querySelector('p');
