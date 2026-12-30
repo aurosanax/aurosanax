@@ -143,6 +143,7 @@
   function motor(){ if(M) return Promise.resolve(M); if(!cargando) cargando=cargar('aura-base.js?v='+V).then(function(){ return cargar('aura-motor.js?v='+V); }).then(function(){ return cargar('aura-horarios.js?v='+V).catch(function(){}); }).then(function(){ return cargar('aura-memoria.js?v=1').catch(function(){}); }).then(function(){ M=window.AuraMotor(window.AURA_BASE,window.AURA_URGENCIA,window.AURA_SINONIMOS); return M; }); return cargando; }
 
   /* ---------- voz ---------- */
+  cargar('aura-decir.js?v=4').catch(function(){}); /* siglas dichas de corrido, igual que en las guías */
   var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var VOZ_IOS=!/vozios=0/.test(location.search); /* en iPhone la voz hablada cancela el micrófono: apagada salvo ?vozios=1 */
   var synth=window.speechSynthesis, voz=null;

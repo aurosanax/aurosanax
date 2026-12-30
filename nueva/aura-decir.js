@@ -11,6 +11,7 @@
     [/\bMSP\b/g,'Ministerio de Salud'],
     [/\bITS\b/g,'infecciones de transmisión sexual'],
     [/\bDIU\b/g,'diu'],
+    [/\b911\b/g,'nueve once'],
     [/\bDra\./g,'doctora'],
     [/\bDr\./g,'doctor']
   ];
