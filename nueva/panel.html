@@ -2647,10 +2647,10 @@ var VISTAS = {
     c.appendChild(ac);
     var faltan=[], hechos=0;
     if(SCRIPT) hechos++; else faltan.push(['Falta poner el script y crear su clave','ajustes']);
-    var sin=ids.filter(function(k){return !(config.aprobadas||{})[k]}); hechos+=4-sin.length;
+    var sin=ids.filter(function(k){return !(config.aprobadas||{})[k]}); hechos+=ids.length-sin.length;
     if(sin.length) faltan.push(['Falta que '+M.profesional+' apruebe '+(sin.length===1?'1 guía':sin.length+' guías'),'guias']);
     if(config.whatsapp) hechos++; else faltan.push(['Falta confirmar el WhatsApp','contacto']);
-    var pct=Math.round(100*hechos/6), p=el('button','r pr'); p.type='button';
+    var pct=Math.round(100*hechos/(ids.length+2)), p=el('button','r pr'); p.type='button';
     var an=el('div','ring'); an.style.background='conic-gradient(#b08a3e '+pct+'%,#f1e6ea 0)'; an.appendChild(el('span','',pct+'%')); p.appendChild(an);
     var t=el('div'); t.appendChild(el('h2','',faltan.length?'Deje su página lista':'Su página está lista')); t.appendChild(el('div','s',faltan.length?faltan[0][0]:'No queda nada pendiente.')); p.appendChild(t);
     p.onclick=function(){ir(faltan.length?faltan[0][1]:'guias')}; c.appendChild(p);
