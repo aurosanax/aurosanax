@@ -14,6 +14,7 @@ window.MEDICO = {
     {id:'intima', foto:'intima-consulta', n:'Estética íntima', ruta:'intima', pub:'¿Sequedad, molestias o dudas íntimas? Lea esta guía gratuita, con total reserva 💗', m:'Te comparto esta guía de bienestar íntimo:'},
     {id:'vph', foto:'familiavph', n:'Vacuna del VPH', ruta:'vph', pub:'¿Tiene dudas sobre la vacuna del VPH? Lea esta guía gratuita, clara y en confianza 💗', m:'Te comparto esta guía sobre la vacuna del VPH. Explica clarito para quién es y qué esperar:'},
     {id:'papanicolaou', foto:'papanicolaou', n:'Papanicolaou', ruta:'pap', pub:'¿Ya se hizo su Papanicolaou? Lea esta guía gratuita, clara y en confianza 💗', m:'Te comparto esta guía sobre el Papanicolaou. Explica clarito cómo prepararse:'},
+    {id:'laser-co2', foto:'co2-portada', b:true, n:'Láser CO₂', ruta:'nueva/co2', pub:'¿Cicatrices o estrías que le incomodan? Conozca el láser CO₂ en esta guía gratuita 💗', m:'Te comparto esta guía sobre el láser CO₂. Explica clarito para qué sirve y los cuidados:'},
     {id:'citas', img:'complementarios', n:'Formulario de atención', ruta:'formulariocita.html', m:'Puede reservar su atención aquí:'}
   ]
 };
