@@ -22,3 +22,6 @@ details[open]{border-color:#e6d2b0!important}
 h2{text-align:center!important}
 section .line{margin-left:auto!important;margin-right:auto!important}
 .hero .foto[src*="obstetricia"]{object-position:28% 50%}
+
+/* La foto se acerca al abrir: sin esto la página se movía de lado esos segundos. */
+html,body{overflow-x:clip}
