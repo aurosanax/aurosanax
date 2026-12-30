@@ -1,0 +1,24 @@
+/* Estilo elegante de las guías (30/12/2026). Para quitarlo: borrar la línea de elegante.css y elegante.js de cada guía. */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap");
+body,main{background:linear-gradient(180deg,#fdfaf7,#f8ecee)!important}
+.hero{position:relative!important;display:block!important;height:auto!important;padding:0!important;background:none!important;perspective:900px;overflow:visible!important;color:#6b4a5a!important;text-align:center}
+.hero .marca{display:none!important}
+.hero .foto{display:block;width:100%;height:auto;aspect-ratio:4/3.4!important;object-fit:cover;object-position:center;border:0!important;transform-origin:50% 30%;filter:saturate(.9) contrast(1.05)}
+.hero .txt{position:relative;z-index:3;margin:-46px 16px 8px!important;padding:26px 18px 24px!important;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(255,246,247,.9))!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid #fff;box-shadow:0 2px 0 #e6d2b0,0 28px 50px -16px rgba(109,29,71,.34),0 8px 18px rgba(109,29,71,.10)!important;text-align:center}
+.hero em{display:block;font:600 9.5px Montserrat,system-ui,sans-serif!important;letter-spacing:.34em!important;color:#8f6c2c!important;text-transform:uppercase}
+.hero h1{font:500 38px/1.06 'Cormorant Garamond',Georgia,serif!important;color:#6d1d47!important;margin:12px 0 0!important;text-shadow:0 1px 0 #fff,0 6px 14px rgba(109,29,71,.18)}
+.hero h1 i{display:block;font-style:italic;color:#a82f68}
+.hero h1:after{content:"";display:block;width:44px!important;height:1px!important;margin:18px auto 14px!important;background:#c2a061!important}
+.hero p{font:300 14px/1.55 Montserrat,system-ui,sans-serif!important;color:#5f4b54!important;opacity:1!important;margin:0!important}
+section{background:transparent!important}
+h2{font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:500!important;font-style:italic;color:#6d1d47!important;font-size:29px!important}
+.card,details{border:1px solid #fff!important;border-radius:20px!important;background:#fff!important;box-shadow:0 2px 0 #e6d2b0,0 20px 36px -18px rgba(109,29,71,.30)!important}
+details{margin-bottom:14px!important}
+details[open]{border-color:#e6d2b0!important}
+#sint button{border:1px solid #f0dfe2!important;border-radius:14px!important;background:linear-gradient(180deg,#fff,#fdf1f4)!important;box-shadow:0 3px 0 #e8cfd6,0 10px 16px -8px rgba(109,29,71,.35)!important;transition:transform .15s,box-shadow .15s}
+#sint button:active,#sint button[aria-pressed=true]{transform:translateY(3px)}
+#sint button[aria-pressed=true]{background:linear-gradient(180deg,#b83a76,#8e2559)!important;color:#fff!important;box-shadow:0 8px 14px -6px rgba(109,29,71,.5)!important}
+@media (prefers-reduced-motion:reduce){.hero .foto,.hero .txt{animation:none!important;translate:none!important;clip-path:none!important}}
+h2{text-align:center!important}
+section .line{margin-left:auto!important;margin-right:auto!important}
+.hero .foto[src*="obstetricia"]{object-position:28% 50%}
