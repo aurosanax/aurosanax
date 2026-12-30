@@ -3,10 +3,9 @@
 (function(){
   var s=window.speechSynthesis; if(!s) return;
   var cambios=[
-    [/\s*\((?:el\s+)?VPH\)(?=)/g,function(m,i,t){return /papiloma(\s+humano)?$/i.test(t.slice(0,i))?'':' (virus del papiloma)'}],
-    [/\bVPH\b/g,'virus del papiloma'],
-    [/l[áa]ser\s+(?:de\s+)?CO[₂2]/gi,'láser de dióxido de carbono'],
-    [/\bCO[₂2](?![\wÁÉÍÓÚÑáéíóúñ])/g,'dióxido de carbono'],
+    /* Como se dice en Ecuador, de corrido. */
+    [/\bVPH\b/g,'vepeache'],
+    [/\bCO[₂2](?![\wÁÉÍÓÚÑáéíóúñ])/g,'ceodós'],
     [/\bHIFU\b/g,'jifu'],
     [/\bOMS\b/g,'Organización Mundial de la Salud'],
     [/\bMSP\b/g,'Ministerio de Salud'],
