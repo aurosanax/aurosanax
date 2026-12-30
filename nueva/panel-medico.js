@@ -13,6 +13,7 @@ window.MEDICO = {
     {id:'menopausia', foto:'hormonal', n:'Menopausia', ruta:'nueva/guia-menopausia.html', b:true, m:'Te comparto esta guía sobre la menopausia. Explica clarito lo que uno siente y qué hacer:'},
     {id:'intima', foto:'intima', n:'Estética íntima', ruta:'nueva/guia-estetica-intima.html', b:true, m:'Te comparto esta guía de bienestar íntimo:'},
     {id:'vph', foto:'familiavph', n:'Vacuna del VPH', ruta:'vph', b:true, pub:'¿Tiene dudas sobre la vacuna del VPH? Lea esta guía gratuita, clara y en confianza 💗', m:'Te comparto esta guía sobre la vacuna del VPH. Explica clarito para quién es y qué esperar:'},
+    {id:'papanicolaou', foto:'papanicolaou', n:'Papanicolaou', ruta:'nueva/guia-papanicolaou.html', b:true, m:'Te comparto esta guía sobre el Papanicolaou. Explica clarito cómo prepararse:'},
     {id:'citas', img:'complementarios', n:'Formulario de atención', ruta:'formulariocita.html', m:'Puede reservar su atención aquí:'}
   ]
 };
