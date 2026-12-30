@@ -67,6 +67,10 @@ nav button.extra{display:none}
 nav button[aria-current]{color:#f1dcb2;font-weight:700}
 #qr{display:block;width:240px;max-width:100%;height:auto;margin:12px auto;image-rendering:pixelated}
 .centro{text-align:center}
+.fqr{display:block;width:100%;max-width:420px;aspect-ratio:3/2;object-fit:cover;border-radius:18px;margin:14px auto 0}
+.tqr{font:700 22px/1.2 'Playfair Display',Georgia,serif;color:#8b1e5a;margin:14px 0 0;text-align:center}
+.lqr{font:700 14px Montserrat,system-ui,sans-serif;color:#8b1e5a;margin:0 0 4px;overflow-wrap:anywhere}
+#cartel .fc{display:block;width:58%;aspect-ratio:3/2;object-fit:cover;border-radius:6mm;margin:4mm auto}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#2f2a2d;color:#fff;font-size:13px;padding:10px 18px;border-radius:99px;white-space:nowrap;z-index:6}
 #entrada header{padding-top:64px;padding-bottom:34px}
 #cartel{display:none}
@@ -150,7 +154,7 @@ main[data-s=mas] .ir{flex-direction:column;align-items:flex-start;justify-conten
   #cartel{display:block;text-align:center;padding:40px 30px;color:#000}
   #cartel h1{font-size:34px;color:#5c1238;margin:14px 0 6px}
   #cartel img.logo{width:120px}
-  #cartel img.cod{width:330px;margin:26px auto;display:block;image-rendering:pixelated}
+  #cartel img.cod{width:290px;margin:14px auto;display:block;image-rendering:pixelated}
   #cartel p{font-size:17px}
 }
 /* Puerta de entrada */
@@ -2616,6 +2620,23 @@ function lienzo(url, lado){
   return c;
 }
 
+function fotoQR(p){return FOTO_GUIA[p.id]?foto(p.id):'img/'+p.img+'-640.webp'}
+/* Ficha para enviar: foto, nombre, código y enlace, todo centrado */
+function fichaQR(p,fo,cv){
+  return Promise.all([fo.decode(),document.fonts.load('700 70px "Playfair Display"'),document.fonts.load('700 40px Montserrat')]).then(function(){
+    var W=1080,c=el('canvas'); c.width=W; c.height=1620; var g=c.getContext('2d');
+    g.fillStyle='#fff1f7'; g.fillRect(0,0,W,1620); g.textAlign='center';
+    var h=720, e=Math.max(W/fo.naturalWidth,h/fo.naturalHeight), sw=W/e, sh=h/e;
+    g.drawImage(fo,(fo.naturalWidth-sw)/2,(fo.naturalHeight-sh)/2,sw,sh,0,0,W,h);
+    g.fillStyle='#d9b77a'; g.fillRect(0,h,W,4);
+    g.fillStyle='#a82f68'; var t=70; do{g.font='700 '+t+'px "Playfair Display",Georgia,serif'; t-=2}while(g.measureText(p.n).width>W-100);
+    g.fillText(p.n,W/2,832);
+    g.fillStyle='#fff'; g.fillRect(230,880,620,620); g.imageSmoothingEnabled=false; g.drawImage(cv,240,890,600,600); g.imageSmoothingEnabled=true;
+    g.fillStyle='#6b4a5a'; g.font='700 40px Montserrat,sans-serif'; g.fillText(p.u.replace('https://',''),W/2,1568);
+    return c.toDataURL('image/png');
+  });
+}
+
 var VISTAS = {
   inicio:function(c){
     var ids=GUIAS;
@@ -2746,12 +2767,14 @@ var VISTAS = {
     PAGINAS.forEach(function(x){var o=el('option','',x.n+(x.b?' (borrador)':'')); o.value=x.id; s.appendChild(o)});
     s.value=elegida; s.onchange=function(){elegida=s.value; pintar()};
     r.appendChild(l); r.appendChild(s);
+    var fo=el('img','fqr'); fo.src=fotoQR(p); fo.alt=''; r.appendChild(fo); r.appendChild(el('h2','tqr',p.n));
     var cv=lienzo(p.u,720); cv.id='qr'; cv.setAttribute('role','img'); cv.setAttribute('aria-label','Código QR de '+p.n); r.appendChild(cv);
+    r.appendChild(el('p','lqr',p.u.replace('https://','')));
     r.appendChild(el('p','s','Apunte la cámara del celular al cuadro.'));
     if(p.b) r.appendChild(el('span','tag','Está en borrador: no lo imprima todavía'));
     var bs=el('div','bs');
     bs.appendChild(boton('Descargar imagen',function(){
-      var a=el('a'); a.href=cv.toDataURL('image/png'); a.download='QR '+p.n+'.png'; document.body.appendChild(a); a.click(); a.remove(); aviso('Imagen descargada');
+      fichaQR(p,fo,cv).then(function(u){var a=el('a'); a.href=u; a.download='QR '+p.n+'.png'; document.body.appendChild(a); a.click(); a.remove(); aviso('Imagen descargada')},function(){aviso('No se pudo crear la imagen')});
     }));
     var i=boton('Imprimir cartel',function(){imprimir(p,cv)},true); i.disabled=!!p.b; bs.appendChild(i);
     r.appendChild(bs); c.appendChild(r);
@@ -2797,7 +2820,8 @@ function imprimir(p,cv){
   var k=$('cartel'); k.textContent='';
   var logo=el('img','logo'); logo.src=M.logo; logo.alt='';
   var cod=el('img','cod'); cod.src=cv.toDataURL('image/png'); cod.alt='';
-  k.appendChild(logo); k.appendChild(el('h1','',p.n)); k.appendChild(el('p','','Apunte la cámara de su celular'));
+  var fc=el('img','fc'); fc.src=fotoQR(p); fc.alt='';
+  k.appendChild(logo); k.appendChild(el('h1','',p.n)); k.appendChild(fc); k.appendChild(el('p','','Apunte la cámara de su celular'));
   k.appendChild(cod); k.appendChild(el('p','',p.u.replace('https://','')));
   cod.onload=function(){window.print()};
 }
