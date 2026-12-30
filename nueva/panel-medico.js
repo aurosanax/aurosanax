@@ -11,7 +11,7 @@ window.MEDICO = {
     {id:'embarazo', pub:'¿Está esperando un bebé? Esta guía gratuita la acompaña paso a paso 💗', foto:'obstetricia', n:'Mi embarazo', ruta:'embarazo', m:'Te comparto esta guía para el embarazo. Explica clarito qué hacer en cada etapa:'},
     {id:'ginecologia', pub:'¿Tiene dudas sobre su salud íntima? Lea esta guía gratuita, clara y en confianza 💗', foto:'ginecologia', n:'Ginecología y prevención', ruta:'mujer', m:'Te comparto esta guía de salud de la mujer y prevención:'},
     {id:'menopausia', foto:'meno-consulta', n:'Menopausia', ruta:'meno', b:true, pub:'¿Bochornos o mal sueño? Lea esta guía gratuita sobre la menopausia 💗', m:'Te comparto esta guía sobre la menopausia. Explica clarito lo que uno siente y qué hacer:'},
-    {id:'intima', foto:'intima', n:'Estética íntima', ruta:'nueva/guia-estetica-intima.html', b:true, m:'Te comparto esta guía de bienestar íntimo:'},
+    {id:'intima', foto:'intima-consulta', n:'Estética íntima', ruta:'nueva/guia-estetica-intima.html', b:true, m:'Te comparto esta guía de bienestar íntimo:'},
     {id:'vph', foto:'familiavph', n:'Vacuna del VPH', ruta:'vph', b:true, pub:'¿Tiene dudas sobre la vacuna del VPH? Lea esta guía gratuita, clara y en confianza 💗', m:'Te comparto esta guía sobre la vacuna del VPH. Explica clarito para quién es y qué esperar:'},
     {id:'papanicolaou', foto:'papanicolaou', n:'Papanicolaou', ruta:'pap', b:true, pub:'¿Ya se hizo su Papanicolaou? Lea esta guía gratuita, clara y en confianza 💗', m:'Te comparto esta guía sobre el Papanicolaou. Explica clarito cómo prepararse:'},
     {id:'citas', img:'complementarios', n:'Formulario de atención', ruta:'formulariocita.html', m:'Puede reservar su atención aquí:'}
