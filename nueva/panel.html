@@ -2579,17 +2579,26 @@ function guardar(d, alGuardar){
   barra(60);
   pedir(d).then(function(x){ if(x.ok){ var m=alGuardar(x); barra(100); aviso(typeof m==='string'?m:'Guardado') } else { barra(0); aviso(x.mensaje) } }, function(){ barra(0); aviso('Sin conexión. No se guardó.') });
 }
+/* Los guardados van en fila: cada uno lleva lo anterior, así dos toques seguidos no se borran entre sí. */
+var leido=!SCRIPT, confirmada={}, cola=Promise.resolve(), pendientes=0;
+function copia(o){return JSON.parse(JSON.stringify(o))}
 function guardarConfig(cambio,despues){
-  var nueva=JSON.parse(JSON.stringify(config)); cambio(nueva);
+  /* Sin haber leído la hoja no se guarda: se enviaría todo vacío y se perdería lo ya guardado. */
+  if(!leido){ aviso('Espere: estoy cargando sus datos'); if(seccion!=='aura'&&seccion!=='testimonios') pintar(); return }
+  var nueva=copia(config); cambio(nueva);
   if(!SCRIPT){ config=nueva; guardar({},function(){}); if(despues) despues(); return }
-  guardar({accion:'config',config:nueva},function(x){
-    config=x.config;
+  config=nueva; pendientes++; barra(60);
+  function fallo(m){ pendientes--; barra(0); aviso(m); if(!pendientes) config=copia(confirmada) }
+  cola=cola.then(function(){return pedir({accion:'config',config:nueva})}).then(function(x){
+    if(!x.ok) return fallo(x.mensaje);
+    pendientes--; confirmada=x.config; if(!pendientes) config=copia(x.config);
+    barra(100);
     /* Si la hoja descarta una marca (lista de guías vieja), no decir «Guardado». */
-    var botada=['aprobadas','portadas'].some(function(c){return Object.keys(nueva[c]||{}).some(function(k){return !(config[c]||{})[k]})})
-      ||(nueva.ocultas||[]).some(function(k){return (config.ocultas||[]).indexOf(k)<0});
-    if(botada){ pintar(); return 'No se guardó: falta actualizar la hoja del panel' }
-    if(despues) despues();
-  });
+    var botada=['aprobadas','portadas'].some(function(c){return Object.keys(nueva[c]||{}).some(function(k){return !(x.config[c]||{})[k]})})
+      ||(nueva.ocultas||[]).some(function(k){return (x.config.ocultas||[]).indexOf(k)<0});
+    if(botada){ aviso('No se guardó: falta actualizar la hoja del panel'); pintar(); return }
+    aviso('Guardado'); if(despues) despues();
+  }).catch(function(){ fallo('Sin conexión. No se guardó.') });
 }
 function interruptor(texto, marcado, alCambiar){
   var l=el('label','fila'); l.style.margin='0'; l.appendChild(el('span','',texto));
@@ -2861,9 +2870,10 @@ function abrir(){
   $('entrada').hidden=true; $('panel').hidden=false; $('muestra').hidden=!!SCRIPT;
   if(!SCRIPT){ try{mensajes=JSON.parse(local('panel_mensajes')||'{}'); config=JSON.parse(local('panel_config')||'{}')}catch(e){mensajes={}; config={}} pintar(); return }
   pintar();
-  pedir({accion:'leer'}).then(function(x){ if(x.ok){mensajes=x.mensajes; config=x.config||{}; visitas=x.visitas||{}; pintar()} },function(){aviso('Sin conexión')});
+  leido=false;
+  pedir({accion:'leer'}).then(function(x){ if(x.ok){mensajes=x.mensajes; config=x.config||{}; confirmada=copia(config); leido=true; visitas=x.visitas||{}; pintar()} else if(x.sesion!==false) aviso(x.mensaje) },function(){aviso('Sin conexión. Recargue la página.')});
 }
-function salir(){ token=''; guarda('panel_token',null); mensajes={}; config={}; visitas={}; seccion='inicio'; $('panel').hidden=true; acceso() }
+function salir(){ token=''; guarda('panel_token',null); mensajes={}; leido=false; confirmada={}; config={}; visitas={}; seccion='inicio'; $('panel').hidden=true; acceso() }
 
 function acceso(){
   $('entrada').hidden=false; $('clave').value='';

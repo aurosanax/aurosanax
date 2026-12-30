@@ -4,7 +4,7 @@
 var SCRIPT=window.PANEL_SCRIPT; if(!SCRIPT) return;
 var WA='593984567660', IG='aurosanax';
 var archivo=location.pathname.split('/').pop()||'index.html';
-var id={'index.html':'inicio','mi-embarazo.html':'embarazo','guia-ginecologia.html':'ginecologia','guia-menopausia.html':'menopausia','guia-estetica-intima.html':'intima','guia-vph.html':'vph','guia-papanicolaou.html':'papanicolaou'}[archivo];
+var id={'index.html':'inicio','mi-embarazo.html':'embarazo','guia-ginecologia.html':'ginecologia','guia-menopausia.html':'menopausia','guia-estetica-intima.html':'intima','guia-vph.html':'vph','guia-papanicolaou.html':'papanicolaou','guia-laser-co2.html':'laser-co2'}[archivo];
 if(!id) return;
 var conf=null;
 function guardado(k,v){try{ if(v!==undefined) sessionStorage.setItem(k,v); return sessionStorage.getItem(k) }catch(e){return null}}
